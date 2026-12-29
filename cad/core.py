@@ -293,6 +293,17 @@ def spline(pts, n=12):
     o.append(P[-2]); return np.array(o)
 
 
+def thin(P, tol, lmax):
+    """keeps only the points of a dense smooth path that its shape needs (chord error below tol, steps below lmax)"""
+    P = np.asarray(P, float); keep = np.zeros(len(P), bool); keep[[0, 1, -2, -1]] = True; st = [(1, len(P) - 2)]
+    while st:
+        a, b = st.pop()
+        if b - a < 2: continue
+        d = P[b] - P[a]; l = np.linalg.norm(d); q = P[a + 1:b] - P[a]; e = np.linalg.norm(q - (q @ d)[:, None] * d / max(l * l, 1e-12), axis=1) if l > 1e-9 else np.linalg.norm(q, axis=1); k = int(e.argmax()) + a + 1
+        if e.max() > tol or l > lmax: k = k if e.max() > tol else (a + b) // 2; keep[k] = True; st += [(a, k), (k, b)]
+    return P[keep]
+
+
 def frames(P, up=None, closed=False):
     """parallel transport frames: tangents, normals, binormals"""
     n = len(P); t = np.gradient(P, axis=0) if not closed else np.roll(P, -1, 0) - np.roll(P, 1, 0)
@@ -317,7 +328,7 @@ def sweep(sec, path, up=None, closed=False, scale=None, twist=None):
 
 def pipe(pts, d, di=0, Rb=None, sp=False, n=None, up=None, log=True, dd=None):
     """round bar / tube along points with bend radius Rb (or spline); di = inner diameter"""
-    P = spline(pts) if sp else fillet_path(pts, Rb if Rb is not None else 1.5 * d)
+    P = (thin(np.array([p[:3] for p in pts], float) if len(pts) > 60 else spline(pts), max(.03, d * .004), 3. * d) if sp and dd is None else spline(pts) if sp else fillet_path(pts, Rb if Rb is not None else 1.5 * d))
     k = n or max(10, nseg(d / 2, .08)); s = sweep(circ(d, n=k), P, up, scale=dd)
     if di:
         Q = P.copy(); Q[0] -= unit(P[1] - P[0]) * .5; Q[-1] += unit(P[-1] - P[-2]) * .5; s = s - sweep(circ(di, n=k), Q, up, scale=dd)

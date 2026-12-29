@@ -20,26 +20,34 @@ def rhash(ids):
     f = os.path.join(H, '..', 'reference', 'routes.json'); R = json.load(open(f)) if os.path.exists(f) else {}; return hashlib.md5(json.dumps([R.get(i) for i in sorted(ids)]).encode()).hexdigest()[:12]
 
 
+def mesh_of(s):
+    """vertices, triangles and, for outer body panels, the exact surface normal of every triangle corner (int16)"""
+    me = s.m.to_mesh(); vp = np.asarray(me.vert_properties); t = np.asarray(me.tri_verts).astype(np.int64)
+    if vp.shape[1] < 6: return vp[:, :3].astype(np.float32), t.astype(np.uint32), None
+    cn = np.round(np.clip(vp[t][:, :, 3:6], -1, 1) * 32767).astype(np.int16); i = np.arange(len(vp)); i[np.asarray(me.merge_from_vert, int)] = np.asarray(me.merge_to_vert, int); u, k = np.unique(i[t], return_inverse=True)
+    return vp[u, :3].astype(np.float32), k.reshape(-1, 3).astype(np.uint32), cn
+
+
 def run(m):
     f = os.path.join(B, m + '.pkl'); k = key(m)
     if os.path.exists(f):
         try:
             q = pickle.load(open(f, 'rb'))
-            if 'dg' in q and q['key'] == k and q.get('rh') == rhash(q.get('routes', {})): return m, 0
+            if 'cn' in q and q['key'] == k and q.get('rh') == rhash(q.get('routes', {})): return m, 0
         except Exception: pass
     t = time.time(); import core; core.REG.parts.clear(); core.REG.bolts.clear(); core.RREQ.clear(); M = importlib.import_module(m)
     import layout; F = layout.ENGINE if m in ('m_bottom', 'm_head', 'm_timing', 'm_manifold', 'm_gearbox') else np.eye(4)
     with core.place(F): M.build()
-    G = {}; P = []
+    G = {}; P = []; CN = {}
     for p in core.REG.parts:
         if p['geo'] not in G or G[p['geo']][0] is not p['bodies'][0][0]:
             g = p['geo']
             if g in G: g = p['id']
             bs = []
-            for s, mat in p['bodies']: me = s.m.to_mesh(); bs.append((np.asarray(me.vert_properties)[:, :3].astype(np.float32), np.asarray(me.tri_verts).astype(np.uint32), mat, s.f, s.t, s.m.volume()))
-            G[g] = (p['bodies'][0][0], bs); p['geo'] = g
+            for s, mat in p['bodies']: v_, t_, c_ = mesh_of(s); bs.append((v_, t_, mat, s.f, s.t, s.m.volume())); CN.setdefault(g, []).append(c_)
+            G[g] = (p['bodies'][0][0], bs); p['geo'] = g; CN[g] = CN[g][-len(bs):]
         P.append({a: b for a, b in p.items() if a != 'bodies'})
-    pickle.dump(dict(key=k, geo={a: b[1] for a, b in G.items()}, dg={a: hashlib.md5(b''.join(x[0].tobytes() + x[1].tobytes() + x[2].encode() for x in b[1])).hexdigest()[:16] for a, b in G.items()}, parts=P, bolts=list(core.REG.bolts), routes=dict(core.RREQ), rh=rhash(core.RREQ)), open(f + str(os.getpid()), 'wb')); os.replace(f + str(os.getpid()), f); return m, round(time.time() - t, 1)
+    pickle.dump(dict(key=k, geo={a: b[1] for a, b in G.items()}, dg={a: hashlib.md5(b''.join(x[0].tobytes() + x[1].tobytes() + x[2].encode() for x in b[1])).hexdigest()[:16] for a, b in G.items()}, cn={a: b for a, b in CN.items() if any(x is not None for x in b)}, parts=P, bolts=list(core.REG.bolts), routes=dict(core.RREQ), rh=rhash(core.RREQ)), open(f + str(os.getpid()), 'wb')); os.replace(f + str(os.getpid()), f); return m, round(time.time() - t, 1)
 
 
 def load(mods, raw=False):

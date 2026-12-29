@@ -7,11 +7,13 @@ export const PROCS = [
     { x: 'Take out both pads. Friction material is 10 mm when new.', rm: ['fbrk.pad_o.L', 'fbrk.pad_i.L'], pg: [576, 577] },
     { x: 'Pull the disc off the hub. New disc: 257 mm diameter, 22 mm thick.', rm: ['fbrk.disc.L'], pg: 577, tip: 'Clean rust from the hub face before fitting the new disc, otherwise it runs out of true.' },
     { x: 'Before refitting, push the piston (54 mm) fully back. Watch the fluid level in the reservoir while you do it.', hl: ['fsus.hub.L', 'brk.reservoir'], pg: 577 }] },
-  { t: 'Rear brake pads and disc (left)', tools: '21, 14 mm, Allen key', v: [30, 10], hide: bay, steps: [W('R', 'L'),
-    { x: 'Unhook the handbrake cable from the lever on the caliper.', hl: ['rbrk.cable.L', 'rbrk.lever.L'], pg: 581 },
-    { x: 'Remove the lock bolt, swing the caliper away and take it off its support.', rm: ['rbrk.caliper.L', 'rbrk.piston.L', 'rbrk.lever.L'], b: ['rear caliper lock bolt left'], pg: 581, tip: 'To wind the 30.2 mm piston back, remove the screw plug and turn the adjusting gear counter-clockwise with an Allen key. Do not press it back with force.' },
-    { x: 'Take out the pads. Friction material is 8 mm when new.', rm: ['rbrk.pad_o.L', 'rbrk.pad_i.L'], pg: 581 },
-    { x: 'For the disc, unbolt the caliper support and undo the small disc screw.', rm: ['rbrk.support.L', 'rbrk.disc.L'], b: ['rear caliper support bolt left', 'rear disc screw left'], pg: 581, tip: 'New disc: 251 × 9 mm.' }] },
+  { t: 'Rear brake shoes and drum (left)', tools: '21, 12 mm, screwdriver, brake spring pliers', v: [55, 10], hide: bay, warn: 'Do one side at a time, so the other side shows how the springs go. Old lining dust must not be blown or breathed in.', steps: [W('R', 'L'),
+    { x: 'Release the handbrake, undo the drum screw and pull the drum off.', rm: ['rbrk.drum.L'], b: ['brake drum screw left'], pg: [584, 585, 586], tip: 'If the drum sticks, slacken the handbrake cable nut inside the car first. Drum: 200 mm inside when new, 201.5 mm at most.' },
+    { x: 'Unhook the return springs above and below.', rm: ['rbrk.spring_up.L', 'rbrk.spring_low.L'], pg: 585 },
+    { x: 'Press the hold springs together, turn the pins and take the springs off.', rm: ['rbrk.hold.L.1', 'rbrk.hold.L.2'], pg: 585 },
+    { x: 'Take out both shoes with the operating lever and the adjuster. Lining: 4 mm when new, 1.0 mm at least.', rm: ['rbrk.shoe_f.L', 'rbrk.shoe_r.L', 'rbrk.lever.L', 'rbrk.adjlever.L', 'rbrk.strut.L'], pg: [584, 585], tip: 'The lining can also be checked without taking anything apart: remove the rubber plug in the backing plate.' },
+    { x: 'If the wheel cylinder is wet behind its rubber boots, replace it: pipe first, then its two bolts at the back.', hl: ['rbrk.cylinder.L', 'rbrk.pipe.L'], b: ['wheel cylinder bolt left', 'rear brake pipe nut left'], pg: 585, v: [215, 10], tip: 'Bleed the brakes afterwards.' },
+    { x: 'Before refitting, put a little brake grease on the pads of the backing plate where the shoes slide.', hl: ['rbrk.plate.L'], pg: 586, tip: 'With the drum back on, press the pedal several times so that the adjuster takes up the play.' }] },
   { t: 'Front strut and spring (left)', tools: '21, 19, 14 mm, spring compressor', v: [50, 12], hide: bay, warn: 'The spring is under several thousand newtons. Never undo the piston rod nut without a proper spring compressor.', steps: [W('F', 'L'),
     { x: 'Free the brake hose and the ABS cable from the strut.', hl: ['brk.hose.L', 'brk.clip.L', 'fbrk.abs.L'], pg: 622 },
     { x: 'Undo the two strut to knuckle bolts. Mark their position first, it affects camber.', b: ['strut to knuckle bolt left', 'strut to knuckle nut left'], hl: ['fsus.clevis.L'], pg: 622 },
@@ -27,10 +29,10 @@ export const PROCS = [
     { x: 'Drain the gearbox oil (about 2.7 litres).', b: ['gearbox drain plug'], hl: ['gbx.bell'], pg: [395, 528], v: [60, -30] },
     { x: 'Undo the stabilizer link and the tie-rod end.', b: ['stabilizer link nut (arm) left', 'tie-rod end nut, left', 'cotter pin (renew), left'], hl: ['fsta.link.L', 'ste.tieend.L'], pg: 528 },
     { x: 'Remove the ball joint pinch bolt, press the arm down and swing the knuckle out.', b: ['ball joint pinch bolt left', 'ball joint pinch nut left'], hl: ['farm.arm.L'], pg: 528 },
-    { x: 'Lever the inner joint out of the gearbox and take the shaft out.', rm: ['drv.outer.L', 'drv.cage.L', 'drv.balls.L', 'drv.absring.L', 'drv.shaft.L', 'drv.boot_o.L', 'drv.boot_i.L', 'drv.bands.L', 'drv.tripod.L', 'drv.inner.L', 'drv.stopring.L'], pg: [528, 529], tip: 'Do not pull on the shaft, the tripod joint can come apart. Fit a new clip on the end.' },
+    { x: 'Lever the inner joint out of the gearbox and take the shaft out.', rm: ['drv.outer.L', 'drv.race.L', 'drv.cage.L', 'drv.balls.L', 'drv.absring.L', 'drv.shaft.L', 'drv.boot_o.L', 'drv.boot_i.L', 'drv.bands.L', 'drv.bando.L', 'drv.bandi.L', 'drv.tripod.L', 'drv.inner.L', 'drv.stopring.L'], pg: [528, 529], tip: 'Do not pull on the shaft, the tripod joint can come apart. Fit a new clip on the end.' },
     { x: 'For the boots: open the stopper ring, take off the outer ring, mark the tripod and slide both boots off the inner end.', hl: ['gbx.diffseal2'], pg: [530, 531, 532, 533], tip: 'Grease: 80–100 g at the wheel side, 135–155 g at the inner side. Set the shaft to 633.4–643.4 mm total length before closing the bands.' }] },
   { t: 'Joint shaft and its bearing (right side)', tools: '32, 21, 14 mm', v: [-50, -8], hide: bay, steps: [W('F', 'R'),
-    { x: 'Take the right drive shaft off the joint shaft (same steps as for the left shaft).', rm: ['drv.outer.R', 'drv.cage.R', 'drv.balls.R', 'drv.absring.R', 'drv.shaft.R', 'drv.boot_o.R', 'drv.boot_i.R', 'drv.bands.R', 'drv.tripod.R', 'drv.inner.R', 'drv.stopring.R', 'drv.damper'], pg: 524 },
+    { x: 'Take the right drive shaft off the joint shaft (same steps as for the left shaft).', rm: ['drv.outer.R', 'drv.race.R', 'drv.cage.R', 'drv.balls.R', 'drv.absring.R', 'drv.shaft.R', 'drv.boot_o.R', 'drv.boot_i.R', 'drv.bands.R', 'drv.bando.R', 'drv.bandi.R', 'drv.tripod.R', 'drv.inner.R', 'drv.stopring.R', 'drv.damper'], pg: 524 },
     { x: 'Undo the three bracket bolts on the engine block and pull the joint shaft out of the gearbox.', rm: ['drv.jshaft', 'drv.jbracket', 'drv.jbearing', 'drv.jseals'], b: ['joint shaft bracket bolt'], pg: [524, 526], tip: 'The shaft is 339.6 mm long and 26 mm thick. Bearing and dust seals are pressed.' }] },
   { t: 'Front wheel bearing (left)', tools: '32, 21, 19, 14 mm, press', v: [55, 8], hide: bay, steps: [
     { x: 'Undo the staked hub nut with the car on its wheels.', b: ['front hub nut (new, stake it) left'], hl: ['fsus.hub.L'], pg: 518 }, W('F', 'L'),
@@ -52,7 +54,7 @@ export const PROCS = [
     { x: 'Drive out the long bolt through both links and the spindle, then remove the links.', rm: ['rlnk.lat_f.L', 'rlnk.lat_r.L', 'rlnk.washers.L'], b: ['long bolt, lateral links to spindle left', 'long bolt nut left'], pg: [643, 644], tip: 'This bolt often seizes in the bush sleeves. Soak it the day before.' },
     { x: 'Remove the trailing link: one bolt at the body, one at the spindle.', rm: ['rlnk.trail.L'], b: ['trailing link front bolt left', 'trailing link rear bolt left'], pg: 643, tip: 'Final tightening of all bush bolts with the car on its wheels. Then have the rear toe set.' }] },
   { t: 'Rear wheel bearing (left)', tools: '29, 21, 14 mm', v: [45, 8], hide: bay.slice(0, 2), steps: [W('R', 'L'),
-    { x: 'Remove caliper with support, pads and disc.', rm: ['rbrk.caliper.L', 'rbrk.piston.L', 'rbrk.lever.L', 'rbrk.pad_o.L', 'rbrk.pad_i.L', 'rbrk.support.L', 'rbrk.disc.L'], b: ['rear caliper support bolt left', 'rear disc screw left'], pg: 520 },
+    { x: 'Undo the drum screw and pull the drum off.', rm: ['rbrk.drum.L'], b: ['brake drum screw left'], pg: [520, 585] },
     { x: 'Knock off the grease cap, open the stake and undo the hub nut.', rm: ['rsus.hubcap.L'], b: ['rear hub nut (new, stake it) left'], pg: 520 },
     { x: 'Pull the hub off. Hub and bearing are one unit.', rm: ['rsus.hub.L', 'rsus.hubbolt.L', 'rsus.absring.L'], pg: 520, tip: 'New nut: 177–235 Nm, then stake it. Bearing play 0.05 mm at most.' }] },
   { t: 'Timing belt', tools: '21, 17, 14, 12, 10 mm', v: [-62, 14], hide: [...bay, 'bod.bay', 'bod.member.right', 'whl.rim.FR', 'whl.tyre.FR', 'fbrk*', 'fsus*', 'ac.pipe_lo'], warn: 'Support the engine under the oil pan before you undo the No.3 mount.', steps: [
@@ -76,10 +78,10 @@ export const PROCS = [
   { t: 'Starter', tools: '14, 12 mm', v: [200, 0], hide: [...bay, 'bod.bay', 'xm.front', 'ste*', 'fuel.line*', 'exh.cat*', 'fsta*'], steps: [
     { x: 'Disconnect the battery. Remove the intake manifold stay to make room.', rm: ['int.stay'], b: ['intake manifold stay bolt'], pg: 378 },
     { x: 'Undo the cable at terminal B and both starter bolts. The starter comes out towards the belt side.', rm: ['ele.starter', 'ele.pinion'], b: ['starter bolt', 'starter terminal b nut'], pg: 378 }] },
-  { t: 'Clutch (gearbox out)', tools: '19, 17, 14, 12, 10 mm, clutch centring tool', v: [60, 12], hide: [...bay, 'bod.bay', 'bod.member.left', 'whl.*', 'fbrk*', 'fsus*', 'farm.*', 'brk.hose*', 'cool.reservoir', 'ele.fusebox', 'ac.pipe_liq', 'brk.pipe_FL'], warn: 'Heavy job. Support the engine from above and the gearbox on a jack.', steps: [
+  { t: 'Clutch (gearbox out)', tools: '19, 17, 14, 12, 10 mm, clutch centring tool', v: [60, 12], hide: [...bay, 'bod.bay', 'bod.member.left', 'whl.*', 'fbrk*', 'fsus*', 'farm.*', 'brk.hose*', 'cool.reservoir', 'ele.fusebox', 'ac.pipe_liq2', 'brk.pipe_FL*'], warn: 'Heavy job. Support the engine from above and the gearbox on a jack.', steps: [
     { x: 'Remove battery, tray and air cleaner.', rm: ['ele.battery', 'ele.tray', 'ele.clamp', 'ele.cable*', 'int.airbox', 'int.airlid', 'int.filter', 'int.maf', 'int.hose', 'int.duct', 'int.resonance'], pg: [399, 239] },
     { x: 'Unbolt the clutch release cylinder. The pipe can stay connected.', rm: ['clu.slave'], b: ['clutch release cylinder bolt'], pg: 386 },
-    { x: 'Disconnect the control rod and the extension bar.', b: ['control rod joint bolt', 'extension bar nut'], hl: ['gbx.rod', 'gbx.extbar'], pg: 399, v: [150, -20] },
+    { x: 'Disconnect the control rod and the extension bar.', b: ['control rod joint bolt', 'extension bar bolt'], hl: ['gbx.rod', 'gbx.extbar'], pg: 399, v: [150, -20] },
     { x: 'Take out both drive shafts and the joint shaft.', rm: ['drv*'], b: ['joint shaft bracket bolt'], pg: [399, 524, 528] },
     { x: 'Remove the engine mount member with the No.2 mount.', rm: ['xm.mountmember', 'mnt.no2', 'mnt.no2_br'], b: ['engine mount member bolt', 'no.2 mount'], pg: [399, 401], v: [50, -25] },
     { x: 'Undo the No.4 mount and the No.1 mount bracket.', rm: ['mnt.no4', 'mnt.no4_br', 'mnt.no1_br'], b: ['no.4 mount', 'no.1 mount bracket bolt', 'no.1 mount through'], pg: [399, 401] },
@@ -99,7 +101,7 @@ export const PROCS = [
     { x: 'Remove the transverse member below the pipe.', rm: ['xm.transverse'], b: ['lower arm bracket bolt'], pg: 632 },
     { x: 'Catalytic converter: undo the front spring joint.', rm: ['exh.cat', 'exh.monolith', 'exh.ring1', 'exh.springs1'], b: ['ball joint bolt'], pg: 260 },
     { x: 'Front pipe: undo the U-bolt bracket and the three manifold nuts.', rm: ['exh.front', 'exh.frontgasket', 'exh.bracket'], b: ['front pipe nut', 'u-bolt nut'], pg: [260, 261], tip: 'Use new nuts and new gaskets. Tighten the front pipe in the order shown on manual page F2-27.' }] },
-  { t: 'Cylinder head off', tools: '17, 14, 12, 10 mm, torque wrench', v: [40, 28], hide: [...bay, 'bod.bay', 'ac.pipe_lo', 'ac.pipe_liq', 'int.accel', 'fuel.hose*'], warn: 'Only with a cold engine. Do the timing belt guide first.', steps: [
+  { t: 'Cylinder head off', tools: '17, 14, 12, 10 mm, torque wrench', v: [40, 28], hide: [...bay, 'bod.bay', 'ac.pipe_lo', 'ac.pipe_liq1', 'ac.pipe_liq2', 'int.accel', 'fuel.hose*'], warn: 'Only with a cold engine. Do the timing belt guide first.', steps: [
     { x: 'Timing belt off (separate guide), coolant drained, fuel pressure released.', rm: ['eng.belt_ps', 'eng.belt_alt', 'eng.wppulley', 'eng.crkpulley', 'eng.tcover*', 'eng.timingbelt', 'mnt.no3', 'mnt.no3_up', 'mnt.no3_base', 'eng.cover', 'eng.covergasket', 'eng.oilcap', 'eng.pcv', 'ign.lead*', 'ign.boot*'], pg: [62, 68] },
     { x: 'Remove the distributor.', rm: ['ign.distributor', 'ign.cap'], b: ['distributor bolt'], pg: 376 },
     { x: 'Remove the heat shield and the exhaust manifold.', rm: ['exh.shield', 'exh.manifold', 'exh.gasket', 'exh.o2'], b: ['insulator bolt', 'exhaust manifold nut', 'front pipe nut'], pg: 260 },
@@ -121,5 +123,22 @@ export const PROCS = [
     { x: 'No.3 mount, right side at the timing belt.', hl: ['mnt.no3', 'mnt.no3_up'], b: ['no.3 mount'], pg: [62, 79], v: [-50, 25] },
     { x: 'No.4 mount, left side on the gearbox, under the battery.', rm: ['ele.battery', 'ele.tray', 'ele.clamp'], hl: ['mnt.no4', 'mnt.no4_br'], b: ['no.4 mount'], pg: 80 },
     { x: 'No.1 mount, rear, on the crossmember.', hl: ['mnt.no1', 'mnt.no1_br'], b: ['no.1 mount'], pg: [79, 401], v: [150, 15] },
-    { x: 'No.2 mount, front, on the engine mount member.', hl: ['mnt.no2', 'mnt.no2_br', 'xm.mountmember'], b: ['no.2 mount', 'engine mount member bolt'], pg: [81, 82, 401], v: [40, -20] }] }
+    { x: 'No.2 mount, front, on the engine mount member.', hl: ['mnt.no2', 'mnt.no2_br', 'xm.mountmember'], b: ['no.2 mount', 'engine mount member bolt'], pg: [81, 82, 401], v: [40, -20] }] },
+  { t: 'Headlamp bulb', tools: 'none', v: [150, 38], shell: true, open: ['hood'], hide: [], steps: [
+    { x: 'Open the bonnet. Pull the plug off the back of the lamp and take off the rubber cover.', rm: ['shl.lampboot.L'], pg: 791 },
+    { x: 'Unclip the spring and take the bulb out. Type H4, 60/55 W.', rm: ['shl.bulb_h4.L'], pg: 791, tip: 'Do not touch the glass of the new bulb. Have the beam checked if the lamp itself was moved.' }] },
+  { t: 'Front bumper', tools: '12, 10 mm, screwdriver', v: [35, 12], shell: true, hide: ['whl.rim.FL', 'whl.tyre.FL', 'whl.rim.FR', 'whl.tyre.FR'], steps: [
+    { x: 'Turn the wheels aside or take them off. Undo the front ends of both mud guards.', hl: ['shl.liner_f.L', 'shl.liner_f.R'], pg: 682 },
+    { x: 'Remove the grille and both headlamps to reach the upper fixings.', rm: ['shl.grille', 'shl.emblem_f', 'shl.gpanel', 'shl.headlamp.L', 'shl.headlamp.R', 'shl.cornerlamp.L', 'shl.cornerlamp.R', 'shl.bulb_h4.L', 'shl.bulb_h4.R', 'shl.bulb_pos.L', 'shl.bulb_pos.R', 'shl.lampboot.L', 'shl.lampboot.R', 'shl.lampmould.L', 'shl.lampmould.R'], pg: [682, 689, 791] },
+    { x: 'Unplug the indicators, undo the bumper skin and pull it forward.', rm: ['shl.bumper_f', 'shl.lowgrille', 'shl.plate_f', 'shl.indicator.L', 'shl.indicator.R', 'shl.bulb_ind.L', 'shl.bulb_ind.R', 'shl.fogblank.L', 'shl.fogblank.R'], pg: [682, 683] },
+    { x: 'Take off the foam and the steel beam behind it.', rm: ['shl.foam_f', 'shl.beam_f'], b: ['front bumper reinforcement bolt'], pg: 683 },
+    { x: 'The stays are bolted to the ends of the side members.', hl: ['shl.stay_f.L', 'shl.stay_f.R'], b: ['front bumper stay nut'], pg: 682, tip: '16–22 Nm. Now the radiator, condenser and horns are free from the front.' }] },
+  { t: 'Front fender (left)', tools: '10 mm', v: [55, 14], shell: true, open: ['hood'], hide: ['whl.rim.FL', 'whl.tyre.FL', 'shl.bumper_f', 'shl.lowgrille', 'shl.plate_f', 'shl.indicator*', 'shl.bulb_ind*', 'shl.fogblank*'], steps: [
+    { x: 'With the front bumper off (separate guide), remove headlamp, corner lamp and the strip below them.', rm: ['shl.headlamp.L', 'shl.cornerlamp.L', 'shl.bulb_h4.L', 'shl.bulb_pos.L', 'shl.lampboot.L', 'shl.lampmould.L'], pg: 791 },
+    { x: 'Take out the mud guard and the flap.', rm: ['shl.liner_f.L', 'shl.mudflap_f.L'], pg: 682 },
+    { x: 'Undo the bolts along the engine bay and at the rear edge, unplug the side repeater and lift the fender off.', rm: ['shl.fender.L', 'shl.repeater.L'], b: ['front fender bolt'], pg: 654, tip: '6.9–9.8 Nm. Gap to the bonnet 3.5 ±1 mm, to the door 4 ±1 mm.' }] },
+  { t: 'Rear bumper', tools: '12, 10 mm', v: [200, 14], shell: true, open: ['boot'], hide: [], steps: [
+    { x: 'Open the boot, take off the side trim and both tail lamps.', rm: ['shl.taillamp.L', 'shl.taillamp.R'], pg: [685, 695] },
+    { x: 'Undo the splash shields behind the wheels, then the skin of the bumper and pull it back.', rm: ['shl.bumper_r', 'shl.splash_r.L', 'shl.splash_r.R', 'shl.mudflap_r.L', 'shl.mudflap_r.R'], pg: 685 },
+    { x: 'Take off foam and beam. The nuts of the stays are reached from inside the boot.', rm: ['shl.foam_r', 'shl.beam_r'], hl: ['shl.stay_r.L', 'shl.stay_r.R'], b: ['rear bumper stay nut'], pg: 686, tip: '16–22 Nm.' }] }
 ];
