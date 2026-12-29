@@ -60,7 +60,7 @@ def block():
     X += [cyl(5, 18, (x, y, PF), 'z', lab='M6x1.0 oil pan') for x, y in PAN]
     X += [cyl(6.8, 22, (x, YF - 1, z), 'y', lab='M8x1.25') for x, z in OPB + WPB] + [cyl(44, 60, (28, YF - 1, 128), 'y', lab='water pump port')]
     X += [box(260, 60, 100, (0, YF - 30, PF - 50)), cyl(80, 170, (-99.2, 32, 112.5), 'y', log=False), ext(STW, 60, (0, 184, 0), 'y', x='x').mir('z')]
-    ROOM = [cyl(84.6, 46, (0, y, 44)) for y in CY]
+    ROOM = [cyl(84.6, 46, (0, y, 44)) for y in CY] + [cyl(153, 67, (0, y - 33.5, 0), 'y') for y in CY] + [cyl(168, 25, (0, y - 12.5, 0), 'y') for y in CY]  # turning circle of crank webs and big ends
     return b - X - ROOM
 
 
@@ -150,7 +150,20 @@ def oilpump():
     c.cap((50, y0 - 12, 14), (72, y0 - 12, -8), 22, 24, k=6); c.box(40, 14, 26, (-22, y0 - 12, 60), 5, k=6)
     for x, z in OPB: c.cyl(19, 14, (x, y0, z), '-y', r=2, k=5)
     b = c.mesh(tol=.08).cut('y', y0).cut('-z', 46)
-    return b - [cyl(36.4, 40, (0, y0 + 2, 0), '-y', lab='crank bore'), cyl(50, 8, (0, y0 - 13, 0), '-y', lab='front oil seal seat 50'), cyl(84, 9, (0, y0 + .1, 0), '-y', lab='rotor chamber'), box(200, 60, 40, (0, y0 - 10, PF - 20)) - cyl(98, 60, (0, y0 + 20, 0), '-y')] - [cyl(8.4, 40, (x, y0 + 1, z), '-y', lab='oil pump bolt hole') for x, z in OPB] - [cyl(16, 40, (74, y0 - 12, -10), '-x', lab='relief valve bore')]
+    return b - [cyl(36.4, 40, (0, y0 + 2, 0), '-y', lab='crank bore'), cyl(50, 8, (0, y0 - 13, 0), '-y', lab='front oil seal seat 50'), cyl(84, 9, (0, y0 + .1, -GE), '-y', lab='rotor chamber'), box(200, 60, 40, (0, y0 - 10, PF - 20)) - cyl(98, 60, (0, y0 + 20, 0), '-y')] - [cyl(8.4, 40, (x, y0 + 1, z), '-y', lab='oil pump bolt hole') for x, z in OPB] - [cyl(16, 40, (74, y0 - 12, -10), '-x', lab='relief valve bore')]
+
+
+GE = 3.1  # eccentricity of the oil pump
+
+
+def gerotor():
+    """inner rotor with 8 lobes and the outer rotor cavity it rolls in; crank axis at the origin, centre of the outer rotor GE below"""
+    q = trochoid(8, GE * .97, 56); r = CS([q]); X = []
+    for a in np.linspace(0, 360, 180, endpoint=False): X.append(r.rotate(-(a - 90) / 8).translate((GE * cosd(a), GE * sind(a))))
+    o = CS.batch_boolean(X, m3.OpType.Add).offset(.06, m3.JoinType.Round); p = max(o.to_polygons(), key=lambda p: abs(area2(p))); k = [0]
+    for i in range(1, len(p)):
+        if np.hypot(*(p[i] - p[k[-1]])) > .25: k.append(i)
+    return p[k[:-1] if np.hypot(*(p[k[-1]] - p[0])) < .25 else k] + A(0, -GE), q
 
 
 def trochoid(n, e, D): t = np.linspace(0, 2 * pi, n * 16, endpoint=False); r = D / 2 + e * np.cos(n * t); return np.c_[r * np.cos(t), r * np.sin(t)]
@@ -191,7 +204,7 @@ def build():
     # oil system
     SO = 'Engine/Lubrication'
     part('eng.oilpump', 'Oil pump body (front cover)', oilpump(), SO, 'alu_cast', mach=[((0, 1, 0), YF)], mot='eng', src='E', pg=[74], note='Shape from photos.')
-    part('eng.oilrotor_o', 'Oil pump outer rotor', cyl(83.6, 8.6, (0, YF - .2, 0), '-y') - ext(trochoid(9, 3.2, 63), 30, (0, YF + 5, 0), '-y'), SO, 'steel_dark', mot='eng'); part('eng.oilrotor_i', 'Oil pump inner rotor', ext(trochoid(8, 3.1, 56), 8.6, (0, YF - .2, 0), '-y') - cyl(36, 30, (0, YF + 5, 0), '-y'), SO, 'steel', mot='crank')
+    po, pi_r = gerotor(); part('eng.oilrotor_o', 'Oil pump outer rotor', cyl(83.6, 8.6, (0, YF - .2, -GE), '-y') - ext(po, 30, (0, YF + 5, 0), '-y', x='x'), SO, 'steel_dark', mot='oilo', src='E', note='Nine lobes, turns slower than the inner rotor.'); part('eng.oilrotor_i', 'Oil pump inner rotor', ext(pi_r, 8.6, (0, YF - .2, 0), '-y', x='x') - cyl(36, 30, (0, YF + 5, 0), '-y'), SO, 'steel', mot='crank', src='E')
     bolt('FB8x35', [(x, YF - 14, z) for x, z in OPB], 'y', (19, 26), SO, 'eng', n='Oil pump bolt')
     part('eng.seal_f', 'Front crankshaft oil seal 36x50x8', tub(50, 37, 7.5, (0, YF - 13.2, 0), '-y') + tub(42, 35.8, 2, (0, YF - 16, 0), '-y'), SO, 'rubber_brown', mot='eng', pg=[74], note='Fit 0.5-1.0 mm below the edge.')
     rc = Cast((-80, YR - 1, -50), (80, YR + 16, 70), 1.3); rc.cyl(118, 12, (0, YR, 0), 'y', r=2); rc.ext([(-66, -14, 4), (66, -14, 4), (62, 40, 14), (30, 62, 10), (-30, 62, 10), (-62, 40, 14)], 9, (0, YR + 9, 0), '-y', x='x', r=2, k=6); RC = [(-58, 6), (58, 6), (-52, 40), (52, 40), (-22, 58), (22, 58)]
@@ -200,9 +213,9 @@ def build():
     part('eng.oilpan', 'Oil pan (aluminium, finned)', oilpan(), SO, 'alu_cast', mach=[((0, 0, 1), PF - 2.0), ((0, 1, 0), YR)], mot='eng', pg=[87, 88], src='M/E', note='Oil 3.6 l, 3.8 l with filter. Deep at the belt end, shallow at the gearbox end so that the front pipe can pass (manual page D-5 and photo of the bare engine); depth estimated.')
     bolt('FB6x25', [(x, y, PF - 9.5) for x, y in PAN], 'z', (7.9, 10.7), SO, 'eng', n='Oil pan bolt', pg=88)
     bolt('PL14x14', (-76.2, -100, -122), 'x', (30, 41), SO, 'eng', n='Oil drain plug', pg=87, x='z'); part('eng.drainwasher', 'Drain plug washer', tub(21, 14.3, 1.6, (-76, -100, -122), '-x'), SO, 'alu_mach', mot='eng')
-    for s in (-1, 1): part(f'eng.stiffener.{"r" if s < 0 else "f"}', 'Oil pan stiffener (baffle strip)', ext(region(rrect(16, 380, 3, s * 92, 0)[0], rrect(26, 60, 4, s * 82, 60)[0], rrect(26, 60, 4, s * 82, -60)[0]) - CS.batch_boolean([CS([circ(6.8, x, y)]) for x, y in PAN if x * s > 0], m3.OpType.Add), 1.6, (0, 0, PF - .15), '-z', x='x').mir('y'), SO, 'steel_zinc', mot='eng', pg=[88])
-    st = pipe([(-66, -150, PF - 12), (-66, -150, -64), (-50, -128, -96), (-8, -100, -106), (0, -92, -128)], 19, 16.5, 26) + rev([(0, 0), (14, 0), (33, -12), (33, -19), (31.6, -19), (31.6, -13), (13, -1.4), (0, -1.4)], (0, -92, -118)) + ext([(-18, -9, 9), (18, -9, 9), (18, 9, 9), (-18, 9, 9)], 5, (-66, -150, PF - 12), 'z', x='y') + cyl(63, 1, (0, -92, -136.6))
-    part('eng.strainer', 'Oil strainer', st, SO, 'steel_zinc', mot='eng', pg=[88], src='E'); bolt('FB6x16', [(-66, -162.5, PF - 12), (-66, -137.5, PF - 12)], 'z', (7.9, 10.7), SO, 'eng', n='Oil strainer bolt', pg=88)
+    for s in (-1, 1): part(f'eng.stiffener.{"r" if s < 0 else "f"}', 'Oil pan stiffener (baffle strip)', ext(region(rrect(16, 380, 3, s * 92, 0)[0], rrect(14, 60, 4, s * 88, 60)[0], *([rrect(14, 60, 4, s * 88, -60)[0]] if s > 0 else [])) - CS.batch_boolean([CS([circ(6.8, x, y)]) for x, y in PAN if x * s > 0], m3.OpType.Add), 1.6, (0, 0, PF - .15), '-z', x='x').mir('y'), SO, 'steel_zinc', mot='eng', pg=[88])
+    st = pipe([(-74, -92.5, PF - 12), (-74, -92.5, -78), (-46, -92.5, -106), (0, -92, -116), (0, -92, -128)][:3] + [(-10, -92.5, -108), (0, -92, -128)], 19, 16.5, 22) + rev([(0, 0), (14, 0), (33, -12), (33, -19), (31.6, -19), (31.6, -13), (13, -1.4), (0, -1.4)], (0, -92, -118)) + ext([(-18, -9, 9), (18, -9, 9), (18, 9, 9), (-18, 9, 9)], 5, (-74, -92.5, PF - 12), 'z', x='y') + cyl(63, 1, (0, -92, -136.6))
+    part('eng.strainer', 'Oil strainer', st, SO, 'steel_zinc', mot='eng', pg=[88], src='E'); bolt('FB6x16', [(-74, -105, PF - 12), (-74, -80, PF - 12)], 'z', (7.9, 10.7), SO, 'eng', n='Oil strainer bolt', pg=88)
     fl = rev([(0, 0), (27, 0), (27, 2), (30.5, 3), (33, 6), (33, 62), (30, 69, 6), (0, 71)], (-112.6, -46, 107), '-x', lab='oil filter') + U([box(1.6, 2.2, 26, (0, 0, 0)).at(-112.6 - 56, -46 + 33 * cosd(a), 107 + 33 * sind(a)).rot('x', a, (0, -46 + 33 * cosd(a), 107 + 33 * sind(a))) for a in range(0, 360, 30)][:0] or [cyl(1, 1, (-130, -46, 107), 'x')])
     part('eng.oilfilter', 'Oil filter', fl, SO, 'paint_blue', mot='eng', pg=[87], tq=[14, 17], src='C', note='About 66 mm diameter, thread M20x1.5. Tighten 14-17 Nm.'); part('eng.oilfilterseal', 'Oil filter gasket', tub(62, 53, 3, (-111, -46, 107), '-x'), SO, 'rubber', mot='eng')
     part('eng.oilswitch', 'Oil pressure switch', [(hexa(21, 9, (-104, 27, 100), '-x') + cyl(9.6, 12, (-104, 27, 100), 'x'), 'steel_zinc'), (cyl(18, 16, (-112.5, 27, 100), '-x', c=1.5) + cyl(8, 8, (-128, 27, 100), '-x'), 'plastic_black')], SO, mot='eng', pg=[83, 86], tq=[12, 17])

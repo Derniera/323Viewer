@@ -32,10 +32,13 @@ XM_F = np.array([-58., 451., -8.])  # crossmember front bolt seat
 # ---- bay equipment (centre x, y, base z)
 BATT = np.array([31., 356.5, 244.])  # battery 242 x 175 x 190, long side along the car
 AIRC = np.array([262., 330., 368.])  # air cleaner parting line centre
-CTANK = np.array([218., 482., 283.]); FUSEB = np.array([186., 618., 346.]); PSTANK = np.array([162., -558., 368.]); WASH = np.array([262., -572., 450.])  # washer: filler cap
+CTANK = np.array([218., 482., 283.]); FUSEB = np.array([186., 618., 362.]); PSTANK = np.array([162., -558., 374.]); WASH = np.array([262., -572., 450.])  # washer: filler cap
 MMY = 128.  # engine mount member centre line
 FU = np.array([.352, 0., 1.]) / hypot(.352, 1.)  # direction up along the firewall
 ABSU = np.array([-52., 372., 156.])  # ABS hydraulic unit centre (below the battery, manual p592)
+ABSH, ABSN = np.array([-125., 519., 291.]), np.array([0., .672, -.74])  # ABS wire through the apron (left): hole and direction towards the wheel
+BHOLE = np.array([88., 511., 304.])  # brake hose bracket in the apron
+COLUMN = (330., 270.)  # steering shaft through the firewall (y, z)
 BRK_Y, CLU_Y = 236., 384.  # brake booster / clutch master cylinder
 def fw(z): return -195. - (560. - z) * .352  # firewall x at height z (sheet side view; brake reservoir position in the photo)
 FW = fw(300.)  # nominal, at mid height

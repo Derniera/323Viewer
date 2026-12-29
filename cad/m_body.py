@@ -36,6 +36,10 @@ def spline_n(P, n):
     o.append(Q[-2]); return np.array(o)
 
 
+# wheel centre and axis (left) at straight ahead, both locks, full bump and droop: from viewer/src/kin.js
+WHF = [((0, 725, 70), (0, 1, 0)), ((0, 722, -70), (-.01, 1, -.02)), ((-33, 716, 0), (-.638, .766, -.077)), ((-32, 711.5, 70), (-.602, .795, -.074)), ((-35, 706, -70), (-.69, .717, -.1)), ((29, 723, 0), (.544, .839, -.02)), ((29, 718, 70), (.522, .853, -.016)), ((28.6, 715.6, -70), (.549, .835, -.04)), ((-16, 727, 40), (-.3, .954, -.02)), ((15, 728, 40), (.282, .959, 0))]
+
+
 def bay(us):
     """aprons, strut towers and firewall as the skin of one cavity"""
     lo, hi = (-430, -712, -90), (640, 712, 640); h = 4.8; c = Cast(lo, hi, h, pad=5)
@@ -43,8 +47,7 @@ def bay(us):
     c.ext([(700, 446), (-140, 446, 60), (-300, 400, 60), (-520, 380), (-520, -380), (-300, -400, 60), (-140, -466, 60), (700, -466)], 420, (0, 0, -120), 'z', x='x', r=16, k=20)
     n = unit(A(-1, 0, .352)); c.plane(tuple(n), float(n @ A(-195., 0, 560.)), k=26)  # sloping firewall
     for s in (-1, 1):
-        c.cyl(704, 420, (0, s * 512, 6), 'y' if s > 0 else '-y', sub=True, r=24, k=24)  # wheel house with room for full lock
-        for x0, y0 in ((-1, 470), (1, 494)): a = Cast(lo, hi, h, pad=5); a.cyl(704, 420, (0, s * y0, 6), 'y' if s > 0 else '-y', r=28); b_ = Cast(lo, hi, h, pad=5); b_.box(420, 900, 900, (x0 * 270, s * 700, 0), 20); a.D = np.maximum(a.D, b_.D); c.cutby(a, 18)
+        for (p, a) in WHF: a = unit(A(*a)); q = A(*p) - a * 104; c.cyl(616, 460, tuple(q * A(1, s, 1)), tuple(a * A(1, s, 1)), sub=True, r=26, k=30)  # wheel house: the tyre at both locks and full travel
         t = L.TOPM * A(1, s, 1); ax_ = unit(t - L.BJ * A(1, s, 1)); p0 = t - ax_ * 420; c.cyl(TW + 104, 424, tuple(p0), tuple(ax_), d2=TW, r=26, sub=True, k=26); c.box(196, 230, 900, (t[0] - 6, s * 716, 80), 40, sub=True, k=30)
     o = c.copy(); o.D = o.D - 1.7; b = o.mesh(tol=.35) - c.mesh(tol=.35)
     # upper edge follows the fender flange, open to the front and below; behind the headlamp only the side member runs on
@@ -53,7 +56,7 @@ def bay(us):
     for s in (-1, 1):
         t = L.TOPM * A(1, s, 1); X += [cyl(100, 60, tuple(t - A(0, 0, 30)), 'z', lab='strut tower opening')] + [cyl(11, 60, tuple(t + A(x, s * y, -30)), 'z', lab='strut mount hole') for x, y in ST3] + [box(196, 340, 420, (-14, s * 590, -60)), box(500, 400, 330, (20, s * 720, 60)), box(300, 300, 700, (400 + 150, s * 690, 100))]
     w = lambda y, z, d, lab='': cyl(d, 90, (L.fw(z) - 45, y, z), 'x', lab=lab)
-    X += [w(330, 236, 96, 'steering shaft'), w(L.BRK_Y, 384, 74, 'brake booster')] + [w(L.BRK_Y + a, 384 + q, 9, 'M8 booster stud') for a in (-45, 45) for q in (-38, 38)] + [w(L.CLU_Y, 372, 38, 'clutch master'), w(-70, 296, 28, 'heater'), w(-30, 258, 28, 'heater'), w(-380, 400, 60, 'A/C pipes'), w(60, 470, 36, 'harness'), cyl(18, 60, (88, 494 - 30, 304), 'y', lab='brake hose'), cyl(18, 60, (88, -494 - 30, 304), 'y', lab='brake hose'), cyl(22, 60, (-150, 500 - 30, 330), 'y', lab='ABS wire'), cyl(22, 60, (-150, -500 - 30, 330), 'y', lab='ABS wire'), w(126, 476, 27, 'accelerator cable')]
+    X += [w(*L.COLUMN, 96, 'steering shaft'), w(L.BRK_Y, 384, 74, 'brake booster')] + [w(L.BRK_Y + a, 384 + q, 9, 'M8 booster stud') for a in (-45, 45) for q in (-38, 38)] + [w(L.CLU_Y, 372, 38, 'clutch master'), w(-70, 296, 28, 'heater'), w(-30, 258, 28, 'heater'), w(-380, 400, 60, 'A/C pipes'), w(60, 470, 36, 'harness'), *[cyl(18, 60, tuple((L.BHOLE - np.array([0, 30, 0])) * A(1, s, 1)), 'y' if s > 0 else '-y', lab='brake hose') for s in (1, -1)], *[cyl(22, 60, tuple((L.ABSH - L.ABSN * 30) * A(1, s, 1)), tuple(L.ABSN * A(1, s, 1)), lab='ABS wire') for s in (1, -1)], w(126, 476, 27, 'accelerator cable')]
     return (b - X) & us
 
 
@@ -83,8 +86,8 @@ def build():
     us = under_skin(4.); GP = {**G}; part('bod.bay', 'Engine bay aprons, strut towers and firewall', bay(us), SB, 'paint_body', **GP); R = L.RAIL
     for s, n, yc in ((1, 'left', R['yl']), (-1, 'right', R['yr'])):
         yi = yc - s * 36; yo = yc + s * 36; zc = (R['z0'] + R['z1']) / 2; H = R['z1'] - R['z0']
-        st = [(L.RAIL['x1'], zc, H, yi, yo), (500, zc, H, yi, yo), (380, zc, H, yi, yo), (250, zc, H, yi, yo), (170, zc, H, s * min(abs(yi), 456), s * (abs(yo) - 14)), (90, zc, H, s * 442, s * 485), (0, zc, H, s * 440, s * 484), (-90, zc, H, s * 440, s * 485), (-160, zc - 20, H - 6, s * 440, s * 488), (-225, zc - 92, H - 22, yi - s * 12, yo - s * 28), (-280, zc - 174, H - 46, yi - s * 26, yo - s * 32), (-338, -16, 72, 380 * s, 458 * s), (-388, -33, 62, 374 * s, 454 * s), (-452, -74, 56, 362 * s, 446 * s), (-560, -79, 50, 330 * s, 404 * s), (-663, -80, 50, 318 * s, 394 * s)]
-        b = boxrail(smooth(st, 4)); xm = L.XM_F * A(1, s, 1); br = S(rings([np.c_[xm[0] + rrect(w, d_, 10)[0][:, 0], xm[1] + rrect(w, d_, 10)[0][:, 1] + s * o, np.full(len(rrect(w, d_, 10)[0]), z)] for w, d_, o, z in ((96, 70, 14, 152), (78, 64, 6, 90), (62, 58, 0, 30), (58, 56, 0, -8))])); bi = S(rings([np.c_[xm[0] + rrect(w, d_, 8)[0][:, 0], xm[1] + rrect(w, d_, 8)[0][:, 1] + s * o, np.full(len(rrect(w, d_, 8)[0]), z)] for w, d_, o, z in ((90, 64, 14, 160), (72, 58, 6, 90), (56, 52, 0, 30), (52, 50, 0, -4))]))
+        st = [(L.RAIL['x1'], zc, H, yi, yo), (500, zc, H, yi, yo), (380, zc, H, yi, yo), (290, zc, H, s * 456, s * 502), (230, zc, H, s * 450, s * 494), (170, zc, H, s * 446, s * 491), (90, zc, H, s * 442, s * 485), (0, zc, H, s * 440, s * 484), (-90, zc, H, s * 440, s * 485), (-160, zc - 20, H - 6, s * 424, s * 468), (-225, zc - 92, H - 22, s * 418, s * 463), (-280, zc - 174, H - 46, s * 408, s * 470), (-338, -16, 72, 380 * s, 458 * s), (-388, -33, 62, 374 * s, 454 * s), (-452, -74, 56, 362 * s, 446 * s), (-560, -79, 50, 330 * s, 404 * s), (-663, -80, 50, 318 * s, 394 * s)]
+        b = boxrail(smooth(st, 4)); xm = L.XM_F * A(1, s, 1); br = S(rings([np.c_[xm[0] + rrect(w, d_, 10)[0][:, 0], xm[1] + rrect(w, d_, 10)[0][:, 1] + s * o, np.full(len(rrect(w, d_, 10)[0]), z)] for w, d_, o, z in ((96, 62, 12, 152), (76, 60, 4, 90), (54, 52, 0, 34), (50, 50, 0, -8))])); bi = S(rings([np.c_[xm[0] + rrect(w, d_, 8)[0][:, 0], xm[1] + rrect(w, d_, 8)[0][:, 1] + s * o, np.full(len(rrect(w, d_, 8)[0]), z)] for w, d_, o, z in ((90, 56, 12, 160), (70, 54, 4, 90), (48, 46, 0, 34), (44, 44, 0, -4))]))
         part(f'bod.member.{n}', f'Front side member, {n}', (b + (br - bi)) - [cyl(14.6, 60, tuple(xm - A(0, 0, 20)), 'z', lab='M14 crossmember'), cyl(14.6, 120, (-338, s * 398, -80), 'z', lab='M14 crossmember rear'), cyl(16, 60, (427, yc, 130), 'z', lab='reference hole B')], SB, 'paint_body', **GP)
         part(f'bod.apronrail.{n}', f'Fender mounting rail, {n}', sweep(strip([(-24 * s, 0), (3 * s, 0), (3 * s, -22)], 1.8)[:, ::-1], np.array([(x, s * (y + 4), z) for x, y, z in resample_(np.array(FLG, float), 24)]), up=(0, 0, 1)) & us, SB, 'paint_body', **GP)
     part('bod.grommet', 'Wiring grommet in the firewall', rev([(0, 0), (24, 0, 3), (24, 4), (17.6, 5), (17.6, 9), (22, 11), (12, 24), (0, 24)], (L.fw(470) + 5, 60, 470), tuple(unit(A(-1, 0, .352)))), SB, 'rubber', **GP)
@@ -95,19 +98,19 @@ def build():
     # cabin floor: pan z -57, tunnel, rear seat step over the tank
     def fl(c):
         c.box(1350, 1290, 420, (-1055, 0, 153), 40); c.box(900, 1290, 340, (-2060, 0, 262), 46, k=70); c.box(1640, 262, 300, (-1040, -8, -88), 60, sub=True, k=40).pipe([(-1480, -60, -44), (-1610, -92, -44), (-1760, -188, -46), (-2120, -212, -44)], 108, Rb=90, k=30, sub=True); n = unit(A(-1, 0, .352)); c.plane(tuple(-n), float(-n @ A(-195. - 3.4, 0, 560.)), k=20)
-    part('bod.floor', 'Cabin floor, tunnel and rear seat step', cavity((-2520, -668, -110), (-330, 668, 150), 7.0, fl, 1.6, [box(3000, 2000, 700, (-1300, 0, 146 + 350)), cyl(150, 80, (-2010, 120, 60), 'z', lab='fuel pump access'), box(400, 2000, 600, (-2560, 0, 100)), cyl(120, 60, (-760, 60, 32), 'z', lab='gear lever')], us), SF, 'paint_body', **GP)
+    part('bod.floor', 'Cabin floor, tunnel and rear seat step', cavity((-2520, -668, -110), (-330, 668, 150), 7.0, fl, 1.6, [box(3000, 2000, 700, (-1300, 0, 146 + 350)), cyl(150, 80, (-2010, 120, 60), 'z', lab='fuel pump access'), box(400, 2000, 600, (-2560, 0, 100)), cyl(120, 60, (-760, 60, 32), 'z', lab='gear lever')] + [cyl(736, 200, (-2605, s * 616, 8), 'y' if s > 0 else '-y') for s in (-1, 1)], us), SF, 'paint_body', **GP)
     # sills: closed box behind the outer rocker panel
     for s, n in ((1, 'left'), (-1, 'right')):
         q = np.array([(646, -92), (646, 36), (700, 44), (752, 18), (762, -20), (744, -78), (722, -92), (722, -112), (718, -112), (718, -92)], float); q = prof([(a, b, 6) for a, b in q])[0]; q = q * A(s, 1); rg = lambda k, e: S(rings([np.c_[np.full(len(q), x), (inset(q if area2(q) > 0 else q[::-1], k) if k else (q if area2(q) > 0 else q[::-1]))] for x in (-470 + e, -1300, -2150 - e)]))
         part(f'bod.sill.{n}', f'Side sill, {n}', (rg(0, 0) - S(rings([np.c_[np.full(len(q2 := prof([(s * 649, -89, 5), (s * 649, 33, 5), (s * 700, 40.5, 5), (s * 749, 16.5, 5), (s * 758.6, -20, 5), (s * 741, -76, 5), (s * 722, -89, 5)])[0]), x), q2] for x in (-469, -1300, -2151)]))) & us, SF, 'paint_body', **GP)
         fr = [(x, L.RRAIL(x) + 24, 48, s * (L.RRY(x) - 36), s * (L.RRY(x) + 36)) for x in np.linspace(-690, -2150, 13)]
         part(f'bod.floorrail.{n}', f'Floor rail, {n}', boxrail(smooth(fr, 3), 1.8, 7), SF, 'paint_body', **GP)
-        nr = lambda x: 11 * max(0, 1 - max(0, abs(x + 2615) - 70) / 90); rr = [(x, L.RRAIL(x) + 35, 70, s * (L.RRY(x) - 33), s * (L.RRY(x) + 33 - nr(x))) for x in np.linspace(-2160, -3432, 22)]
+        nr = lambda x: 15 * max(0, 1 - max(0, abs(x + 2615) - 70) / 90); rr = [(x, L.RRAIL(x) + 35, 70, s * (L.RRY(x) - 33), s * (L.RRY(x) + 33 - nr(x))) for x in np.linspace(-2160, -3432, 22)]
         part(f'bod.rearmember.{n}', f'Rear side member, {n}', (boxrail(smooth(rr, 3), 2.2, 8) & us) - [cyl(12.6, 60, (x, s * y, L.RRAIL(x) - 20), 'z', lab='M12 crossmember') for x, y in ((L.XR + 58, 476), (L.XR - 98, 477))], SR_, 'paint_body', **GP)
     # boot floor, spare wheel well (offset to the left), rear wheel houses and strut towers
     def rf(c):
         c.box(1130, 1900, 760, (-2895, 0, 178 + 380), 44); c.cyl(600, 190, (-3078, 146, 22), 'z', r=40, k=22)
-        for s in (-1, 1): c.cyl(724, 420, (-2605, s * 552, 6), 'y' if s > 0 else '-y', r=30, sub=True, k=26); t = L.R_TOP * A(1, s, 1); c.cyl(236, 470, tuple(t - A(0, -s * 10, 462)), 'z', d2=190, r=26, sub=True, k=30)
+        for s in (-1, 1): c.cyl(724, 420, (-2605, s * 552, 6), 'y' if s > 0 else '-y', r=30, sub=True, k=26); c.cyl(620, 300, (-2605, s * 618, 72), 'y' if s > 0 else '-y', r=24, sub=True, k=26); t = L.R_TOP * A(1, s, 1); c.cyl(236, 470, tuple(t - A(0, -s * 10, 462)), 'z', d2=190, r=26, sub=True, k=30)
     rc = [box(2400, 2400, 700, (-3000, 0, 690 + 350)), box(300, 2000, 700, (-3560, 0, 372 + 350)), box(200, 2400, 900, (-2290, 0, 520))] + [cyl(92, 60, tuple(L.R_TOP * A(1, s, 1) - A(0, 0, 30)), 'z', lab='rear strut opening') for s in (-1, 1)] + [cyl(11, 60, tuple(L.R_TOP * A(1, s, 1) + A(x, s * y, -30)), 'z', lab='strut mount hole') for s in (-1, 1) for x, y in RT3] + [box(330, 330, 420, (-2622, s * 690, 60)) for s in (-1, 1)] + [cyl(26, 40, (-3078, 146, 0), 'z', lab='drain'), ext(slot(170, 104, 0, 0, 0)[0], 90, (-2992, 672, 140), 'z', x='x'), box(150, 90, 200, (-2880, 720, 300), r=20)]
     part('bod.rear', 'Boot floor, spare wheel well, wheel houses and rear panel', cavity((-3560, -900, -30), (-2310, 900, 700), 7.4, rf, 1.6, rc, us), SR_, 'paint_body', **GP)
     part('bod.seatback', 'Rear seat back panel', (sheet([(-2390, 176), (-2420, 420, 60), (-2500, 676)], 1190, 1.4, 60, a='-y', x='x') - [ext(slot(330, 120)[0], 200, (-2320, y, 420), '-x', x='y') for y in (-300, 300)]) & us, SR_, 'paint_body', **GP)

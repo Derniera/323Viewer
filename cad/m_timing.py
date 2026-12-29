@@ -98,7 +98,7 @@ def waterpump():
     c.cyl(74, 14, (WPC[0], YF, WPC[1]), '-y', r=3).cyl(38, 30, (WPC[0], YF, WPC[1]), '-y', r=2, k=8); c.ext([(-24, 88, 9), (30, 84, 9), (82, 92, 11), (82, 110, 9), (56, 140, 14), (74, 158, 10), (70, 176, 10), (-18, 176, 10), (-32, 130, 16)], 10, (0, YF, 0), '-y', x='x', r=2, k=5)
     c.pipe([(28, YF - 10, 128), (58, YF - 12, 128), (92, YF - 12, 122)], 34, k=7)
     for x, z in WPB_: c.cyl(19, 16, (x, YF, z), '-y', r=2, k=4)
-    return c.mesh(tol=.08).cut('y', YF).cut('x', 90) - [cyl(66, 9, (WPC[0], YF + .1, WPC[1]), '-y', lab='impeller chamber'), cyl(30, 60, (WPC[0], YF - 7, WPC[1]), '-y', lab='pump bearing 30')] - [cyl(8.4, 40, (x, YF + 1, z), '-y', lab='pump bolt hole') for x, z in WPB_] - [pipe([(40, YF - 11, 128), (58, YF - 12, 128), (95, YF - 12, 121)], 25, log=False)]
+    return c.mesh(tol=.08).cut('y', YF).cut('x', 90) - [cyl(66, 11.6, (WPC[0], YF + .1, WPC[1]), '-y', lab='impeller chamber'), cyl(30, 60, (WPC[0], YF - 7, WPC[1]), '-y', lab='pump bearing 30')] - [cyl(8.4, 40, (x, YF + 1, z), '-y', lab='pump bolt hole') for x, z in WPB_] - [pipe([(40, YF - 11, 128), (58, YF - 12, 128), (95, YF - 12, 121)], 25, log=False)]
 
 
 WPB_ = [(-8, 166), (64, 166), (72, 100), (-14, 96)]
@@ -191,7 +191,7 @@ def pspump():
 def compressor():
     x, z = AC; F = frame('-y', 'x', (x, Y2 + 9, z)); S_ = 'Air conditioning/Compressor'
     with place(F):
-        c = Cast((-84, -72, -196), (76, 76, -26), 1.8); c.cyl(112, 60, (0, 0, -92), r=6).cyl(118, 74, (0, 0, -166), r=6, k=4).cyl(108, 20, (0, 0, -184), r=6, k=3).box(60, 40, 56, (0, 52, -150), 8, k=8)
+        c = Cast((-84, -72, -196), (76, 76, -26), 1.8); c.cyl(106, 60, (0, 0, -92), r=6).cyl(118, 74, (0, 0, -166), r=6, k=4).cyl(108, 20, (0, 0, -184), r=6, k=3).box(60, 40, 56, (0, 52, -150), 8, k=8)
         for a in range(54, 414, 72): c.cyl(17, 130, (56 * cosd(a), 56 * sind(a), -172), r=3, k=5)
         for yy, zz in ((-50, -46), (-50, -150), (50, -46), (50, -150)): c.cap((-76, yy, zz), (-54, yy, zz), 24, k=5).cap((-56, yy * .92, zz), (-22, yy * .7, zz), 18, k=9)
         part('ac.compressor', 'A/C compressor', c.mesh(tol=.13).cut('-x', 66.5) - [cyl(9, 30, (-72, yy, zz), 'x', lab='M8 mounting') for yy, zz in ((-50, -46), (-50, -150), (50, -46), (50, -150))] - [cyl(19, 24, (-46, yy, zz), 'x') for yy, zz in ((-50, -46), (-50, -150), (50, -46), (50, -150))] - [cyl(28, 60, (0, 0, -60), lab='shaft')], S_, 'alu_cast', mot='eng', src='P', pg=[911], note='Only if the car has air conditioning.')

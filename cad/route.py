@@ -84,11 +84,20 @@ def resample(C, t, step):
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; n = max(6, int(round(s[-1] / step)) + 1); u = np.linspace(0, s[-1], n); return np.stack([np.interp(u, s, C[:, k]) for k in range(3)], 1), np.interp(u, s, t), s[-1]
 
 
+def keepouts():
+    """space that other parts need when they move: steering shaft, springs with full droop"""
+    import m_front as mf, m_rear as mr, m_steer as ms, layout as L; from core import cyl, unit, A; o = []
+    j0 = ms.P0 + ms.PA * ms.JC; j1 = A(L.fw(L.COLUMN[1]) - 4, *L.COLUMN); u = unit(j1 - j0); C = [cyl(52, float(np.linalg.norm(j1 - j0)) - 6, tuple(j0 - u * 14), tuple(u))]
+    for s in (1, -1): C += [cyl(172, 250, tuple((mf.SC + mf.ZS * 124) * A(1, s, 1)), tuple(mf.ZS * A(1, s, 1))), cyl(158, 360, tuple((mr.SC + mr.ZS * 56) * A(1, s, 1)), tuple(mr.ZS * A(1, s, 1)))]
+    for c in C: me = c.m.to_mesh(); o.append(np.asarray(me.vert_properties)[:, :3][np.asarray(me.tri_verts)])
+    return o
+
+
 def main(only):
     t0 = time.time(); os.environ['RAWROUTES'] = '0'; D = asm.load(asm.MODS); R = {}
     old = json.load(open(OUT)) if os.path.exists(OUT) else {}
     for q in D.values(): R.update(q['routes'])
-    ids = set(R); isr = lambda p: p['id'] in ids or p['geo'] in ids; T = []
+    ids = set(R); isr = lambda p: p['id'] in ids or p['geo'] in ids or p['id'][:-2] in ids; T = []
     for m, q in D.items():
         for p in q['parts']:
             if isr(p): continue
@@ -97,7 +106,7 @@ def main(only):
     for q in D.values():
         for b in q['bolts']:
             for s, _ in fasteners.get(b['spec'])[0]: me = s.m.to_mesh(); v = np.asarray(me.vert_properties)[:, :3] @ b['at'][:3, :3].T + b['at'][:3, 3]; T.append(v[np.asarray(me.tri_verts)])
-    T = np.vstack(T).astype(np.float64); print(len(T), 'triangles', len(R), 'routes', round(time.time() - t0, 1), 's'); FL = cached(T); print('distance fields', round(time.time() - t0, 1), 's')
+    T += keepouts(); T = np.vstack(T).astype(np.float64); print(len(T), 'triangles', len(R), 'routes', round(time.time() - t0, 1), 's'); FL = cached(T); print('distance fields', round(time.time() - t0, 1), 's')
     lrs = {i for q in D.values() for p in q['parts'] for i in [p['geo']] if i in ids and p['id'] != i}
     def sdf(P):
         v = np.full(len(P), 99.); g = np.zeros_like(P)

@@ -556,7 +556,7 @@ class place:
 
 def part(id, name, bodies, sys, mat='steel', at=None, mot=None, lr=False, flex=None, **info):
     """bodies: S or [(S,mat),...]; at: placement or list; lr: also create the mirrored right-hand twin ({s} in id/mot/name -> L/R)
-    flex=(motion, path[, (u0, u1)]): soft part; it follows mot at the start of the path and the given motion at its end"""
+    flex=(motion, path[, (u0, u1[, 'lin'])]): soft part, path without the `at` placement; it follows mot at the start of the path and the given motion at its end"""
     if isinstance(bodies, S): bodies = [(bodies, mat)]
     bodies = [(b[0], b[1]) if isinstance(b, tuple) else (b, mat) for b in bodies]
     ats = [np.eye(4)] if at is None else at if isinstance(at, list) else [at]
@@ -566,7 +566,7 @@ def part(id, name, bodies, sys, mat='steel', at=None, mot=None, lr=False, flex=N
             if s == 'R': G = mirror('y') @ G
             fm = lambda q: q.replace('{s}', s).replace('{S}', {'L': 'left', 'R': 'right', '': ''}[s]).replace('{i}', str(k + 1)) if isinstance(q, str) else q
             REG.parts.append(dict(id=fm(id) + (f'.{s}' if lr and '{s}' not in id else '') + (f'.{k + 1}' if len(ats) > 1 and '{i}' not in id else ''), name=fm(name), geo=id, bodies=bodies, sys=fm(sys), at=G, mot=fm(mot) if not isinstance(mot, (list, tuple)) else fm(mot[k]), info={a: fm(b) for a, b in info.items()}))
-            if flex: REG.parts[-1]['flex'] = dict(b=fm(flex[0]), path=[(G @ A(*p, 1))[:3].tolist() for p in flex[1]], u=flex[2] if len(flex) > 2 else (.06, .94))
+            if flex: REG.parts[-1]['flex'] = dict(b=fm(flex[0]), path=[((mirror('y') if s == 'R' else np.eye(4)) @ PRE[-1] @ A(*p, 1))[:3].tolist() for p in flex[1]], u=flex[2] if len(flex) > 2 else (.06, .94))
     return bodies[0][0]
 
 

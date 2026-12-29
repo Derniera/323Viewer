@@ -139,10 +139,7 @@ def main():
     bolts = []
     for m, q in D.items():
         for b in q['bolts']: bolts.append([specs.index(b['spec']), [round(float(x), 4) for x in np.asarray(b['at'])[:3].T.ravel()], b['tq'], b['sys'], b['mot'] or 'body', ' '.join((b['n'] or 'Bolt').split()), b['pg']])
-    import m_bottom as mb, m_head as mh, m_timing as mt, m_gearbox as mg, m_front as mf, m_rear as mr
-    lst = lambda a: [round(float(x), 4) for x in np.asarray(a, float).ravel()]
-    xt = mt.solve(); SPR = {k: [p['info']['z0'], p['info']['H']] for m, g, k in (('m_front', 'fsus.spring', 'F'), ('m_rear', 'rsus.spring', 'R')) for p in D[m]['parts'] if p['geo'].startswith(g) and p['id'].endswith('.L')}; KIN = dict(spr=SPR, eng=lst(L.ENG), CY=lst(mb.CY), r=mb.r_, rod=mb.d.rod, CX=mh.CX, CZ=mh.CZ, VA=mh.VA, fire=mh.FIRE, wi=mh.EX[-1]['w'], we=mh.EX[1]['w'], Li=mh.EX[-1]['L'], Le=mh.EX[1]['L'], pki=mh.EX[-1]['pk'], pke=mh.EX[1]['pk'], tens=[xt, 170.], idl=lst(mt.ID), rT=mt.PR, rCrk=mt.Rcrk, alt=lst(mt.ALT), ps=lst(mt.PS), ac=lst(mt.AC), wp=lst(mt.WPC), D=[mt.DC1, mt.DC2, mt.DW, mt.DA, mt.DP, mt.DK_], OU=lst(mg.OU), DF=lst(mg.DF), RI=lst(mg.RI), GR={k: v[:2] for k, v in mg.GR.items()}, FD=mg.FD[:2],
-        BJ=lst(L.BJ), TOP=lst(L.TOPM), FB=lst(L.FB), RB=lst(L.RB_), TIE=lst(L.TIE), RACK=[L.RACK_X, L.RACK_Y, L.RACK_Z], CVO=lst(L.CVO), SC=lst(mf.SC), diff=lst(L.DIFF), WB=L.WB, HT=L.HT, ground=L.GROUND, R_TOP=lst(L.R_TOP), R_SC=lst(mr.SC), LIF=lst(L.R_LI_F), LIR=lst(L.R_LI_R), LOF=lst(L.R_LO_F), LOR=lst(L.R_LO_R), TF=lst(L.R_TF), TR=lst(L.R_TR), M4=0)
+    import kinconst; KIN = kinconst.const(D)
     M = dict(mats=mats, geo=geo, parts=parts, specs=[dict(k=s, g=SP[s], **fasteners.info(s)) for s in specs], bolts=bolts, kin=KIN, dims={k: list(v) for k, v in DIM.items()}, built=time.strftime('%Y-%m-%d %H:%M'))
     for f in os.listdir(OUT): os.remove(os.path.join(OUT, f)) if f.endswith('.js') and f != 'extras.js' else None
     tot = 0; names = []
