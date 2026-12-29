@@ -25,7 +25,7 @@ def run(m):
     if os.path.exists(f):
         try:
             q = pickle.load(open(f, 'rb'))
-            if q['key'] == k and q.get('rh') == rhash(q.get('routes', {})): return m, 0
+            if 'dg' in q and q['key'] == k and q.get('rh') == rhash(q.get('routes', {})): return m, 0
         except Exception: pass
     t = time.time(); import core; core.REG.parts.clear(); core.REG.bolts.clear(); core.RREQ.clear(); M = importlib.import_module(m)
     import layout; F = layout.ENGINE if m in ('m_bottom', 'm_head', 'm_timing', 'm_manifold', 'm_gearbox') else np.eye(4)
@@ -39,12 +39,14 @@ def run(m):
             for s, mat in p['bodies']: me = s.m.to_mesh(); bs.append((np.asarray(me.vert_properties)[:, :3].astype(np.float32), np.asarray(me.tri_verts).astype(np.uint32), mat, s.f, s.t, s.m.volume()))
             G[g] = (p['bodies'][0][0], bs); p['geo'] = g
         P.append({a: b for a, b in p.items() if a != 'bodies'})
-    pickle.dump(dict(key=k, geo={a: b[1] for a, b in G.items()}, parts=P, bolts=list(core.REG.bolts), routes=dict(core.RREQ), rh=rhash(core.RREQ)), open(f + str(os.getpid()), 'wb')); os.replace(f + str(os.getpid()), f); return m, round(time.time() - t, 1)
+    pickle.dump(dict(key=k, geo={a: b[1] for a, b in G.items()}, dg={a: hashlib.md5(b''.join(x[0].tobytes() + x[1].tobytes() + x[2].encode() for x in b[1])).hexdigest()[:16] for a, b in G.items()}, parts=P, bolts=list(core.REG.bolts), routes=dict(core.RREQ), rh=rhash(core.RREQ)), open(f + str(os.getpid()), 'wb')); os.replace(f + str(os.getpid()), f); return m, round(time.time() - t, 1)
 
 
-def load(mods):
+def load(mods, raw=False):
     with ProcessPoolExecutor(4) as ex: r = list(ex.map(run, mods))
-    print({a: b for a, b in r if b}); return {m: pickle.load(open(os.path.join(B, m + '.pkl'), 'rb')) for m in mods}
+    print({a: b for a, b in r if b}); D = {m: pickle.load(open(os.path.join(B, m + '.pkl'), 'rb')) for m in mods}
+    if raw or os.environ.get('NOSEATS'): return D
+    import trim; return trim.apply(D)
 
 
 def tris(D, filt=None, bolts=True):

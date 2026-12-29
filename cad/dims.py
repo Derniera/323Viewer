@@ -35,8 +35,9 @@ wheelbase|2605|mm|C|Wheelbase
 track|1460|mm|C|Track front and rear
 disc_f|257|mm|M561|Front disc diameter, 22 mm thick, ventilated
 disc_f_h|47|mm|C|Front disc height
-disc_r|251|mm|M561|Rear disc diameter, 9 mm thick, solid
-disc_r_h|34.5|mm|C|Rear disc height
+drum|200|mm|C|Rear brake drum inner diameter (wear limit 201.5)
+wheel_cyl|19.0|mm|M561|Rear wheel cylinder bore
+lining|4.0|mm|M561|Rear brake lining thickness, new (35 x 192 mm, limit 1.0)
 pcd|100|mm|M613|Wheel bolt circle, 4 studs
 et|45|mm|M613|Wheel offset, 14 x 5.5JJ
 shaft_L|372.4|mm|M512|Left drive shaft, joint centre to joint centre

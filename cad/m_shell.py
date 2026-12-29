@@ -150,7 +150,7 @@ def lamps(c):
     # fog lamp blanks
     fg = L['fog_hole']; Fg = Flat(fg); gg = Fg.poly(fg); x0, y0, x1, y1 = gg.bounds; bl = panel(fg, gap=1.2, off=-19., t=2.4, hem=6., r=4.); rb = []
     for k in range(6): y = y0 + (k + .8) * (y1 - y0) / 6.6; ln = gg.buffer(-9) & LineString([(x0, y), (x1, y)]); ln = big(ln) if not ln.is_empty else None; rb += [seal(Fg.lift(np.array(ln.coords)), 5., 5., off=-17.6, r=1.5)] if ln is not None and ln.length > 25 else []
-    part('shl.fogblank', 'Fog lamp opening cover, {S}', bl + U(rb), FRO, BL, lr=True, **P_)
+    part('shl.fogblank', 'Fog lamp opening cover, {S}', [(bl, 'plastic_black'), (U(rb), 'plastic_black')], FRO, BL, lr=True, **P_)
     # tail lamps in the rear fenders
     tl = q['tail']; Ft = Flat(tl); gt = Ft.poly(tl); sl = Ft.d(L['tl_split']); d0, d1 = unit(sl[0] - sl[3]), unit(sl[-1] - sl[-4]); cut = LineString(np.vstack([sl[0] + d0 * 90, sl, sl[-1] + d1 * 90])); g1 = gt.buffer(-6.5, join_style=2); pc = sorted(ssplit(g1, cut).geoms, key=lambda x: -x.centroid.y); hi, lo = pc[0], pc[1]
     B = [(panel(Ft.lift(x.buffer(-.25)), gap=0., off=-.6, t=2.6, hem=13., r=2.), m) for x, m in ((hi, 'lens_orange'), (lo, 'lens_red'))]; mid = Ft.c + A(62, -26, -4); inl = Ft.lift(g1.buffer(-6)) - Ft.n * 12; B += [(cup(inl, [(.25, .35), (.7, .75), (1., 1.)], mid, 40., t=2.2, ins=1.), 'plastic_white'), (seal(Ft.lift(gt.buffer(-4.2)), 5.4, 7., off=-3.4, closed=True), 'rubber')]; part('shl.taillamp', 'Tail lamp, {S}', B, LAM, lr=True, src='P', note=SHAPE, pg=796)

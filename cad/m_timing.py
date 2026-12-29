@@ -31,6 +31,11 @@ def belt_teeth(q, w):
     return np.array(o), q
 
 
+def mesh_phase(tt, x, z, n, R_=None):
+    """angle by which a toothed pulley has to be turned so that its grooves meet the belt teeth (the pulley has separate pin holes marked I and E)"""
+    c = np.array(tt).reshape(-1, 7, 2)[:, 2:5].mean(1); q = c - A(x, z); q = q[(np.abs(np.hypot(*q.T) - (R_ or Rcam)) < 5)]; F = frame('-y', 'z'); u = np.c_[q[:, 0], 0 * q[:, 0], q[:, 1]] @ F[:3, :3]; a = np.arctan2(u[:, 1], u[:, 0]) * n; return math.degrees(np.angle(np.exp(1j * a).mean()) / n)
+
+
 def pulley_t(z, w, body):
     """toothed pulley, groove form of the 8 mm round tooth belt"""
     r = z * 8 / (2 * pi) - .7; P = []
@@ -59,8 +64,13 @@ Y1, Y2 = YF - 68, YF - 90  # centre planes of the alternator belt (inner) and P/
 DC1, DC2, DW, DA, DP, DK_ = 128., 140., 118., 62., 126., 116.
 
 
-def fbelt(pul, y, n=4):
-    q = tangent_loop(pul, 4); w = n * 3.56; return ext([q, inset(q, 4.2)], w, (0, y + w / 2, 0), '-y', x='x')
+def fbelt(pul, y, n=4, pk=3.56):
+    """multi-rib belt: ribs on the inner side fill the grooves of the pulleys"""
+    q = tangent_loop(pul, 4); q = inset(q, 1.7) if area2(q) > 0 else inset(q[::-1], 1.7); w = n * pk; sec = [(-w / 2, 1.7), (-w / 2, .05)]
+    for i in range(n): a = -w / 2 + i * pk; sec += [(a + .5 * pk - .22, -2.3), (a + .5 * pk + .22, -2.3), (a + pk, .05)]
+    sec += [(w / 2, 1.7)]
+    P = np.c_[q[:, 0], np.full(len(q), y), q[:, 1]]; c = q.mean(0); T_ = np.roll(P, -1, 0) - np.roll(P, 1, 0); T_ /= np.linalg.norm(T_, axis=1)[:, None]; N = np.cross(T_, [0, 1, 0]); N *= np.sign(np.sum(N[:, [0, 2]] * (q - c), axis=1).mean())
+    R_ = [P[k] + np.outer([a for a, _ in sec], [0, 1, 0]) + np.outer([b for _, b in sec], N[k]) for k in range(len(P))]; s = S(rings(R_, closed=True)); return s if s.m.volume() > 0 else S(rings([r[::-1] for r in R_], closed=True))
 
 
 def covers():
@@ -69,10 +79,10 @@ def covers():
     c.ext([(-142, zU + 4, 4), (142, zU + 4, 4), (140, HZ + 112, 30), (113, HZ + 51, 5), (-113, HZ + 51, 5), (-140, HZ + 112, 30)], 52, (0, YF - 2, 0), '-y', x='x', r=6)
     i = c.copy(); i.D = i.D + 2.6; b = c.mesh(tol=.1) - i.mesh(tol=.1) - [box(300, 20, 200, (0, YF + 4, CZ - 40)), box(330, 130, 40, (0, YF - 30, CZ - 1 + 20))]
     for k in range(5): b = b + box(262 - k * 3, 1.8, 2, (0, YF - 54.6, zU - 8 - k * 7))
-    b = b - box(104, 200, 62, (6, YF - 60, 268)); U_ = b; tabs = [(-122, HZ + 66), (122, HZ + 66), (-146, CZ - 14), (146, CZ - 14)]
+    b = b - box(104, 200, 62, (6, YF - 60, 268)) - box(219, 48.6, 12, (0, YF - 26, HZ + 52.5)); U_ = b; tabs = [(-122, HZ + 66), (122, HZ + 66), (-146, CZ - 14), (146, CZ - 14)]
     for x, z in tabs: U_ = U_ + (cyl(17, 9, (x, YF - 7, z), '-y') + box(16, 9, 12, (x * .95, YF - 11.5, z)) - cyl(7, 30, (x, YF, z), '-y'))
     m = Cast((-138, YF - 62, 96), (138, YF + 2, HZ + 62), 1.6); m.ext([(-113, HZ + 52, 6), (113, HZ + 52, 6), (124, 214, 26), (124, 150, 28), (88, 118, 16), (-92, 118, 16), (-128, 150, 28), (-126, 214, 26)], 52, (0, YF - 2, 0), '-y', x='x', r=6)
-    i = m.copy(); i.D = i.D + 2.6; M_ = m.mesh(tol=.1) - i.mesh(tol=.1) - [box(300, 20, 400, (0, YF + 4, 200)), cyl(98, 80, (WPC[0], YF + 5, WPC[1]), '-y'), box(300, 100, 30, (0, YF - 20, 118 - 12)), box(300, 100, 30, (0, YF - 20, HZ + 50.5 + 15)), box(104, 200, 62, (6, YF - 60, 268))]
+    i = m.copy(); i.D = i.D + 2.6; M_ = m.mesh(tol=.1) - i.mesh(tol=.1) - [box(300, 20, 400, (0, YF + 4, 200)), cyl(98, 80, (WPC[0], YF + 5, WPC[1]), '-y'), box(300, 100, 30, (0, YF - 20, 118 - 12)), box(300, 100, 30, (0, YF - 20, HZ + 50.5 + 15)), box(104, 200, 62, (6, YF - 60, 268)), box(219, 48.6, 12, (0, YF - 26, HZ + 50))]
     for k in range(7): M_ = M_ + box(70, 1.8, 2, (-62, YF - 54.6, 228 - k * 8))
     l = Cast((-98, YF - 62, -62), (98, YF + 2, 122), 1.6); l.ext([(-80, 118, 6), (80, 118, 6), (92, 60, 24), (62, -20, 30), (40, -50, 26), (-40, -50, 26), (-62, -20, 30), (-92, 60, 24)], 52, (0, YF - 2, 0), '-y', x='x', r=6)
     i = l.copy(); i.D = i.D + 2.6; L_ = l.mesh(tol=.1) - i.mesh(tol=.1) - [box(300, 20, 400, (0, YF + 4, 50)), cyl(76, 80, (0, YF + 5, 0), '-y', lab='crank opening'), box(300, 100, 30, (0, YF - 20, 118 + 12)), cyl(98, 80, (WPC[0], YF + 5, WPC[1]), '-y')]
@@ -98,23 +108,23 @@ def build():
     xt = solve(); q = path(xt, 170.); tt, bk = belt_teeth(q, 22)
     ou = q - 0; body = ext([inset(q, -1.6), tt], d.belt_w, (0, YB + d.belt_w / 2, 0), '-y', x='x')
     part('eng.timingbelt', 'Timing belt', body, ST, 'belt', mot='tbelt', src='C/D', pg=[62, 64, 65], dims=['belt_z', 'belt_w', 'cam_t', 'crk_t'], note=f'Real belt length 1160 mm; the tensioner position ({-xt:.1f} mm behind the crank) is solved so the belt fits exactly. Deflection 9.0-11.5 mm at 98 N.', path=q.round(2).tolist())
-    cp = cam_pulley(); part('eng.campulley', 'Camshaft pulley', cp, ST, 'plastic_grey', at=[frame('-y', 'z', (s * CX, YB + 12, CZ)) for s in (-1, 1)], mot=['cam_in', 'cam_ex'], src='P', pg=[62, 70], dims=['cam_t'], note='46 teeth, counted. Marks I (intake) and E (exhaust) up at TDC.')
+    cp = cam_pulley(); part('eng.campulley', 'Camshaft pulley', cp, ST, 'plastic_grey', at=[frame('-y', 'z', (s * CX, YB + 12, CZ)) @ R('z', mesh_phase(tt, s * CX, CZ, 46)) for s in (-1, 1)], mot=['cam_in', 'cam_ex'], src='P', pg=[62, 70], dims=['cam_t'], note='46 teeth, counted. Marks I (intake) and E (exhaust) up at TDC.')
     for s, m, n in ((-1, 'cam_in', 'intake'), (1, 'cam_ex', 'exhaust')):
         part(f'eng.camwasher_{n}', 'Pulley washer', tub(36, 12.5, 4, (s * CX, YB + 4, CZ), '-y', c=.5), ST, 'zinc', mot=m); bolt('HB12x34', (s * CX, YB - .2, CZ), 'y', (50, 60), ST, m, n='Camshaft pulley lock bolt', pg=70)
-    cs = pulley_t(23, 25, None) + cyl(66, 1.6, (0, 0, -1.6)) + cyl(66, 1.6, (0, 0, 25)) - [cyl(36.05, 60, (0, 0, -10), lab='crank bore 36'), box(5.2, 40, 60, (0, 18, 0))]; part('eng.crksprocket', 'Timing belt pulley (crank)', cs, ST, 'steel_dark', at=frame('-y', 'z', (0, YB + 12.5, 0)), mot='crank', src='P', pg=[62], dims=['crk_t'])
+    cs = pulley_t(23, 25, None) + cyl(66, 1.6, (0, 0, -1.6)) + cyl(66, 1.6, (0, 0, 25)) - [cyl(36.05, 60, (0, 0, -10), lab='crank bore 36'), box(5.2, 40, 60, (0, 18, 0))]; part('eng.crksprocket', 'Timing belt pulley (crank)', cs, ST, 'steel_dark', at=frame('-y', 'z', (0, YB + 12.5, 0)) @ R('z', mesh_phase(tt, 0, 0, 23, Rcrk)), mot='crank', src='P', pg=[62], dims=['crk_t'])
     for n, (x, z), m in (('tensioner', (xt, 170.), 'tens'), ('idler', ID, 'idl')):
         pu = tub(60, 47, 27, (x, YB + 13.5, z), '-y', c=1); bs = tub(47, 30, 14, (x, YB + 7, z), '-y') ; part(f'eng.{n}', f'Timing belt {n} pulley', [(pu, 'steel_polished'), (tub(46.8, 42, 1, (x, YB - 8, z), '-y') + tub(42, 31, 1.5, (x, YB - 7.5, z), '-y'), 'rubber_green'), (bs, 'steel')], ST, mot=m, pg=[62, 64], src='P', note='Outside diameter 60 mm.')
         part(f'eng.{n}_hub', f'{n.capitalize()} hub', cyl(30, 27, (x, YB + 14.5, z), '-y', c=.5) + (ext([(-14, -14, 13), (16, -14, 13), (44, -30, 7), (50, -22, 7), (16, 14, 13), (-14, 14, 13)], 4, (x, YB + 18.5, z), '-y', x='x') if n == 'tensioner' else cyl(34, 4, (x, YB + 18.5, z), '-y')) - cyl(10.6, 60, (x, YB + 30, z), '-y', lab='M10 bolt hole'), ST, 'steel', mot='eng')
         bolt('FB10x45', (x, YB - 12.6, z), 'y', (38, 51), ST, 'eng', n=f'Timing belt {n} lock bolt', pg=62)
-    ts = spring(2.2, 14, 58, 16, n=16, k=6).xf(frame((-.35, 0, -1), None, (xt + 52, YB + 16, 146))) ; part('eng.tensspring', 'Tensioner spring', ts, ST, 'steel_spring', mot='eng', src='M', pg=[64], note='Free length 59.2 mm.')
+    ts = spring(2.2, 14, 58, 16, n=16, k=6).xf(frame((-.35, 0, -1), None, (xt + 52, YB + 20.4, 146))) ; part('eng.tensspring', 'Tensioner spring', ts, ST, 'steel_spring', mot='eng', src='M', pg=[64], note='Free length 59.2 mm.')
     sp = ext(region(prof([(-112, HZ + 50, 14), (112, HZ + 50, 14), (140, HZ + 112, 26), (141, CZ - 1, 4), (-141, CZ - 1, 4), (-140, HZ + 112, 26)])[0], neg=[circ(56, -CX, CZ), circ(56, CX, CZ), rrect(124, 74, 6, 5, 262)[0]] + [circ(7, x, z) for x, z in SPB]), 1.6, (0, YF - .4, 0), '-y', x='x'); part('eng.sealplate', 'Seal plate behind the camshaft pulleys', sp, ST, 'paint_black', mot='eng', pg=[70], src='E'); bolt('FB6x12', [(x, YF - 2, z) for x, z in SPB], 'y', (7.9, 10.7), ST, 'eng', n='Seal plate bolt', pg=70)
     a, b, c, tb = covers()
     for n, s, k in (('upper', a, 8), ('middle', b, 10), ('lower', c, 11)): part(f'eng.tcover_{n}', f'Timing belt cover, {n}', s, ST, 'plastic_black', mot='eng', pg=[62], src='P', note='Shape simplified from photos.')
     bolt('FB6x20', [(x, YF - 16, z) for x, z in tb], 'y', (7.9, 10.7), ST, 'eng', n='Timing belt cover bolt', pg=62)
     # crank pulley: boss + double groove damper
-    bossF = frame('-y', 'z', (0, YB - 13.8, 0)); boss = rev([(18.05, -1), (33, -1), (33, 3), (24, 5), (24, 18), (35, 19), (35, 26), (24, 27), (24, 30), (18.05, 30)], lab='pulley boss') - box(5.2, 40, 80, (18, 0, 0)) - [cyl(5, 20, (28.5 * cosd(a), 28.5 * sind(a), 12), lab='M6x1.0') for a in range(45, 405, 90)]
+    bossF = frame('-y', 'z', (0, YB - 13.8, 0)); boss = rev([(18.05, .4), (33, .4), (33, 3), (24, 5), (24, 18), (35, 19), (35, 26), (24, 27), (24, 30), (18.05, 30)], lab='pulley boss') - box(5.2, 40, 80, (18, 0, 0)) - [cyl(5, 20, (28.5 * cosd(a), 28.5 * sind(a), 12), lab='M6x1.0') for a in range(45, 405, 90)]
     part('eng.pulleyboss', 'Crank pulley boss', boss, ST, 'steel', at=bossF, mot='crank', pg=[62]); bolt('HB14x40b', (0, YB - 13.8 - 31.5, 0), 'y', (157, 166), ST, 'crank', n='Crank pulley boss lock bolt', pg=62); part('eng.bosswasher', 'Lock bolt washer', tub(36, 14.6, 2, (0, YB - 13.8 - 29.6, 0), '-y'), ST, 'steel_dark', mot='crank')
-    y0 = YB - 13.8 - 8; o1, o2 = vpulley(DC1, 4, 19, 0), vpulley(DC2, 4, 20, 22); rim = [(57, -2)] + [(r - 0, z) for r, z in o1] + [(r, z) for r, z in o2] + [(60, 44), (60, 12), (53, 12), (53, -2)]
+    y0 = YB - 13.8 - 8; o1, o2 = vpulley(DC1, 4, 19, 0), vpulley(DC2, 4, 20, 21.5); rim = [(57, -2)] + [(r - 0, z) for r, z in o1] + [(r, z) for r, z in o2] + [(60, 44), (60, 12), (53, 12), (53, -2)]
     pr = rev([(52, 0)] + o1 + o2 + [(60, 42), (60, 30), (52, 30)], log=False); wb = rev([(24.2, 21), (48, 21), (48, 40), (52, 40), (52, 2), (44, 2), (44, 17), (24.2, 17)]) - [cyl(6.8, 40, (28.5 * cosd(a), 28.5 * sind(a), 5), lab='pulley bolt hole') for a in range(45, 405, 90)] - [cyl(14, 40, (37 * cosd(a), 37 * sind(a), 5)) for a in range(0, 360, 60)]
     wb.f.append([0, 0, 0, 0, 0, 0, 1, DC2, 42, 'crank pulley, P/S + A/C belt']); wb.f.append([0, 0, 0, 0, 0, 0, 1, DC1, 20, 'crank pulley, alternator belt'])
     zz = -(Y1) - 9.5; Fp = frame('-y', 'z', (0, Y1 + 9.5, 0)); part('eng.crkpulley', 'Crankshaft pulley with rubber damper', [(pr, 'paint_black'), (tub(104, 103.9 - 8, 24, (0, 0, 4)) * 1 if False else wb, 'steel_dark')], SA, at=Fp, mot='crank', src='P', pg=[59, 62], note='Diameters estimated from photos. Four small bolts; the big bolt in the middle holds the pulley boss.')
@@ -157,10 +167,13 @@ def alternator():
     # brackets
     yp = Y1 + 9 + 24; b = Cast((-160, -262, 0), (-80, -100, 110), 1.6); b.cap((x, yp + 4, z - 70), (x, yp + 78, z - 70), 24, k=0).cap((x, yp + 20, z - 70), (-104, YF + 48, 60), 20, 28, k=9).cap((x, yp + 62, z - 70), (-104, YF + 48, 60), 20, 28, k=9).cap((-104, YF + 20, 60), (-104, YF + 100, 60), 26, k=8) if False else None
     pb = Cast((x - 16, yp - 30, z - 90), (-90, yp + 90, z + 10), 1.6); pb.cyl(26, 34, (x, yp + 14, z - 70), 'y', r=2).cap((x, yp + 20, z - 70), (-106, yp + 2, 62), 20, 24, k=8).cap((x, yp + 44, z - 70), (-106, yp + 58, 62), 20, 24, k=8).box(12, 76, 26, (-109, yp + 30, 62), 4, k=6)
-    part('eng.altbracket', 'Alternator lower bracket', pb.mesh(tol=.1).cut('x', -103.9) - [cyl(134, 200, (x, Y1 + 5, z), 'y'), cyl(26, 22, (x, yp - 9.5, z - 70), 'y'), cyl(26, 20, (x, yp + 49, z - 70), 'y')] - [cyl(10.4, 120, (x, yp - 40, z - 70), 'y', lab='pivot bolt M10')] - [cyl(10.4, 60, (-140, yy, 62), 'x', lab='M10') for yy in (yp + 4, yp + 56)], SA, 'iron_cast', mot='eng', src='E', pg=[373]); bolt('FB10x40', [(-115.2, yy, 62) for yy in (yp + 4, yp + 56)], 'x', (38, 51), SA, 'eng', n='Alternator bracket bolt', pg=83)
-    bolt('SB10x100', (x, yp - 12, z - 70), 'y', (38, 51), SA, 'eng', n='Alternator pivot bolt A', pg=59)
-    sl = ext(region(prof([(-8, -11, 10), (96, -11, 10), (96, 11, 10), (-8, 11, 10)])[0], neg=[slot(52, 9, 28, 0)[0], circ(9, 86, 0)]), 5, (x, yp + 6 - 8, z + 70), 'y', x=(.82, 0, .57)); part('eng.altstay', 'Alternator adjusting stay', sl, SA, 'steel_zinc', mot='eng', pg=[373]); bolt('FB8x30', (x + 4, yp - 3, z + 72), 'y', (19, 25), SA, 'eng', n='Alternator adjuster lock bolt B', pg=59)
-    tb = box(16, 14, 18, (x, yp - 12, z + 72)) - cyl(8, 40, (x - 20, yp - 12, z + 72), 'x'); part('eng.altadj', 'Alternator belt tension block', tb, SA, 'steel_zinc', mot='eng', pg=[59]); bolt('FB8x70', (x + 58, yp - 12, z + 104), (-.86, 0, -.5), None, SA, 'eng', n='Alternator belt adjusting bolt', pg=59)
+    part('eng.altbracket', 'Alternator lower bracket', pb.mesh(tol=.1).cut('x', -103.9) - [cyl(134, 200, (x, Y1 + 5, z), 'y'), cyl(28, 24, (x, yp - 23.4, z - 70), 'y'), cyl(28, 20, (x, yp + 41.4, z - 70), 'y')] - [cyl(10.4, 120, (x, yp - 40, z - 70), 'y', lab='pivot bolt M10')] - [cyl(10.4, 60, (-140, yy, 62), 'x', lab='M10') for yy in (yp + 4, yp + 56)], SA, 'iron_cast', mot='eng', src='E', pg=[373]); bolt('FB10x40', [(-115.2, yy, 62) for yy in (yp + 4, yp + 56)], 'x', (38, 51), SA, 'eng', n='Alternator bracket bolt', pg=83)
+    bolt('SB10x100', (x, yp - 20.2, z - 70), 'y', (38, 51), SA, 'eng', n='Alternator pivot bolt A', pg=59)
+    ux = unit(A(37., 0, 32.)); uz = np.cross(ux, A(0, 1, 0)) * -1; ys = Y1 + 8; o = A(x, ys, z + 70); P_ = lambda a, b, y=0: tuple(o + ux * a + uz * b + A(0, y, 0)); Fs = frame('y', ux, o); sg = float(np.sign(Fs[:3, 1] @ uz))
+    sl = ext(region(prof([(-11, -11, 10), (30, -11, 6), (40, -27, 10), (62, -27, 10), (62, 11, 6), (-11, 11, 10)][::1])[0] * A(1, sg) if sg > 0 else prof([(-11, 11, 10), (-11, -11, 10), (62, -11, 6), (62, 27, 10), (40, 27, 10), (30, 11, 6)])[0], neg=[slot(38, 9, 11, 0)[0], circ(9, 51, -16 * sg)]), 5, (0, 0, 0), 'z').xf(Fs) + box(5, 15, 20, (0, 0, 0)).xf(frame('y', ux, P_(39, 0, -7))) - cyl(8.4, 30, P_(25, 0, -7), tuple(ux)); part('eng.altstay', 'Alternator adjusting stay', sl, SA, 'steel_zinc', mot='eng', src='E', pg=[373]); bolt('FB8x45', P_(0, 0, -14.2), 'y', (19, 25), SA, 'eng', n='Alternator adjuster lock bolt B', pg=59)
+    tb = box(18, 16, 14, (0, 0, 0)).xf(frame('y', ux, P_(0, 0, -7.1))) - cyl(8.6, 40, P_(0, 0, -30), 'y'); part('eng.altadj', 'Alternator belt tension block', tb, SA, 'steel_zinc', mot='eng', src='E', pg=[59]); bolt('FB8x40', P_(49, 0, -7), tuple(-ux), None, SA, 'eng', n='Alternator belt adjusting bolt', pg=59)
+    e = A(*P_(51, -16, 5)); c = Cast((-160, -262, 160), (-96, -146, 226), 1.4); c.cyl(22, 24, tuple(e + A(0, .2, 0)), 'y', r=1).cap(tuple(e + A(0, 14, 0)), (-120, -186, 186), 20, 22, k=8).box(14, 58, 26, (-111, -176, 186), 4, k=6); part('eng.altarm', 'Alternator upper bracket', c.mesh(tol=.1).cut('x', -104.1) - cyl(6.8, 22, tuple(e - A(0, 1, 0)), 'y', lab='M8x1.25') - [cyl(8.6, 40, (-130, yy, 186), 'x', lab='M8') for yy in (-190, -161)], SA, 'iron_cast', mot='eng', src='E', note='Shape and position estimated.')
+    bolt('FB8x20', tuple(e - A(0, 5.2, 0)), 'y', (19, 25), SA, 'eng', n='Alternator stay bolt', pg=59); bolt('FB8x25', [(-118.1, yy, 186) for yy in (-190, -161)], 'x', (19, 25), SA, 'eng', n='Alternator upper bracket bolt')
 
 
 def pspump():
@@ -171,23 +184,24 @@ def pspump():
         part('eng.pspump', 'Power steering pump', [(c.mesh(tol=.09) - [cyl(18, 60, (0, 0, -50), lab='shaft 18')], 'alu_cast'), (pipe([(0, 46, -70), (0, 66, -70), (-30, 84, -84)], 18, 15, 14), 'steel_zinc'), (hexa(24, 12, (32, 64, -60), (.5, .86, 0)), 'steel')], SA, mot='eng', src='P/M', pg=[557, 558]); part('eng.psshaft', 'Power steering pump shaft', cyl(17.9, 66, (0, 0, -46), c=1), SA, 'steel_polished', mot='ps')
         for k, a in enumerate((30, 120, 210, 300)): bolt('FB8x55', (36 * cosd(a), 36 * sind(a), -96), 'z', (18, 21), SA, 'eng', n='Power steering pump body bolt', pg=558)
     rotor_pulley(DP, 18, 18, Y2, x, z, 'Power steering pump pulley', 'eng.pspulley', 'ps', spokes=6, pg=[557]); bolt('NH14', (x, Y2 - 8, z), 'y', (54, 63), SA, 'ps', n='Power steering pulley nut')
-    y = Y2 + 9 + 40; b = Cast((90, YF - 60, 120), (210, YF + 70, 260), 1.7); b.box(14, 96, 60, (107, YF + 34, 176), 5).cap((108, y, 230), (x + 34, y, 226), 24, k=8).cap((108, YF + 40, 206), (108, y, 230), 26, k=10).cap((108, YF + 10, 170), (108, YF + 40, 214), 28, k=10).cap((x - 34, y - 2, 150), (108, YF + 10, 162), 22, k=8)
-    part('eng.psbracket', 'Power steering pump bracket', b.mesh(tol=.12).cut('-x', -103.8) - [cyl(82, 120, (x, Y2 + 6, z), 'y'), box(56, 90, 60, (x, y + 6, z + 42)), box(70, 110, 260, (97, YF - 53, 180))] - [cyl(10.4, 60, (90, yy, zz), 'x', lab='M10') for yy, zz in ((YF + 21, 160), (YF + 70, 160))] - [cyl(10.4, 70, (x + 30, y - 35, 226), 'y', lab='pivot M10')], SA, 'iron_cast', mot='eng', src='E', pg=[557]); bolt('SB10x90', (x + 30, y - 16, 226), 'y', (44, 60), SA, 'eng', n='Power steering pump pivot bolt A', pg=59); bolt('FB10x35', [(114.5, YF + 21, 160), (114.5, YF + 70, 160)], '-x', (38, 51), SA, 'eng', n='Power steering bracket bolt', pg=557)
+    y = Y2 + 9 + 40; b = Cast((90, -262, 120), (236, -106, 262), 1.7); b.box(14, 58, 62, (107, -143, 176), 5).cap((113, -152, 194), (152, -206, 227), 26, k=10).cap((152, -206, 227), (x + 34, y, 226), 24, k=10).cap((113, -152, 166), (142, -206, 169), 22, k=10).cap((142, -206, 169), (x - 41, y - 2, 172), 22, k=8)
+    part('eng.psbracket', 'Power steering pump bracket', b.mesh(tol=.12).cut('-x', -103.8) - [cyl(84, 124, (x, Y2 + 4, z), 'y'), box(56, 90, 60, (x, y + 6, z + 42)), box(70, 110, 260, (97, YF - 53, 180))] - [cyl(10.4, 60, (90, yy, zz), 'x', lab='M10') for yy, zz in ((-160, 176), (-126, 176))] - [cyl(10.4, 70, (x + 30, y - 35, 226), 'y', lab='pivot M10')], SA, 'iron_cast', mot='eng', src='E', pg=[557]); bolt('SB10x90', (x + 30, y - 16, 226), 'y', (44, 60), SA, 'eng', n='Power steering pump pivot bolt A', pg=59); bolt('FB10x35', [(114.2, -160, 176), (114.2, -126, 176)], '-x', (38, 51), SA, 'eng', n='Power steering bracket bolt', pg=557)
 
 
 def compressor():
     x, z = AC; F = frame('-y', 'x', (x, Y2 + 9, z)); S_ = 'Air conditioning/Compressor'
     with place(F):
         c = Cast((-84, -72, -196), (76, 76, -26), 1.8); c.cyl(112, 60, (0, 0, -92), r=6).cyl(118, 74, (0, 0, -166), r=6, k=4).cyl(108, 20, (0, 0, -184), r=6, k=3).box(60, 40, 56, (0, 52, -150), 8, k=8)
-        for a in range(18, 378, 72): c.cyl(17, 130, (56 * cosd(a), 56 * sind(a), -172), r=3, k=5)
-        for yy, zz in ((-52, -46), (-52, -150), (48, -46), (48, -150)): c.cap((-76, yy, zz), (-20, yy * .8, zz), 26, k=9)
-        part('ac.compressor', 'A/C compressor', c.mesh(tol=.13).cut('-x', 66.5) - [cyl(9, 80, (-52, yy, zz), 'x', lab='M8 mounting') for yy, zz in ((-52, -46), (-52, -150), (48, -46), (48, -150))][:0] - [cyl(28, 60, (0, 0, -60), lab='shaft')], S_, 'alu_cast', mot='eng', src='P', pg=[911], note='Only if the car has air conditioning.')
+        for a in range(54, 414, 72): c.cyl(17, 130, (56 * cosd(a), 56 * sind(a), -172), r=3, k=5)
+        for yy, zz in ((-50, -46), (-50, -150), (50, -46), (50, -150)): c.cap((-76, yy, zz), (-54, yy, zz), 24, k=5).cap((-56, yy * .92, zz), (-22, yy * .7, zz), 18, k=9)
+        part('ac.compressor', 'A/C compressor', c.mesh(tol=.13).cut('-x', 66.5) - [cyl(9, 30, (-72, yy, zz), 'x', lab='M8 mounting') for yy, zz in ((-50, -46), (-50, -150), (50, -46), (50, -150))] - [cyl(19, 24, (-46, yy, zz), 'x') for yy, zz in ((-50, -46), (-50, -150), (50, -46), (50, -150))] - [cyl(28, 60, (0, 0, -60), lab='shaft')], S_, 'alu_cast', mot='eng', src='P', pg=[911], note='Only if the car has air conditioning.')
         part('ac.clutch', 'A/C compressor clutch plate', rev([(0, 6), (12, 6), (12, 14), (46, 14), (48, 11), (48, 9), (14, 9), (14, 0), (0, 0)]).at(0, 0, 12) - [cyl(12, 30, (32 * cosd(a), 32 * sind(a), 10)) for a in range(0, 360, 60)], S_, 'steel_zinc', mot='eng', pg=[918]); part('ac.coil', 'A/C clutch coil', tub(86, 48, 20, (0, 0, -28)), S_, 'paint_black', mot='eng')
     v = vpulley(DK_, 4, 20, 0); s = rev([(DK_ / 2 - 7, 2)] + v + [(DK_ / 2 - 7, 20), (20, 20), (20, 14), (DK_ / 2 - 9, 14)], log=False); part('ac.pulley', 'A/C compressor pulley', s, S_, 'paint_black', at=frame('-y', 'x', (x, Y2 + 10, z)), mot='ac', src='P')
-    c = Cast((84, YF - 30, 6), (104 + 14, YF + 140, 136), 1.6); c.box(20, 104, 108, (108, YF + 60, 74), 6)
-    for yy, zz in ((-178, 30), (-100, 30), (-178, 118), (-100, 118)): c.cyl(28, 16, (102, yy, zz), 'x', r=2, k=5)
-    c.box(40, 46, 34, (110, YF + 45, 74), 6, sub=True, k=4); c.box(40, 34, 26, (110, YF + 95, 74), 6, sub=True, k=4)
-    part('ac.bracket', 'A/C compressor bracket', c.mesh(tol=.1).cut('-x', -104).cut('x', 117) - [cyl(10.4, 60, (90, yy, zz), 'x', lab='M10') for yy, zz in ((-178, 30), (-100, 30), (-178, 118), (-100, 118))], S_, 'iron_cast', mot='eng', src='P', pg=[83]); bolt('FB10x35', [(118, yy, zz) for yy, zz in ((-178, 30), (-100, 30), (-178, 118), (-100, 118))], '-x', (38, 51), S_, 'eng', n='A/C bracket bolt', pg=83)
+    yb = [(-160, 30), (-100, 30), (-160, 116), (-100, 116)]; ye = [(-234, -6), (-234, 94), (-130, -6), (-130, 94)]  # bolts to the block, bolts of the compressor
+    c = Cast((84, -254, -26), (122, -78, 140), 1.6); c.box(20, 104, 108, (108, YF + 60, 74), 6).box(20, 72, 104, (108, -212, 44), 6, k=5).box(20, 64, 40, (108, -132, 6), 6, k=5)
+    for yy, zz in yb + ye: c.cyl(27, 16, (102, yy, zz), 'x', r=2, k=5)
+    c.box(40, 30, 40, (110, -130, 74), 6, sub=True, k=4).box(40, 26, 44, (110, -210, 44), 6, sub=True, k=4)
+    part('ac.bracket', 'A/C compressor bracket', c.mesh(tol=.1).cut('-x', -104.1).cut('x', 117.4) - [cyl(10.4, 60, (90, yy, zz), 'x', lab='M10') for yy, zz in yb] - [cyl(18.5, 20, (113, yy, zz), 'x') for yy, zz in yb] - [cyl(6.8, 40, (90, yy, zz), 'x', lab='M8x1.25') for yy, zz in ye] - box(10.2, 14, 220, (108.6, -186, 60)), S_, 'iron_cast', mot='eng', src='E', pg=[83], note='Shape estimated. The dipstick tube runs in the groove on the block side.'); bolt('FB10x30', [(113, yy, zz) for yy, zz in yb], '-x', (38, 51), S_, 'eng', n='A/C bracket bolt', pg=83); bolt('FB8x35', [(184 - 46, yy, zz) for yy, zz in ye], '-x', (19, 25), S_, 'eng', n='A/C compressor bolt', pg=911)
 
 
 def mount3():

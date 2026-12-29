@@ -355,10 +355,10 @@ def involute(z, m, x=0, al=20, ha=1.0, hf=1.25, n=5, back=0):
     return np.array(P)
 
 
-def gear(z, mn, b, beta=0, p=(0, 0, 0), a='z', x=0, al=20, hand=1, c=None, ph=0, n=4):
+def gear(z, mn, b, beta=0, p=(0, 0, 0), a='z', x=0, al=20, hand=1, c=None, ph=0, n=4, ha=1.0):
     """helical spur gear blank (no bore); mn normal module, beta helix deg, ph phase deg"""
-    mt = mn / cosd(beta); q = involute(z, mt, x, math.degrees(math.atan(tand(al) / cosd(beta))), cosd(beta), 1.25 * cosd(beta), n); tw = hand * math.degrees(2 * b * tand(beta) / (z * mt))
-    s = MF.extrude(CS([q]).rotate(ph - tw / 2), b, max(1, int(abs(tw) / 3) + 1) if beta else 0, tw); ra = z * mt / 2 + mn * (1 + x); c = mn * .35 if c is None else c
+    mt = mn / cosd(beta); q = involute(z, mt, x, math.degrees(math.atan(tand(al) / cosd(beta))), ha * cosd(beta), 1.25 * cosd(beta), n); tw = hand * math.degrees(2 * b * tand(beta) / (z * mt))
+    s = MF.extrude(CS([q]).rotate(ph - tw / 2), b, max(1, int(abs(tw) / 3) + 1) if beta else 0, tw); ra = z * mt / 2 + mn * (ha + x); c = mn * .35 if c is None else c
     k = S(s) & S(MF.revolve(CS([A((0, 0), (ra - c, 0), (ra + .01, c), (ra + .01, b - c), (ra - c, b), (0, b))]), nseg(ra))); k.f = [[0, 0, 0, 0, 0, 0, 1, 2 * ra, b, f'gear {z}T tip dia'], [0, 0, 0, 0, 0, 0, 1, z * mt, b, f'gear {z}T pitch dia']]
     return k.xf(frame(a, None, p))
 
@@ -554,8 +554,9 @@ class place:
     def __exit__(s, *a): PRE.pop()
 
 
-def part(id, name, bodies, sys, mat='steel', at=None, mot=None, lr=False, **info):
-    """bodies: S or [(S,mat),...]; at: placement or list; lr: also create the mirrored right-hand twin ({s} in id/mot/name -> L/R)"""
+def part(id, name, bodies, sys, mat='steel', at=None, mot=None, lr=False, flex=None, **info):
+    """bodies: S or [(S,mat),...]; at: placement or list; lr: also create the mirrored right-hand twin ({s} in id/mot/name -> L/R)
+    flex=(motion, path[, (u0, u1)]): soft part; it follows mot at the start of the path and the given motion at its end"""
     if isinstance(bodies, S): bodies = [(bodies, mat)]
     bodies = [(b[0], b[1]) if isinstance(b, tuple) else (b, mat) for b in bodies]
     ats = [np.eye(4)] if at is None else at if isinstance(at, list) else [at]
@@ -565,6 +566,7 @@ def part(id, name, bodies, sys, mat='steel', at=None, mot=None, lr=False, **info
             if s == 'R': G = mirror('y') @ G
             fm = lambda q: q.replace('{s}', s).replace('{S}', {'L': 'left', 'R': 'right', '': ''}[s]).replace('{i}', str(k + 1)) if isinstance(q, str) else q
             REG.parts.append(dict(id=fm(id) + (f'.{s}' if lr and '{s}' not in id else '') + (f'.{k + 1}' if len(ats) > 1 and '{i}' not in id else ''), name=fm(name), geo=id, bodies=bodies, sys=fm(sys), at=G, mot=fm(mot) if not isinstance(mot, (list, tuple)) else fm(mot[k]), info={a: fm(b) for a, b in info.items()}))
+            if flex: REG.parts[-1]['flex'] = dict(b=fm(flex[0]), path=[(G @ A(*p, 1))[:3].tolist() for p in flex[1]], u=flex[2] if len(flex) > 2 else (.06, .94))
     return bodies[0][0]
 
 

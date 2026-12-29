@@ -60,7 +60,8 @@ def block():
     X += [cyl(5, 18, (x, y, PF), 'z', lab='M6x1.0 oil pan') for x, y in PAN]
     X += [cyl(6.8, 22, (x, YF - 1, z), 'y', lab='M8x1.25') for x, z in OPB + WPB] + [cyl(44, 60, (28, YF - 1, 128), 'y', lab='water pump port')]
     X += [box(260, 60, 100, (0, YF - 30, PF - 50)), cyl(80, 170, (-99.2, 32, 112.5), 'y', log=False), ext(STW, 60, (0, 184, 0), 'y', x='x').mir('z')]
-    return b - X
+    ROOM = [cyl(84.6, 46, (0, y, 44)) for y in CY]
+    return b - X - ROOM
 
 
 BELL_H, BELL_L = BOLT_H, []
@@ -84,7 +85,7 @@ def crank():
             hd = cyl(13, 60, (0, y - 30 if False else y, s * r), 'y') ; L.append(w)
     c = U(L); H = []
     for i, y in enumerate(CY): s = 1 if pin_ph(i) == 0 else -1; H += [pipe([(0, y - 46.25, 0), (0, y - 46.25, 1), (0, y, s * r)], 5.5, log=False, Rb=0), cyl(5.5, 60, (-30, y, s * r), 'x', log=False)]
-    c = c + rev([(0, 0), (25, 0), (25, 1.4), (21, 2), (18, 2), (18, 84), (17, 85), (0, 85)], (0, MB[0] - 12, 0), '-y', lab='crank snout')
+    c = c + rev([(0, 0), (25, 0), (25, 1.4), (21, 2), (18, 2), (18, 79), (17, 80), (0, 80)], (0, MB[0] - 12, 0), '-y', lab='crank snout')
     c = c + rev([(0, 0), (25, 0), (25, 3), (40, 3), (40, 24), (0, 24)], (0, MB[4] + 11.8, 0), 'y', lab='rear flange (oil seal 80)')
     H += [cyl(12.2, 40, (0, MB[0] - 12 - 86, 0), 'y', lab='M14x1.5'), box(5, 26, 6, (0, MB[0] - 12 - 70, 18)), cyl(26, 14, (0, MB[4] + 11.8 + 25, 0), '-y', lab='pilot recess')]
     H += [cyl(10.8, 30, (29.5 * cosd(a), MB[4] + 37, 29.5 * sind(a)), '-y', lab='M12x1.25 flywheel') for a in range(0, 360, 60)]
@@ -124,19 +125,19 @@ def ring(D, w, t, gap=.4): return tub(D, D - 2 * t, w) - box(20, gap * 4, 10, (D
 def oilpan():
     c = Cast((-160, -215, -188), (196, 215, -10), 2.0); zb = -152
     c.box(196, 396, 16, (0, 0, PF - 8), 4)
-    c.ext([(-90, PF), (90, PF), (84, zb + 22, 18), (70, zb, 16), (-70, zb, 16), (-84, zb + 22, 18)], 190, (0, -4, 0), '-y', x='x', r=6, k=8)
+    c.ext([(-90, PF), (90, PF), (84, zb + 22, 18), (70, zb, 16), (-70, zb, 16), (-84, zb + 22, 18)], 164, (0, -30, 0), '-y', x='x', r=6, k=8)
     c.ext([(-88, PF), (88, PF), (78, -88, 16), (-78, -88, 16)], 215, (0, 195, 0), '-y', x='x', r=6, k=14)
     c.ext(PAN_F, 16, (0, 199, 0), '-y', x='x', r=2, k=8)
-    for q in range(9): c.box(112, 3.6, 20, (0, -22 - q * 19, zb - 2), 1.5, k=3)
+    for q in range(9): c.box(112, 3.6, 20, (0, -44 - q * 16.5, zb - 2), 1.5, k=3)
     for y in (-135, -45, 45, 135):
         for s in (-1, 1): c.box(8, 5, 70, (s * 90, y, -48), 2, k=5)
     c.cyl(30, 14, (-62, -100, -122), '-x', r=2, k=6)
     i = Cast((-160, -215, -188), (196, 215, -10), 2.0)
-    i.box(174, 380, 30, (0, 0, PF - 5), 6); i.ext([(-85, PF + 5), (85, PF + 5), (78, zb + 24, 16), (66, zb + 7, 14), (-66, zb + 7, 14), (-78, zb + 24, 16)], 177, (0, -11, 0), '-y', x='x', r=5, k=8)
-    i.ext([(-82, PF + 5), (82, PF + 5), (72, -81, 14), (-72, -81, 14)], 208, (0, 188, 0), '-y', x='x', r=5, k=12); c.cutby(i)
+    i.box(174, 380, 30, (0, 0, PF - 5), 6); i.ext([(-85, PF + 5), (85, PF + 5), (78, zb + 24, 16), (66, zb + 7, 14), (-66, zb + 7, 14), (-78, zb + 24, 16)], 151, (0, -37, 0), '-y', x='x', r=5, k=8)
+    i.ext([(-82, PF + 5), (82, PF + 5), (72, -81, 14), (-72, -81, 14)], 236, (0, 188, 0), '-y', x='x', r=5, k=12); c.cutby(i)
     b = c.mesh(tol=.14).cut('z', PF - 2.0).cut('y', YR).cut('-y', 199)
     X = [cyl(6.6, 30, (x, y, PF + 1), '-z', lab='oil pan bolt hole') for x, y in PAN] + [cyl(16, 60, (x, y, PF - 9.5), '-z') for x, y in PAN] + [cyl(12.5, 30, (-90, -100, -122), 'x', lab='M14x1.5 drain'), cyl(100, 30, (0, YF - 1, 0), 'y'), cyl(104, 26, (0, YR + 1, 0), '-y')]
-    X += [cyl(8.8, 26, (x, YR + 1, z), '-y', lab='M10x1.25 gearbox') for x, z in PANG]
+    X += [cyl(8.8, 26, (x, YR + 1, z), '-y', lab='M10x1.25 gearbox') for x, z in PANG] + [box(94, 14, 90, (0, s * 191, -12)) for s in (-1, 1)]
     return b - X
 
 
@@ -186,7 +187,7 @@ def build():
         part(f'eng.maincap.{k + 1}', f'Main bearing cap no.{k + 1}', m, SY, 'iron_raw', mot='eng', src='E'); bolt('HB10x70s', [(x, y, -37) for x in (-36, 36)], 'z', (54, 58), SY, 'eng', n=f'Main cap bolt no.{k + 1}')
         sh = tub(54, 50, 19, (0, y - 9.5, 0), 'y') - box(70, 30, .2, (0, y, 0)); part(f'eng.mainbrg.{k + 1}', f'Main bearing shells no.{k + 1}', sh, SY, 'alu_bearing', mot='eng', dims=['main_j'], src='S')
     th = tub(66, 52, 2.4, (0, 0, 0), 'y') & box(80, 10, 40, (0, 1.2, 20.5)); part('eng.thrust', 'Crank thrust bearing', [th.at(0, MB[3] - 12.4, 0), th.at(0, MB[3] + 10, 0)][0], SY, 'alu_bearing', mot='eng'); part('eng.thrust2', 'Crank thrust bearing', th.at(0, MB[3] + 10, 0), SY, 'alu_bearing', mot='eng')
-    for i, y in enumerate(CY): part(f'eng.oiljet.{i + 1}', 'Piston oil jet', cyl(11, 8, (-55, y + 26, 44), 'x', c=1) + pipe([(-50, y + 26, 44), (-40, y + 26, 44), (-34, y + 20, 56)], 3.4, Rb=4), SY, 'steel', mot='eng', src='S', note='BP-ZE has oil squirters under the pistons (12-18 Nm).')
+    for i, y in enumerate(CY): part(f'eng.oiljet.{i + 1}', 'Piston oil jet', cyl(11, 8, (-57, y + 26, 62), 'x', c=1) + pipe([(-52, y + 26, 62), (-45, y + 26, 62), (-37, y + 20, 72)], 3.4, Rb=4), SY, 'steel', mot='eng', src='S', note='BP-ZE has oil squirters under the pistons (12-18 Nm).')
     # oil system
     SO = 'Engine/Lubrication'
     part('eng.oilpump', 'Oil pump body (front cover)', oilpump(), SO, 'alu_cast', mach=[((0, 1, 0), YF)], mot='eng', src='E', pg=[74], note='Shape from photos.')
@@ -200,11 +201,11 @@ def build():
     bolt('FB6x25', [(x, y, PF - 9.5) for x, y in PAN], 'z', (7.9, 10.7), SO, 'eng', n='Oil pan bolt', pg=88)
     bolt('PL14x14', (-76.2, -100, -122), 'x', (30, 41), SO, 'eng', n='Oil drain plug', pg=87, x='z'); part('eng.drainwasher', 'Drain plug washer', tub(21, 14.3, 1.6, (-76, -100, -122), '-x'), SO, 'alu_mach', mot='eng')
     for s in (-1, 1): part(f'eng.stiffener.{"r" if s < 0 else "f"}', 'Oil pan stiffener (baffle strip)', ext(region(rrect(16, 380, 3, s * 92, 0)[0], rrect(26, 60, 4, s * 82, 60)[0], rrect(26, 60, 4, s * 82, -60)[0]) - CS.batch_boolean([CS([circ(6.8, x, y)]) for x, y in PAN if x * s > 0], m3.OpType.Add), 1.6, (0, 0, PF - .15), '-z', x='x').mir('y'), SO, 'steel_zinc', mot='eng', pg=[88])
-    st = pipe([(-34, -150, PF - 12), (-34, -150, -52), (-26, -128, -86), (-6, -100, -100), (0, -92, -126)], 19, 16.5, 28) + rev([(0, 0), (14, 0), (33, -12), (33, -19), (31.6, -19), (31.6, -13), (13, -1.4), (0, -1.4)], (0, -92, -118)) + ext([(-18, -9, 9), (18, -9, 9), (18, 9, 9), (-18, 9, 9)], 5, (-34, -150, PF - 12), 'z') + cyl(63, 1, (0, -92, -136.6))
-    part('eng.strainer', 'Oil strainer', st, SO, 'steel_zinc', mot='eng', pg=[88], src='E'); bolt('FB6x16', [(-46.5, -150, PF - 12), (-21.5, -150, PF - 12)], 'z', (7.9, 10.7), SO, 'eng', n='Oil strainer bolt', pg=88)
+    st = pipe([(-66, -150, PF - 12), (-66, -150, -64), (-50, -128, -96), (-8, -100, -106), (0, -92, -128)], 19, 16.5, 26) + rev([(0, 0), (14, 0), (33, -12), (33, -19), (31.6, -19), (31.6, -13), (13, -1.4), (0, -1.4)], (0, -92, -118)) + ext([(-18, -9, 9), (18, -9, 9), (18, 9, 9), (-18, 9, 9)], 5, (-66, -150, PF - 12), 'z', x='y') + cyl(63, 1, (0, -92, -136.6))
+    part('eng.strainer', 'Oil strainer', st, SO, 'steel_zinc', mot='eng', pg=[88], src='E'); bolt('FB6x16', [(-66, -162.5, PF - 12), (-66, -137.5, PF - 12)], 'z', (7.9, 10.7), SO, 'eng', n='Oil strainer bolt', pg=88)
     fl = rev([(0, 0), (27, 0), (27, 2), (30.5, 3), (33, 6), (33, 62), (30, 69, 6), (0, 71)], (-112.6, -46, 107), '-x', lab='oil filter') + U([box(1.6, 2.2, 26, (0, 0, 0)).at(-112.6 - 56, -46 + 33 * cosd(a), 107 + 33 * sind(a)).rot('x', a, (0, -46 + 33 * cosd(a), 107 + 33 * sind(a))) for a in range(0, 360, 30)][:0] or [cyl(1, 1, (-130, -46, 107), 'x')])
     part('eng.oilfilter', 'Oil filter', fl, SO, 'paint_blue', mot='eng', pg=[87], tq=[14, 17], src='C', note='About 66 mm diameter, thread M20x1.5. Tighten 14-17 Nm.'); part('eng.oilfilterseal', 'Oil filter gasket', tub(62, 53, 3, (-111, -46, 107), '-x'), SO, 'rubber', mot='eng')
-    part('eng.oilswitch', 'Oil pressure switch', [(hexa(21, 9, (-104, 20, 100), '-x') + cyl(9.6, 12, (-104, 20, 100), 'x'), 'steel_zinc'), (cyl(18, 16, (-112.5, 20, 100), '-x', c=1.5) + cyl(8, 8, (-128, 20, 100), '-x'), 'plastic_black')], SO, mot='eng', pg=[83, 86], tq=[12, 17])
+    part('eng.oilswitch', 'Oil pressure switch', [(hexa(21, 9, (-104, 27, 100), '-x') + cyl(9.6, 12, (-104, 27, 100), 'x'), 'steel_zinc'), (cyl(18, 16, (-112.5, 27, 100), '-x', c=1.5) + cyl(8, 8, (-128, 27, 100), '-x'), 'plastic_black')], SO, mot='eng', pg=[83, 86], tq=[12, 17])
     # flywheel (friction side towards +y)
     fw, rg = flywheel(); Ff = frame('y', 'x', (0, MB[4] + 11.8 + 24, 0)); SC = 'Clutch/Flywheel'
     part('eng.flywheel', 'Flywheel', fw, SC, 'iron_mach', at=Ff, mot='crank', pg=[389], src='E', note='Diameter estimated from the bell housing.'); part('eng.ringgear', 'Starter ring gear', rg.at(0, 0, 4), SC, 'steel', at=Ff, mot='crank', src='E')
