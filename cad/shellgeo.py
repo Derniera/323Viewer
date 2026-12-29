@@ -321,6 +321,12 @@ def seal(path, w, h, off=0., closed=False, r=1.2, half=False, side=0., step=9.):
     t = np.gradient(q, axis=0) if not closed else np.roll(q, -1, 0) - np.roll(q, 1, 0); t /= np.linalg.norm(t, axis=1)[:, None]; b = np.cross(n, t); b /= np.linalg.norm(b, axis=1)[:, None]; sec = rrect(w, h, r)[0]; L = [q[i] + sec[:, :1] * b[i] + sec[:, 1:] * n[i] + n[i] * off + b[i] * side for i in range(len(q))]; return S(rings(L, closed))
 
 
+def plain(s, tol=.02):
+    """the same solid without the surface normals of the skin panels, so that it can be stored as one closed mesh"""
+    me = s.m.to_mesh(); v = np.asarray(me.vert_properties)[:, :3]; i = np.arange(len(v)); a, b = np.asarray(me.merge_from_vert, int), np.asarray(me.merge_to_vert, int); i[a] = b; t = i[np.asarray(me.tri_verts)]; u, k = np.unique(t, return_inverse=True)
+    return S(MF(m3.Mesh(vert_properties=v[u].astype(np.float32), tri_verts=k.reshape(-1, 3).astype(np.uint32))).simplify(tol))
+
+
 def under_skin(off=4., zb=-420.):
     """solid of everything inside the outer skin, kept off mm away from it (used to trim the body structure)"""
     K = skin(); X = K.X - K.vn * off; c = np.abs(K.X[:, 1]) < 1e-6; X[c, 1] = 0; F = K.F; e = np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); ks = set(map(tuple, e.tolist())); bd = {a: b for a, b in ks if (b, a) not in ks and not (c[a] and c[b])}

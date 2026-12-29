@@ -3,7 +3,7 @@ import sys, os, time, json, pickle, hashlib, importlib, numpy as np
 from concurrent.futures import ProcessPoolExecutor
 H = os.path.dirname(os.path.abspath(__file__)); B = os.path.join(H, '..', 'build')
 DEP = dict(m_head=['m_bottom'], m_timing=['m_bottom', 'm_head'], m_manifold=['m_bottom', 'm_head'], m_gearbox=['m_bottom'])
-MODS = ['m_bottom', 'm_head', 'm_timing', 'm_manifold', 'm_gearbox', 'm_front', 'm_steer', 'm_rear', 'm_exhaust', 'm_cooling', 'm_body', 'm_misc', 'm_shell']
+MODS = ['m_bottom', 'm_head', 'm_timing', 'm_manifold', 'm_gearbox', 'm_front', 'm_steer', 'm_rear', 'm_exhaust', 'm_cooling', 'm_body', 'm_misc', 'm_shell', 'm_shell2']
 
 
 def key(m):

@@ -38,6 +38,8 @@ FU = np.array([.352, 0., 1.]) / hypot(.352, 1.)  # direction up along the firewa
 ABSU = np.array([-52., 372., 156.])  # ABS hydraulic unit centre (below the battery, manual p592)
 ABSH, ABSN = np.array([-125., 519., 291.]), np.array([0., .672, -.74])  # ABS wire through the apron (left): hole and direction towards the wheel
 BHOLE = np.array([88., 511., 304.])  # brake hose bracket in the apron
+FENX = (330., 130., -100., -290.)  # bolts of the front fender along its rail
+FILL, FILLX = (-2808., 730., 486.), (0., .75, .66)  # end of the fuel filler neck and its direction
 COLUMN = (330., 270.)  # steering shaft through the firewall (y, z)
 BRK_Y, CLU_Y = 236., 384.  # brake booster / clutch master cylinder
 def fw(z): return -195. - (560. - z) * .352  # firewall x at height z (sheet side view; brake reservoir position in the photo)

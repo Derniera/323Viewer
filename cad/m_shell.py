@@ -51,6 +51,15 @@ def lines():
     q['bump_r'] = chain(part_of(tl, te, rb[0]), rb, part_of(ar, rb[-1], ar[-1]), L['rbump_bot']); q['tail'] = chain(L['tail_out'], L['tg_lamp']); return q, J
 
 
+def fender_flange(L):
+    """inner edge of the fender: from the bonnet gap down to the bolting rail of the engine bay"""
+    from m_body import strip, FLG
+    h = L['hood_gap']; h = h[np.argsort(h[:, 0])]; f = np.array(FLG, float)[::-1]; o = []
+    for x in np.linspace(-334, 364, 22):
+        yh, zh = np.interp(x, h[:, 0], h[:, 1]), np.interp(x, h[:, 0], h[:, 2]); yr, zr = np.interp(x, f[:, 0], f[:, 1]), np.interp(x, f[:, 0], f[:, 2]); s = strip([(yh + 3.2, zh - 5), (yh + 3.2, zh - 17), (yr + 8, zr + 2.2), (yr - 15, zr + 2.2)], .9); o.append(np.c_[np.full(len(s), x), s])
+    b = S(rings(o)); b = b if b.m.volume() > 0 else S(rings([p[::-1] for p in o])); return b - [cyl(7, 30, (x, np.interp(x, f[:, 0], f[:, 1]) - 5, np.interp(x, f[:, 0], f[:, 2]) - 12), 'z', lab='M6') for x in LY.FENX]
+
+
 def doors(q):
     L = skin().L; W = {}
     sail_t = np.array([-700., 692., 781.])
@@ -69,7 +78,7 @@ def build():
     rib = lambda *p: K.up(np.array(p, float))[0]
     inner = panel(q['hood'], gap=17., hem=9., off=-10., r=26., half=True, h=20., holes=[(rib((560, 0), (545, 150), (250, 95), (232, 0)), 5., 24.), (rib((520, 215), (470, 420), (330, 560), (100, 595), (40, 520), (215, 165)), 5., 26.), (rib((150, 0), (130, 75), (20, 440), (-60, 560), (-120, 540), (-150, 0)), 5., 26.)])
     part('shl.hood', 'Bonnet', [(panel(q['hood'], gap=1.75, r=9., half=True), BP), (inner, BP)], FRO, mot='hood', **P_)
-    part('shl.fender', 'Front fender, {S}', panel(q['fender'], gap=1.8, r=5., hem=13.), FRO, BP, lr=True, **P_)
+    part('shl.fender', 'Front fender, {S}', [(panel(q['fender'], gap=1.8, r=5., hem=13.), BP), (fender_flange(L), BP)], FRO, lr=True, **P_)
     part('shl.lampmould', 'Headlamp lower moulding, {S}', panel(q['mould'], gap=1.2, r=2., hem=12., t=2.4), FRO, BP, lr=True, **P_)
     part('shl.gpanel', 'Radiator grille frame', panel(q['gpanel'], gap=1.6, r=3., hem=16., t=2.4, half=True), FRO, BP, **P_)
     part('shl.bumper_f', 'Front bumper', panel(q['bump_f'], gap=2., r=6., hem=14., t=2.8, half=True, holes=[(q['low'], 30., 6.), (L['indicator'], 12., 0.), (L['fog_hole'], 22., 5.)]), FRO, BP, **P_)
@@ -77,7 +86,7 @@ def build():
     fuel = rnd(Flat(L['fuel_door']).poly(L['fuel_door']), 14); FU = Flat(L['fuel_door']); fl = FU.lift(fuel)
     part('shl.side.L', 'Body side frame and rear fender, left', panel(q['side'], gap=2., r=5., holes=[(fl, 26., 0., 1.5)]), SID, BP, **P_)
     part('shl.side.R', 'Body side frame and rear fender, right', panel(q['side'], gap=2., r=5.).mir('y'), SID, BP, **P_)
-    part('shl.fuellid', 'Fuel filler lid', panel(fl, gap=1.5, off=-.5, hem=5., r=0), SID, BP, **P_)
+    part('shl.fuellid', 'Fuel filler lid', panel(fl, gap=1.5, off=-.5, hem=5., r=0), SID, BP, mot='fuellid', **P_)
     part('shl.roof', 'Roof panel', panel(q['roof'], gap=4.5, r=8., half=True), SID, BP, **P_)
     part('shl.roofmould', 'Roof moulding, {S}', seal(L['roof_side'], 8.4, 6., off=-3.), TRI, 'rubber', lr=True, **P_)
     # ---------------------------------------------------------------- doors
@@ -100,7 +109,7 @@ def build():
     lowp = pr[(pr[:, 2] < pb[0][2] + 4)]; lowp = lowp[np.argsort(-lowp[:, 1])]
     rec = np.vstack([K.on(pt + A(0, 0, -5))[pt[:, 1] < pt[-1][1] - 8], K.on(tgl + A(0, -9, 0))[(tgl[:, 2] < pt[-1][2] - 9) & (tgl[:, 2] > pb[-1][2] + 5)], K.on(pb + A(0, 0, 1))[::-1][pb[::-1][:, 1] < pb[-1][1] - 8], lowp[lowp[:, 1] < pb[0][1] - 6]]); rec[0, 1] = rec[-1, 1] = 0
     part('shl.boot', 'Boot lid', panel(q['boot'], gap=2., r=9., half=True, dents=[(rec, 17., 5.)]), REA, BP, mot='boot', **P_)
-    part('shl.bumper_r', 'Rear bumper', panel(q['bump_r'], gap=2.2, r=6., hem=14., t=2.8, half=True), REA, BP, **P_)
+    part('shl.bumper_r', 'Rear bumper', plain(panel(q['bump_r'], gap=2.2, r=6., hem=14., t=2.8, half=True) - [cyl(608, 201, (-2605, s * 594, 70), 'y' if s > 0 else '-y') for s in (-1, 1)]), REA, BP, **P_)
     c = dict(q=q, J=J, W=W, pt=pt, pb=pb, pr=pr, tgl=tgl, rec=rec); lamps(c); grille(c); glazing(c); trim(c)
 
 
@@ -182,7 +191,7 @@ def glazing(c):
     part('shl.windscreen', 'Windscreen, laminated 5.4 mm', panel(wl, gap=5., hem=5.4, t=5.4, off=-3., r=26., half=True), GLA, 'glass_tint', **P_)
     F = Flat(wl); gw = F.poly(np.vstack([wl, wl[::-1] * [1, -1, 1]])); hol = F.lift(big(gw.buffer(-34)).buffer(-22).buffer(22)); hh = hol[hol[:, 1] > 2]; i = int(np.argmax(np.linalg.norm(np.diff(np.vstack([hh, hh[:1]]), axis=0), axis=1))); hh = np.roll(hh, -i - 1, 0); hh = np.vstack([[hh[0][0], 0, hh[0][2]], hh, [hh[-1][0], 0, hh[-1][2]]])
     part('shl.frit_f', 'Windscreen black border', panel(wl, gap=6., hem=.5, t=.5, fold=.12, off=-8.5, r=26., half=True, holes=[(hh, .5, 0.)]), GLA, 'plastic_black', **P_); part('shl.wsmould', 'Windscreen moulding', seal(chain(sd, wt[::-1]), 9., 5., off=-1., half=True, side=0.), TRI, 'rubber', **P_)
-    low = chain(cw, part_of(ws, cw[-1], up[-1]), up[::-1]); cg = panel(low, gap=2., off=-15., t=2.4, hem=9., r=8., half=True); part('shl.cowlgrille', 'Cowl grille', cg, TRI, 'plastic_black', src='P', note=SHAPE, pg=705)
+    low = chain(cw, part_of(ws, cw[-1], up[-1]), up[::-1]); cg = panel(low, gap=2., off=-15., t=2.4, hem=9., r=8., half=True); part('shl.cowlgrille', 'Cowl grille', plain(cg - [box(96, 14, 80, (-392, y, 632), r=3) for y in (-685, 685)]), TRI, 'plastic_black', src='P', note=SHAPE, pg=705)
     rl = q['rear'] = chain(L['rg_top'], L['rg_side'], L['rg_bot']); part('shl.rearglass', 'Rear window, 4 mm', panel(rl, gap=5., hem=4., t=4., off=-3., r=30., half=True), GLA, 'glass_tint', **P_); F = Flat(rl); g = F.poly(np.vstack([rl, rl[::-1] * [1, -1, 1]])); hl = F.lift(rnd(big(g.buffer(-36)), 30)); hh = hl[hl[:, 1] > 2]; i = int(np.argmax(np.linalg.norm(np.diff(np.vstack([hh, hh[:1]]), axis=0), axis=1))); hh = np.roll(hh, -i - 1, 0); hh = np.vstack([[hh[0][0], 0, hh[0][2]], hh, [hh[-1][0], 0, hh[-1][2]]])
     part('shl.frit_r', 'Rear window black border', panel(rl, gap=6., hem=.5, t=.5, fold=.12, off=-7.1, r=30., half=True, holes=[(hh, .5, 0.)]), GLA, 'plastic_black', **P_); part('shl.rgmould', 'Rear window moulding', seal(chain(L['rg_top'], L['rg_side'], L['rg_bot']), 9., 5., off=-1., half=True), TRI, 'rubber', **P_)
     gi = big(g.buffer(-44)); x0, y0, x1, y1 = gi.bounds; H = []
@@ -207,8 +216,8 @@ def trim(c):
         pv = at(y0, 34, -2); arm = pipe([at(y0, 34, 14), at(y0 + 60, 48, 17), at((y0 + y1) / 2, 64, 15), at(y1, 72, 14)], 9, Rb=60, n=10); bl = [at(y, 72 + 10 * (y - y1) / 400, 8.) for y in np.linspace(yb0, yb1, 16)]; bw = [at(y, 72 + 10 * (y - y1) / 400, 1.6) for y in np.linspace(yb0, yb1, 16)]; return arm + cyl(24, 20, tuple(at(y0, 34, 0)), tuple(unit(at(y0, 34, 14) - at(y0, 34, 0))), c=3), pipe(bl, 7, Rb=300, n=8), pipe(bw, 4.4, Rb=300, n=8), tuple(at(y0, 34, 21)), tuple(-unit(at(y0, 34, 14) - at(y0, 34, 0)))
     for i, (n, a) in enumerate((('driver', (24, 320, 78, 588)), ('passenger', (-530, -258, -486, -36)))): X = wip(*a); part(f'shl.wiper_{n}', f'Wiper arm and blade, {n} side', [(X[0], 'steel_black'), (X[1], 'steel_black'), (X[2], 'rubber')], TRI, src='P', note='Parked position for a left-hand-drive car.'); bolt('N8b', X[3], X[4], (9.9, 13.7), TRI, n='Wiper arm nut')
     # mud flaps
-    for id, n, x, y0, y1, zt, zb in (('f', 'Front', -352, 640, 812, 60, -150), ('r', 'Rear', -2990, 590, 770, 60, -165)):
-        w = y1 - y0; part(f'shl.mudflap_{id}', f'{n} mud flap, {{S}}', ext([(-w / 2, 0, 12), (w / 2, 0, 12), (w / 2 - 6, zb - zt, 26), (-w / 2 + 14, zb - zt, 26)], 4.5, (x, (y0 + y1) / 2, zt), (-1, 0, -.12), x='y'), TRI, 'rubber', lr=True, src='P', note='Accessory flaps as seen on European cars.')
+    for id, n, x, y0, y1, zt, zb in (('f', 'Front', -353, 648, 800, 60, -115), ('r', 'Rear', -2985, 600, 752, 62, -72)):
+        w = y1 - y0; part(f'shl.mudflap_{id}', f'{n} mud flap, {{S}}', ext([(-w / 2, 0, 12), (w / 2, 0, 12), (w / 2 - 6, zt - zb, 26), (-w / 2 + 14, zt - zb, 26)], 4., (x, (y0 + y1) / 2, zt), (-1, 0, .07) if id == 'f' else (-.965, 0, .262), x='y'), TRI, 'rubber', lr=True, src='P', note='Accessory flaps as seen on European cars.')
 
 
 if __name__ == '__main__':

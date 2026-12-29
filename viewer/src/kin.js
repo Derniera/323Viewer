@@ -39,7 +39,7 @@ export class Kin {
       c.L = [P.BJ.distanceTo(P.FB), P.BJ.distanceTo(P.RB), P.TIE.distanceTo(P.IN)]; const len = n === 'L' ? 372.4 : 429.9, dx = P.CVO.x - K.diff[0], dz = P.CVO.z - K.diff[2]; c.I0 = new Vector3(K.diff[0], P.CVO.y - s * Math.sqrt(len * len - dx * dx - dz * dz), K.diff[2]); c.len = len; this.c['F' + n] = c;
       const Q = { TOP: m(K.R_TOP, s), SC: m(K.R_SC, s), LIF: m(K.LIF, s), LIR: m(K.LIR, s), LOF: m(K.LOF, s), LOR: m(K.LOR, s), TF: m(K.TF, s), TR: m(K.TR, s), wx: -K.WB, wy: K.HT * s, s }; const r = new Corner(Q); r.L = [Q.LOF.distanceTo(Q.LIF), Q.LOR.distanceTo(Q.LIR), Q.TR.distanceTo(Q.TF)]; this.c['R' + n] = r;
     }
-    this.s = { phi: 0, gin: 0, gout: 0, gear: 0, clutch: 0, throttle: 0, steer: 0, qf: 0, qr: 0, rollf: 0, rollr: 0, wheel: 0, hood: 0, boot: 0, doorF: 0, doorR: 0 }; this.springs = {}; this.out = {};
+    this.s = { phi: 0, gin: 0, gout: 0, gear: 0, clutch: 0, throttle: 0, steer: 0, qf: 0, qr: 0, rollf: 0, rollr: 0, wheel: 0, hood: 0, boot: 0, doorF: 0, doorR: 0, fuel: 0 }; this.springs = {}; this.out = {};
   }
   lift(kind, i, phi) { const K = this.K, pk = K.fire[i] + 360 + (kind === 'in' ? K.pki : K.pke); let d = ((phi - pk) % 720 + 720) % 720; if (d > 360) d -= 720; const u = Math.abs(d / 2 * D2R) / (kind === 'in' ? K.wi : K.we); return u < 1 ? (kind === 'in' ? K.Li : K.Le) * (1 - u * u) ** 2 : 0; }
   rates() { // angular speeds relative to the crank with the clutch closed

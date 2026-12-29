@@ -88,6 +88,7 @@ def keepouts():
     """space that other parts need when they move: steering shaft, springs with full droop"""
     import m_front as mf, m_rear as mr, m_steer as ms, layout as L; from core import cyl, unit, A; o = []
     j0 = ms.P0 + ms.PA * ms.JC; j1 = A(L.fw(L.COLUMN[1]) - 4, *L.COLUMN); u = unit(j1 - j0); C = [cyl(52, float(np.linalg.norm(j1 - j0)) - 6, tuple(j0 - u * 14), tuple(u))]
+    for s in (1, -1): C += [cyl(618, 232, (-L.WB, s * 606, z), 'y' if s > 0 else '-y') for z in (-60, 0, 70)]  # rear tyres
     for s in (1, -1): C += [cyl(172, 250, tuple((mf.SC + mf.ZS * 124) * A(1, s, 1)), tuple(mf.ZS * A(1, s, 1))), cyl(158, 360, tuple((mr.SC + mr.ZS * 56) * A(1, s, 1)), tuple(mr.ZS * A(1, s, 1)))]
     for c in C: me = c.m.to_mesh(); o.append(np.asarray(me.vert_properties)[:, :3][np.asarray(me.tri_verts)])
     return o

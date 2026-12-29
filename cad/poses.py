@@ -4,7 +4,7 @@ import sys, json, time, numpy as np, manifold3d as m3, asm, trim
 from concurrent.futures import ProcessPoolExecutor
 P = []; J = {}
 # rubber that gives way, and balls that roll in their tracks: contact is normal
-SOFT = {frozenset(q) for q in (('fsus.spring', 'fsus.rub_up'), ('fsus.spring', 'fsus.rub_lo'), ('fsus.spring', 'fsus.seat_up'), ('fsus.strut', 'fsus.bump'), ('fsus.rod', 'fsus.mount'), ('rsus.rod', 'rsus.mount'), ('rsus.strut', 'rsus.bump'), ('farm.shaft', 'farm.rbush'), ('farm.balljoint', 'farm.bjstud'), ('ste.tieend', 'ste.tiestud'), ('drv.outer', 'drv.balls'), ('drv.race', 'drv.balls'), ('drv.cage', 'drv.balls'), ('drv.tripod', 'drv.inner'), ('clu.fork', 'clu.boot'))}
+SOFT = {frozenset(q) for q in (('fsus.spring', 'fsus.rub_up'), ('fsus.spring', 'fsus.rub_lo'), ('fsus.spring', 'fsus.seat_up'), ('fsus.strut', 'fsus.bump'), ('fsus.rod', 'fsus.mount'), ('rsus.rod', 'rsus.mount'), ('rsus.strut', 'rsus.bump'), ('farm.shaft', 'farm.rbush'), ('farm.balljoint', 'farm.bjstud'), ('ste.tieend', 'ste.tiestud'), ('drv.outer', 'drv.balls'), ('drv.race', 'drv.balls'), ('drv.cage', 'drv.balls'), ('drv.tripod', 'drv.inner'), ('clu.fork', 'clu.boot'), ('shl.boot', 'shl.rgmould'), ('shl.bootseal', 'shl.boot'))}
 BELTS = ('tbelt', 'abelt', 'pbelt')  # run along their path in the viewer
 
 

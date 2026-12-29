@@ -4,7 +4,7 @@ from embreex import rtcore_scene as rs
 from embreex.mesh_construction import TriangleMesh
 from PIL import Image
 
-COL = dict(steel=(.62, .63, .65), alu=(.74, .75, .77), iron=(.16, .16, .17), rubber=(.1, .1, .1), plastic=(.13, .13, .14), paint=(.2, .2, .22), zinc=(.72, .68, .5), copper=(.75, .45, .3), brass=(.75, .62, .32), rust=(.42, .28, .2), gasket=(.35, .33, .3), white=(.85, .85, .82), red=(.6, .12, .1), blue=(.2, .3, .55), body=(.45, .5, .56), glass=(.6, .7, .75), belt=(.12, .12, .12))
+COL = dict(steel=(.62, .63, .65), alu=(.74, .75, .77), iron=(.16, .16, .17), rubber=(.1, .1, .1), plastic=(.13, .13, .14), paint=(.2, .2, .22), zinc=(.72, .68, .5), copper=(.75, .45, .3), brass=(.75, .62, .32), rust=(.42, .28, .2), gasket=(.35, .33, .3), white=(.85, .85, .82), red=(.6, .12, .1), blue=(.2, .3, .55), body=(.45, .5, .56), glass=(.6, .7, .75), belt=(.12, .12, .12), foam=(.2, .2, .21), mirror=(.5, .55, .6), lens_red=(.6, .05, .06), lens_orange=(.85, .45, .1), lens=(.75, .77, .78), plate=(.9, .9, .9))
 
 
 def color(m):
