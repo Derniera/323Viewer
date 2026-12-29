@@ -4,7 +4,7 @@ from core import *
 import layout as L
 from shellgeo import under_skin, skin
 SB, SF, SR_ = 'Body/Engine bay', 'Body/Floor and sills', 'Body/Rear floor and boot'
-TW = 206.; ST3 = [(62 * cosd(a), 62 * sind(a)) for a in (270, 30, 150)]; RT3 = [(56 * cosd(a), 56 * sind(a)) for a in (270, 30, 150)]
+TW = 206.; ST3 = L.ST3; RT3 = [(56 * cosd(a), 56 * sind(a)) for a in (270, 30, 150)]
 G = dict(mot='body', src='E', note='Front from sedan photos (±25 mm); rails, floor and rear end from the dimension sheet of the 323 F with the same wheelbase. Pressed shapes simplified: do not take weld or drill positions from here.')
 FLG = [(366, 684, 408), (325, 684, 428), (210, 684, 478), (95, 683, 520), (-60, 690, 541), (-227, 697, 556), (-340, 696, 566)]  # fender mounting flange of the apron (left)
 
@@ -48,13 +48,14 @@ def bay(us):
     n = unit(A(-1, 0, .352)); c.plane(tuple(n), float(n @ A(-195., 0, 560.)), k=26)  # sloping firewall
     for s in (-1, 1):
         for (p, a) in WHF: a = unit(A(*a)); q = A(*p) - a * 104; c.cyl(616, 460, tuple(q * A(1, s, 1)), tuple(a * A(1, s, 1)), sub=True, r=26, k=30)  # wheel house: the tyre at both locks and full travel
-        t = L.TOPM * A(1, s, 1); ax_ = unit(t - L.BJ * A(1, s, 1)); p0 = t - ax_ * 420; c.cyl(TW + 104, 424, tuple(p0), tuple(ax_), d2=TW, r=26, sub=True, k=26); c.box(196, 230, 900, (t[0] - 6, s * 716, 80), 40, sub=True, k=30)
+        t = L.TOPM * A(1, s, 1); ax_ = unit(t - L.BJ * A(1, s, 1)); p0 = t - ax_ * 420; c.cyl(TW + 104, 396, tuple(p0), tuple(ax_), d2=TW + 2, r=26, sub=True, k=26).cyl(TW, 70, (t[0], t[1], t[2] - 66), r=20, sub=True, k=14)  # cone and flat top
+        c.ext([(t[0] - 104, -370), (t[0] - 104, t[2] + 3, 30), (-60, t[2] + 3, 60), (30, t[2] - 2, 60), (t[0] + 104, t[2] - 16, 30), (t[0] + 104, -370)], 230, (0, 831 if s > 0 else -601, 0), '-y', x='x', r=12, sub=True, k=26)
     o = c.copy(); o.D = o.D - 1.7; b = o.mesh(tol=.35) - c.mesh(tol=.35)
     # upper edge follows the fender flange, open to the front and below; behind the headlamp only the side member runs on
-    f = np.array(FLG, float); prf = [(x, z + 2) for x, _, z in f]; top = ext([(720, prf[0][1] - 6), *prf, (-600, 572), (-600, 900), (720, 900)], 1600, (0, 800, 0), '-y', x='x'); X = [top, box(300, 2000, 1000, (L.RAIL['x1'] - 8 + 150, 0, 200)), box(2000, 2000, 300, (0, 0, -240)), box(330, 1040, 140, (520, 0, -50)), box(1200, 2000, 372, (440, 0, 95)), box(1300, 2000, 260, (380, 0, -130)), box(300, 2000, 500, (400 + 150, 0, 534))]
+    f = np.array(FLG, float); prf = [(x, z + 2) for x, _, z in f]; top = ext([(720, prf[0][1] - 6), *prf, (-600, 572), (-600, 900), (720, 900)], 1600, (0, 800, 0), '-y', x='x'); top = top - [cyl(TW + 18, 80, (L.TOPM[0], s * L.TOPM[1], L.TOPM[2] - 60)) for s in (-1, 1)]; X = [top, box(300, 2000, 1000, (L.RAIL['x1'] - 8 + 150, 0, 200)), box(2000, 2000, 300, (0, 0, -240)), box(330, 1040, 140, (520, 0, -50)), box(1200, 2000, 372, (440, 0, 95)), box(1300, 2000, 260, (380, 0, -130)), box(300, 2000, 500, (400 + 150, 0, 534))]
     X += [box(300, 262, 330, (-400, -8, -103), r=56, a='x', x='y') if False else ext(rrect(262, 330, 58)[0], 300, (-560, -8, -103), 'x', x='y')] + [ext([(-150, 285), (-225, 190), (-280, 95), (-338, 30), (-470, -40), (-470, -110), (-150, -110)], 160, (0, 535 if s > 0 else -375, 0), '-y', x='x') for s in (-1, 1)]  # tunnel; the side members close the lower corners
     for s in (-1, 1):
-        t = L.TOPM * A(1, s, 1); X += [cyl(100, 60, tuple(t - A(0, 0, 30)), 'z', lab='strut tower opening')] + [cyl(11, 60, tuple(t + A(x, s * y, -30)), 'z', lab='strut mount hole') for x, y in ST3] + [box(196, 340, 420, (-14, s * 590, -60)), box(500, 400, 330, (20, s * 720, 60)), box(300, 300, 700, (400 + 150, s * 690, 100))]
+        t = L.TOPM * A(1, s, 1); X += [cyl(L.TWO, 60, tuple(t - A(0, 0, 30)), 'z', lab='strut tower opening')] + [cyl(11, 60, tuple(t + A(x, s * y, -30)), 'z', lab='strut mount hole') for x, y in ST3] + [box(196, 340, 420, (-14, s * 590, -60)), box(500, 400, 330, (20, s * 720, 60)), box(300, 300, 700, (400 + 150, s * 690, 100))]
     w = lambda y, z, d, lab='': cyl(d, 90, (L.fw(z) - 45, y, z), 'x', lab=lab)
     X += [w(*L.COLUMN, 96, 'steering shaft'), w(L.BRK_Y, 384, 74, 'brake booster')] + [w(L.BRK_Y + a, 384 + q, 9, 'M8 booster stud') for a in (-45, 45) for q in (-38, 38)] + [w(L.CLU_Y, 372, 38, 'clutch master'), w(-70, 296, 28, 'heater'), w(-30, 258, 28, 'heater'), w(-380, 400, 60, 'A/C pipes'), w(60, 470, 36, 'harness'), *[cyl(18, 60, tuple((L.BHOLE - np.array([0, 30, 0])) * A(1, s, 1)), 'y' if s > 0 else '-y', lab='brake hose') for s in (1, -1)], *[cyl(22, 60, tuple((L.ABSH - L.ABSN * 30) * A(1, s, 1)), tuple(L.ABSN * A(1, s, 1)), lab='ABS wire') for s in (1, -1)], w(126, 476, 27, 'accelerator cable')]
     return (b - X) & us

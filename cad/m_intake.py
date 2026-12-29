@@ -14,9 +14,9 @@ TB4 = [(THX + sx * 33, THZ + sz * 32.5) for sx in (-1, 1) for sz in (1, -1)]  # 
 WIN = (-231., -24., 56., 37.)  # window between plenum and the pocket in the lower manifold
 BP0, BP1 = A(-349, 177, 379), A(-339, 208, 404)  # brake booster pipe: knee and end
 SZ = 292.  # shutter shaft height
-ACT = A(-270., -129., 356.); POT = A(-222., -114., 380.)  # actuator diaphragm, top of the vacuum chamber
+ACT = A(-284., -129., 356.); POT = A(-229., -116., 380.)  # actuator diaphragm, top of the vacuum chamber
 n1 = unit(A(.25, -.55, .8)); N1 = A(-206, -50, 374); NE = tuple(N1 + n1 * 20 + A(-9, -8, 5))  # vacuum nipple on the timing end: foot, direction, end
-BAC = A(THX + 4, YT + 38, THZ - 66)
+BAC = A(THX + 4, YT + 38, THZ - 66); BACD = unit(A(.5, .866, 0))  # idle valve, direction of its air pipe
 CHX = THX  # used by the air hose
 
 
@@ -50,18 +50,18 @@ def lower():
     c.cap((-250, 125, 226), (-250, 172, 252), 15, k=8).cap((-190, 131, 236), (-186, 157, 250), 18, k=8).cap((-186, -38, 238), (-184, -22, 250), 18, k=6)
     c.box(WIN[2] + 10, WIN[3] + 10, 30, (WIN[0], WIN[1], ZJ - 15), 4, k=6)
     for y in (-92.5, 0, 92.5): c.box(46, 7, 30, (XI - 24, y, IPZ + 4), 2, k=5)  # ribs behind the head flange
-    for y in (-92.5, 92.5): c.cap((-152, y, 246), (-154, y, 342), 20, 17, k=7).box(12, 84, 12, (-152, y, 250), 3, k=6)  # posts for the fuel rail
+    for y in (-92.5, 92.5): c.cyl(21, 30, (-154, y, ZJ - 28), r=1, k=7).box(12, 84, 12, (-152, y, 250), 3, k=6)  # feet of the fuel rail posts
     c.box(50, 84, 38, (-232, 166, 196), 7, k=9)  # arm for the exhaust gas recirculation valve, closed with a plate on this car
     for x, y in ((-248, 116), (-247, 64)): c.cyl(25, 44, (x, y, 160), r=2, k=8)  # feet for the stay
     c.cyl(20, 26, (-304, -83, 176), r=2, k=6)
-    for x, y in ((-228, -127), (-199, -136)): c.cyl(14, 40, (x, y, 222), r=1.5, k=6)  # feet for the solenoid valves
+    for x, y in ((-199, -136), (-160, -147)): c.cyl(14, 38, (x, y, 222), r=1.5, k=6)  # feet for the solenoid valves
     fl = S(MF.extrude(port_flange(IST, INP, 72, 54, 10.5, 18).mirror((0, 1)), 13)).xf(frame('-x', 'y', (XI - .8, 0, IPZ)))
-    inj = U([cyl(24, 34, (-127, y, 291.5), (.12, 0, -.99)) for y in Y]); b = c.mesh(tol=.14).cut('z', ZJ).cut('x', XI - .8) + fl + inj
+    inj = U([cyl(24, 34, (-127, y, 291.5), (.12, 0, -.99)) for y in Y] + [cyl(21, 342 - ZJ + 8, (-154, y, ZJ - 8), d2=17, c=.6) for y in (-92.5, 92.5)] + [cyl(14, 18, (x, y, 254), c=.6) for x, y in ((-199, -136), (-160, -147))]); b = c.mesh(tol=.14).cut('z', ZJ).cut('x', XI - .8) + fl + inj
     v.box(WIN[2], WIN[3], 40, (WIN[0], WIN[1], ZJ - 24 + 20), 3)
     M8 = [cyl(6.8, 24, (*JR[k], ZJ + 1), '-z', lab='M8x1.25') for k in ('R1', 'R2', 'R3', 'R4', 'R5', 'F4', 'F6')]
     X = [v.mesh(tol=.14)] + M8 + [cyl(8.6, 40, (*JR[k], ZJ - 30), lab='M8') for k in ('F1', 'F3')] + [cyl(8, 9, (*JR[k], ZJ + .5), '-z', lab='dowel 8') for k in ('F2', 'F5')]
     X += [cyl(8.6, 40, (XI + 2, y, IPZ + z), '-x', lab='stud hole M8') for y, z in IST] + [cyl(14, 50, (-126.5, y, 292), (.12, 0, -.99), lab='injector bore 14') for y in Y] + [cyl(6.8, 26, (-154, y, 343), '-z', lab='M8x1.25 fuel rail') for y in (-92.5, 92.5)]
-    X += [cyl(8.5, 26, (x, y, 159), 'z', lab='M10x1.5 stay') for x, y in ((-248, 116), (-247, 64))] + [cyl(6.8, 20, (-304, -83, 175), 'z', lab='M8x1.25')] + [cyl(5, 20, (x, y, 263), '-z', lab='M6x1.0') for x, y in ((-228, -127), (-199, -136))]
+    X += [cyl(8.5, 26, (x, y, 159), 'z', lab='M10x1.5 stay') for x, y in ((-248, 116), (-247, 64))] + [cyl(6.8, 20, (-304, -83, 175), 'z', lab='M8x1.25')] + [cyl(5, 20, (x, y, 273), '-z', lab='M6x1.0') for x, y in ((-199, -136), (-160, -147))]
     X += [cyl(6.8, 20, (-232 + s * 17, 209, 196), '-y', lab='M8x1.25') for s in (-1, 1)] + [cyl(16, 26, (-232, 209, 196), '-y')] + [box(9, 13, 24, (XI - 4, y, IPZ - 6), 3) for y in (-92.5, 0, 92.5)]
     return b - X
 
@@ -77,29 +77,29 @@ def chamber():
     """dynamic chamber: plenum with four humped runners cast on, shutter ports in its floor"""
     lo, hi = (-392, -152, ZJ - 6), (-166, YT + 2, 442); c, v, p = Cast(lo, hi, 1.7), Cast(lo, hi, 1.7), Cast(lo, hi, 1.7)
     p.ext([(-317, 290, 8), (-199, 284, 10), (-201, 350, 60), (-207, 397, 26), (-226, 408, 22), (-252, 395, 34), (-317, 367, 12)], 224, (0, 160, 0), '-y', x='x', r=9)  # plenum
-    p.box(58, 62, 66, (-290, -81, 322), 14, k=12).cap((-256, 120, 352), (THX, YT - 4, THZ), 88, 84, k=16)
+    p.box(62, 62, 66, (-292, -81, 322), 14, k=12).cap((-256, 120, 352), (THX, YT - 4, THZ), 88, 84, k=16)
     i = p.copy(); i.D = i.D + 4.6; c.join(p, 6)
     for u in YJ:
         P = [(XR_, u, ZJ - 6), (XR_ - 1, u, 298), (XR_ - 3, u + 1, 334), (XR_ + 7, u + 8, 364), (-303, u + 20, 384), (-266, u + 38, 387), (-228, u + 55, 382)]; c.pipe(P, 48.5, sp=True, k=5); v.pipe(P, 40, sp=True)
         c.cyl(47, 40, (XP, u, ZJ - 2), r=2, k=5); v.cyl(36, 70, (XP, u, ZJ - 6), r=1)
     v.join(i, 3); passages(v, ZJ - 6, ZJ + 12)
     c.ext(np.asarray(main_loop(outline())), 14, (0, 0, ZJ), 'z', r=1.5, k=4)
-    c.cap((*JR['R2'], ZJ + 6), (*JR['R2'], 328), 21, 20, k=5)  # the high bolt boss between runners 1 and 2
+    c.cyl(21.5, 328 - ZJ, (*JR['R2'], ZJ), d2=20, r=1, k=5)  # the high bolt boss between runners 1 and 2
     for n in ('R1', 'R3', 'R4', 'R5'): c.cyl(21, 15.6, (*JR[n], ZJ), r=2, k=4)
     c.cyl(24, 17, (*JR['F4'], ZJ), r=2, k=4).box(18, 26, 62, (-197, -22, ZJ + 36), 6, k=7); c.cyl(24, 17, (*JR['F6'], ZJ), r=2, k=4).box(18, 26, 80, (-199, 157, ZJ + 45), 6, k=7)
     c.box(WIN[2] + 14, 72, 66, (WIN[0] + 2, WIN[1] - 11, ZJ + 33), 8, k=7); v.box(WIN[2], WIN[3], 50, (WIN[0], WIN[1], ZJ + 19), 3)
     c.box(10, 28, 58, (-196, 108, 356), 3, k=4)  # pad of the accelerator cable bracket
     c.box(20, 30, 12, (-197, 32, 297), 4, k=4)  # flat pad on the lower front edge
     c.ext([(-49, -34, 9), (-34, -48, 9), (22, -48, 9), (49, -24, 9), (49, 48, 9), (-49, 48, 9)], 14, (THX, YT, THZ), '-y', x='x', r=2, k=6).cyl(22, 34, (-286, 177, 379), '-x', r=2, k=7).cyl(16, 10, (-233, 161, 402), r=2, k=4).cyl(15, 14, (-206, -50, 374), (.25, -.55, .8), r=2, k=4)
-    c.cyl(15, 14, (-206, -58, 312), '-y', r=2, k=4).cyl(15, 14, (-206, -58, 330), '-y', r=2, k=4).cyl(20, 22, (-246, -81, 290), '-z', r=2, k=5)
+    c.cyl(15, 16, (-198, -56, 312), '-y', r=2, k=4).cyl(15, 16, (-198, -56, 330), '-y', r=2, k=4).cyl(20, 32, (-246, -60, 284), '-y', r=2, k=5)
     c.box(20, 12, 34, (XP, -115, 300), 4, k=5).box(20, 12, 34, (XP, 146, 300), 4, k=5)  # bearings of the shutter shaft
-    c.cyl(16, 10, (-262, -112, 330), '-y', r=2, k=4).cyl(16, 10, (-306, -112, 330), '-y', r=2, k=4).cyl(16, 12, (-206, -62, 352), '-y', r=2, k=4).cyl(14, 1.6, (-228, 22, 408), r=.6, k=1)
+    c.cyl(16, 12, (-312, -110, 321), '-y', r=1, k=4).cyl(16, 12, (-312, -110, 341), '-y', r=1, k=4).cyl(16, 13.7, (-206, -55, 352), '-y', r=1, k=4).cyl(14, 1.6, (-228, 22, 408), r=.6, k=1)
     v.cyl(62, 44, (THX, YT + 4, THZ), '-y', r=1)
     b = c.mesh(tol=.13).cut('-z', -(ZJ + .8)).cut('y', YT)
     X = [v.mesh(tol=.14)] + [cyl(8.6, 80, (*JR[k], ZJ - 2), lab='M8') for k in ('R1', 'R2', 'R3', 'R4', 'R5', 'F4', 'F6')] + [cyl(6.8, 15.5, (*JR[k], ZJ), 'z', lab='M8x1.25') for k in ('F1', 'F3')] + [cyl(8, 9, (*JR[k], ZJ), 'z', lab='dowel 8') for k in ('F2', 'F5')]
     X += [cyl(20, 40, (*JR[k], z)) for k, z in (('R1', ZJ + 15.6), ('R3', ZJ + 15.6), ('R4', ZJ + 15.6), ('R5', ZJ + 15.6), ('F4', ZJ + 17), ('F6', ZJ + 17))]
-    X += [cyl(6.8, 22, (x, YT + 1, z), '-y', lab='M8x1.25 throttle body') for x, z in TB4] + [cyl(5, 13, (-190, 108, z), '-x', lab='M6x1.0') for z in (343, 369)] + [cyl(5, 11, (x, -123, 330), 'y', lab='M6x1.0') for x in (-262, -306)] + [cyl(5, 12, (-206, -75, 352), 'y', lab='M6x1.0')]
-    X += [cyl(8.2, 290, (XP, -126, SZ), 'y', lab='shutter shaft 8'), cyl(15.8, 34, (-322, 177, 379), 'x', lab='brake booster pipe 16'), cyl(5, 30, (-233, 161, 412), '-z'), cyl(5, 34, tuple(N1 + n1 * 16), tuple(-n1)), cyl(5, 26, (-206, -73, 312), 'y'), cyl(5, 26, (-206, -73, 330), 'y'), cyl(13, 40, (-246, -81, 256), 'z', lab='crankcase ventilation')]
+    X += [cyl(6.8, 22, (x, YT + 1, z), '-y', lab='M8x1.25 throttle body') for x, z in TB4] + [cyl(5, 13, (-190, 108, z), '-x', lab='M6x1.0') for z in (343, 369)] + [cyl(5, 13, (-313, -123, z), 'y', lab='M6x1.0') for z in (321, 341)] + [cyl(5, 13, (-206, -70, 352), 'y', lab='M6x1.0')]
+    X += [cyl(8.2, 290, (XP, -126, SZ), 'y', lab='shutter shaft 8'), cyl(15.8, 34, (-322, 177, 379), 'x', lab='brake booster pipe 16'), cyl(5, 30, (-233, 161, 412), '-z'), cyl(5, 34, tuple(N1 + n1 * 16), tuple(-n1)), cyl(5, 26, (-198, -73, 312), 'y'), cyl(5, 26, (-198, -73, 330), 'y'), cyl(13, 50, (-246, -94, 284), 'y', lab='crankcase ventilation')]
     return b - X
 
 
@@ -119,23 +119,24 @@ def build():
     # pipes and nipples pressed into the chamber
     part('int.boosterpipe', 'Brake booster connection pipe', pipe([(-304, 177, 379), tuple(BP0), tuple(BP1)], 15.8, 12.4, 17) + tub(17.4, 12.4, 3, tuple(BP1 - unit(BP1 - BP0) * 7), tuple(unit(BP1 - BP0))), SI_, 'steel_zinc', mot='eng', src='P', pg=[241])
     np_ = lambda a, b, d=6.4, r=6: pipe([tuple(a), tuple(b[0])] + [tuple(q) for q in b[1:]], d, 3.2, r) + tub(7.4, 3.2, 2, tuple(A(b[-1]) - unit(A(b[-1]) - A(a if len(b) == 1 else b[-2])) * 4), tuple(unit(A(b[-1]) - A(a if len(b) == 1 else b[-2]))))
-    part('int.nipples', 'Vacuum nipples of the chamber', [(np_((-233, 161, 400), [(-233, 161, 422), (-245, 154, 439)]) + np_(N1, [N1 + n1 * 20, NE]) + np_((-206, -60, 312), [(-206, -94, 312)]) + np_((-206, -60, 330), [(-206, -94, 330)]) + tub(16, 13, 4, (-246, -81, 264)) + tub(14.6, 11, 26, (-246, -81, 246)), 'steel_zinc')], SV, mot='eng', src='P', pg=[241])
+    part('int.nipples', 'Vacuum nipples of the chamber', [(np_((-233, 161, 400), [(-233, 161, 422), (-245, 154, 439)]) + np_(N1, [N1 + n1 * 20, NE]) + np_((-198, -60, 312), [(-198, -92, 312)]) + np_((-198, -60, 330), [(-198, -92, 330)]) + tub(13, 10, 34, (-246, -84, 284), '-y'), 'steel_zinc')], SV, mot='eng', src='P', pg=[241])
     # shutter valves
-    part('int.vicsshaft', 'Shutter shaft with four valves (VICS)', [(cyl(8, 281, (XP, -131, SZ), 'y'), 'steel'), (U([cyl(35.4, 1.6, (XP, u, SZ - .8)) for u in YJ]), 'brass'), (box(26, 3, 12, (XP + 8, -129, SZ), 2) + cyl(6, 8, (ACT[0], -127, SZ), '-y'), 'steel_zinc')], SV, mot='vics', src='M/P', pg=[241, 242], note='Drawn closed (below 4900 rpm). One valve for each cylinder.')
+    part('int.vicsshaft', 'Shutter shaft with four valves (VICS)', [(cyl(8, 281, (XP, -131, SZ), 'y'), 'steel'), (U([cyl(35.4, 1.6, (XP, u, SZ - .8)) for u in YJ]), 'brass'), (box(27, 3, 12, (XP + 5.7, -129, SZ + 5.7), 2, a=(-.7071, 0, .7071), x=(.7071, 0, .7071)) + cyl(6, 8, (XP + 12, -127, SZ + 12), '-y'), 'steel_zinc')], SV, mot='vics', src='M/P', pg=[241, 242], note='Drawn closed (below 4900 rpm). One valve for each cylinder.')
     part('int.vicsplug', 'End cover of the shutter shaft', cyl(15, 4, (XP, 152.2, SZ), 'y', c=1), SV, 'steel_zinc', mot='eng', src='P')
     with place(T(*ACT)):
-        part('int.actuator', 'Shutter valve actuator', [(rev([(0, 24), (12, 24, 4), (19, 20, 6), (21, 6, 3), (28, 3), (28, -3), (21, -5, 3), (20, -26, 6), (8, -28), (8, -24), (0, -24)]) + pipe([(0, 0, 20), (0, 0, 33), (2, -22, 35)], 6.4, 0, 6), 'steel_zinc'), (cyl(4, 40, (0, -1, -64)) + box(8, 5, 10, (0, -4.6, -64), 1) - cyl(6.2, 20, (0, 4, -64), '-y'), 'steel')], SV, mot='eng', src='M/P', pg=[241, 242], note='Test with a hand vacuum pump: the rod starts to move at 4.0 kPa and is fully pulled in at 25.3 kPa.')
-        fc = -122 - ACT[1] - .4; part('int.actbracket', 'Bracket of the shutter valve actuator', (box(52, 34, 2.6, (-5, -2, -29.4), 4) + box(66, 2.6, 26, (-5, fc - 1.3, -26), 4) + box(66, 2.6, 6, (-5, fc - 1.3, -31))) - [cyl(16.4, 9, (0, 0, -33)), cyl(6.6, 20, (17, fc + 5, -26), '-y', lab='M6'), cyl(6.6, 20, (-27, fc + 5, -26), '-y', lab='M6')], SV, 'steel_zinc', mot='eng', src='P')
-    bolt('FB6x14', [(x, -122.4 - 2.6, 330) for x in (-262, -306)], 'y', (7.9, 10.7), SV, 'eng', n='Actuator bracket bolt')
+        part('int.actuator', 'Shutter valve actuator', [(rev([(0, 24), (12, 24, 4), (19, 20, 6), (21, 6, 3), (28, 3), (28, -3), (21, -5, 3), (20, -26, 6), (8, -28), (8, -24), (0, -24)]) + pipe([(0, 0, 20), (0, 0, 33), (2, -22, 35)], 6.4, 0, 6) - cyl(4.6, 13, (0, -4.6, -29)), 'steel_zinc')], SV, mot='eng', src='M/P', pg=[241, 242], note='Test with a hand vacuum pump: the rod starts to move at 4.0 kPa and is fully pulled in at 25.3 kPa.')
+        part('int.actrod', 'Rod of the shutter valve actuator', cyl(4, 34, (0, -4.6, -52)) + box(8, 5, 10, (0, -4.6, -52), 1) - cyl(6.2, 20, (0, 4, -52), '-y'), SV, 'steel', mot='vicr', src='E')
+        fc = -122 - ACT[1] - .4; part('int.actbracket', 'Bracket of the shutter valve actuator', (box(58, 34, 2.6, (-9, -2, -29.4), 3) + box(20, 2.6, 42, (-29, fc - 1.3, -25), 3)) - [cyl(16.4, 9, (0, 0, -33))] - [cyl(6.6, 20, (-29, fc + 5, z - ACT[2]), '-y', lab='M6') for z in (321, 341)], SV, 'steel_zinc', mot='eng', src='P')
+    bolt('FB6x14', [(-313, -122.4 - 2.6, z) for z in (321, 341)], 'y', (7.9, 10.7), SV, 'eng', n='Actuator bracket bolt')
     # vacuum chamber (reservoir with a one-way valve) in its spring clip
     with place(T(*POT)):
-        part('int.vacpot', 'Vacuum chamber (VICS)', [(rev([(0, 0), (22, 0, 3), (24, -8), (24, -18), (29, -19), (29, -25), (24, -26), (23, -74, 5), (0, -76)]) + pipe([(0, 0, -4), (0, 0, 9), (-6, -4, 27)], 6.6, 0, 6) + cyl(7, 14, (-14, -8, -75), '-z'), 'plastic_black')], SV, mot='eng', src='M/P', pg=[241, 243], note='Vacuum store. Blowing into port A must be blocked, port B must let air through (manual page F2-9).')
-        cl = lambda z: pipe([(17, 44, z), (17, 25, z), (25.4, 12, z), (25.6, -6, z), (17, -21, z), (4, -29, z), (-2, -40, z)], 3.2, 0, 8) + pipe([(-3, 44, z), (-14, 30, z), (-25.4, 12, z), (-25.6, -6, z), (-17, -21, z), (-6, -29, z), (-4, -40, z)], 3.2, 0, 8)
-        part('int.potclip', 'Spring clip of the vacuum chamber', cl(-40) + cl(-58) + box(34, 2.6, 40, (7, 44, -44), 4) - cyl(6.6, 20, (16, 52, -28), '-y', lab='M6'), SV, 'steel_spring', mot='eng', src='P')
-    bolt('FB6x14', (-206, POT[1] + 42.7, 352), 'y', (7.9, 10.7), SV, 'eng', n='Vacuum chamber clip bolt')
+        part('int.vacpot', 'Vacuum chamber (VICS)', [(rev([(0, 0), (22, 0, 3), (24, -8), (24, -18), (29, -19), (29, -25), (24, -26), (23, -74, 5), (0, -76)]) + pipe([(0, 0, -4), (0, 0, 9), (-6, -4, 27)], 6.6, 0, 6) + cyl(7, 14, (14, -8, -75), '-z'), 'plastic_black')], SV, mot='eng', src='M/P', pg=[241, 243], note='Vacuum store. Blowing into port A must be blocked, port B must let air through (manual page F2-9).')
+        cl = lambda z: pipe([(17, 46, z), (17, 25, z), (25.4, 12, z), (25.6, -6, z), (17, -21, z), (4, -29, z), (-2, -40, z)], 3.2, 0, 8) + pipe([(-9, 46, z), (-14, 30, z), (-25.4, 12, z), (-25.6, -6, z), (-17, -21, z), (-6, -29, z), (-4, -40, z)], 3.2, 0, 8)
+        part('int.potclip', 'Spring clip of the vacuum chamber', cl(-40) + cl(-58) + box(48, 2.6, 40, (9, 46, -44), 4) - cyl(6.6, 20, (23, 54, -28), '-y', lab='M6'), SV, 'steel_spring', mot='eng', src='P')
+    bolt('FB6x14', (-206, POT[1] + 44.7, 352), 'y', (7.9, 10.7), SV, 'eng', n='Vacuum chamber clip bolt')
     # VICS and PRC solenoid valves on one bracket
-    sb = [(-228, -127), (-199, -136)]; m = A(np.mean(sb, 0).tolist() + [262.]); ex = unit(A(29, -9, 0)); F = frame('z', tuple(ex), tuple(m))
-    part('int.solbracket', 'Bracket of the solenoid valves', (box(48, 24, 2.6, (0, -2, 1.3), 4) + box(48, 2.6, 34, (0, -13, 16), 3)).xf(F) - [cyl(6.6, 20, (x, y, 255), lab='M6') for x, y in sb], SV, 'steel_zinc', mot='eng', src='M/P', pg=[241]); bolt('FB6x14', [(x, y, 264.6) for x, y in sb], '-z', (7.9, 10.7), SV, 'eng', n='Solenoid bracket bolt', pg=241)
+    sb = [(-199, -136), (-160, -147)]; m = A(np.mean(sb, 0).tolist() + [272.]); ex = unit(A(39, -11, 0)); F = frame('z', tuple(ex), tuple(m))
+    part('int.solbracket', 'Bracket of the solenoid valves', (box(56, 24, 2.6, (0, -2, 1.3), 4) + box(50, 2.6, 34, (0, -13, 16), 3)).xf(F) - [cyl(6.6, 20, (x, y, 265), lab='M6') for x, y in sb], SV, 'steel_zinc', mot='eng', src='M/P', pg=[241]); bolt('FB6x14', [(x, y, 274.6) for x, y in sb], '-z', (7.9, 10.7), SV, 'eng', n='Solenoid bracket bolt', pg=241)
     for k, (n, t) in enumerate((('vics', 'VICS solenoid valve'), ('prc', 'PRC solenoid valve (fuel pressure regulator control)'))):
         s = -12 + 24 * k; part(f'ele.sol_{n}', t, [((box(21, 22, 30, (s, -25.4, 18), 3) + box(13, 15, 13, (s, -43, 24), 2)).xf(F), 'plastic_black'), ((cyl(6.4, 16, (s, -24, 32)) + cyl(6.4, 15, (s, -24, 4), '-z')).xf(F), 'plastic_black')], SV, mot='eng', src='M/P', pg=[241, 243, 276], note='Energised below 4900 rpm: vacuum closes the shutter valves.' if k == 0 else 'Cuts the vacuum to the fuel pressure regulator for a short time after a hot start.')
     vac(F)
@@ -152,11 +153,11 @@ def vac(F):
     du = unit(A(-.7, -.62, .34)); cv = e1 + d1 * 6 + du * 34
     H('vac.1a', 'Vacuum hose, chamber to one-way valve', [tuple(e1 - d1 * 9), tuple(e1 + d1 * 2), tuple(cv - du * 26), tuple(cv - du * 11.4)], a=2, b=2)
     part('vac.check', 'One-way valve', [(cyl(17, 11, tuple(cv - du * 11), tuple(du), c=1) + cyl(5.8, 16, tuple(cv - du * 26), tuple(du)), 'plastic_white'), (cyl(17, 9, tuple(cv), tuple(du), c=1) + cyl(5.8, 15, tuple(cv + du * 9), tuple(du)), 'plastic_green')], SV, mot='eng', src='P', pg=[241], note='White side towards the chamber.')
-    H('vac.1b', 'Vacuum hose, one-way valve to vacuum chamber', [tuple(cv + du * 9.5), tuple(cv + du * 24), tuple(cv + du * 34 + A(-2, -8, 6)), pt(-22, -14, 50), pt(-7, -5, 38), pt(-5.6, -3.7, 24), pt(-2.4, -1.6, 15)])
-    H('vac.2', 'Vacuum hose, vacuum chamber to VICS solenoid', [pt(-14, -8, -78), pt(-14, -8, -98), q(-34, -40, 58), q(-16, -24, 60), q(-12, -24, 33)])
+    H('vac.1b', 'Vacuum hose, one-way valve to vacuum chamber', [tuple(cv + du * 9.5), tuple(cv + du * 24), tuple(cv + du * 34 + A(-2, -8, 6)), pt(-26, -16, 52), pt(-10, -7, 42), pt(-5.6, -3.7, 24), pt(-2.4, -1.6, 15)])
+    H('vac.2', 'Vacuum hose, vacuum chamber to VICS solenoid', [pt(14, -8, -78), pt(14, -8, -96), q(-30, -30, 52), q(-13, -26, 54), q(-12, -24, 33)])
     H('vac.3', 'Vacuum hose, VICS solenoid to shutter actuator', [q(-12, -24, 3), q(-12, -24, -16), q(-44, -52, -20), at(24, -52, -30), at(10, -52, 20), at(2.6, -30, 35.4), at(1, -10, 34.2)])
-    a = PCVA; part('eng.pcvhose', 'Crankcase ventilation hose (PCV valve to chamber)', pipe(route('eng.pcvhose', [tuple(PCVP + a * 26), tuple(PCVP + a * 48), tuple(PCVP + a * 66 + A(-6, -4, -6)), (-196, -172, 372), (-222, -160, 296), (-246, -112, 238), (-246, -82, 236), (-246, -81, 252), (-246, -81, 274)], 19, 2, 3), 19, 12.6, sp=True), SI_, 'rubber', mot='eng', src='P', pg=[241, 62])
-    H('vac.4', 'Vacuum hose, chamber to PRC solenoid', [(-206, -78, 312), (-206, -98, 312), q(24, -2, 60), q(12, -20, 58), q(12, -24, 33)])
+    a = PCVA; part('eng.pcvhose', 'Crankcase ventilation hose (PCV valve to chamber)', pipe(route('eng.pcvhose', [tuple(PCVP + a * 26), tuple(PCVP + a * 48), tuple(PCVP + a * 66 + A(-6, -4, -6)), (-188, -176, 380), (-226, -166, 312), (-244, -144, 286), (-246, -128, 284), (-246, -108, 284), (-246, -90, 284)], 19, 2, 3), 19, 12.6, sp=True), SI_, 'rubber', mot='eng', src='P', pg=[241, 62])
+    H('vac.4', 'Vacuum hose, chamber to PRC solenoid', [(-198, -78, 312), (-198, -98, 312), q(24, -2, 60), q(12, -20, 58), q(12, -24, 33)])
 
 
 def throttle():
@@ -168,20 +169,20 @@ def throttle():
     part('int.throttle', 'Throttle body', b, SI_, 'alu_cast', mot='eng', src='P', pg=[241, 243], note='Bore 60 mm estimated from photos; fastening 66 x 65 mm.')
     pr = 25.; w = (cyl(2 * pr, 8, (x0 + 71, Yb, z0), 'x', c=1) - tor(2 * pr, 4.6, (x0 + 75, Yb, z0), 'x')) + cyl(16, 14, (x0 + 58, Yb, z0), 'x')
     part('int.butterfly', 'Throttle valve, shaft and cable pulley', [(cyl(8.8, 152, (x0 - 72, Yb, z0), 'x') + cyl(59.6, 2, (x0, Yb - 1, z0), (0, .985, .17)), 'brass'), (w - box(30, 34, 44, (x0 + 75, Yb + 34, z0 + 22)), 'steel_zinc')], SI_, mot='throttle', src='P', pg=[241])
-    part('int.tbspring', 'Return spring', tor(29, 2, (x0 + 60, Yb, z0), 'x') + tor(29, 2, (x0 + 62.4, Yb, z0), 'x') + tor(29, 2, (x0 + 64.6, Yb, z0), 'x') + box(5, 2, 2, (x0 + 62, Yb, z0 + 14.5)), SI_, 'steel_spring', mot='eng', src='P')
+    part('int.tbspring', 'Return spring', tor(29, 2, (x0 + 60, Yb, z0), 'x') + tor(29, 2, (x0 + 62.4, Yb, z0), 'x') + tor(29, 2, (x0 + 64.6, Yb, z0), 'x') + box(13, 2, 2.4, (x0 + 60, Yb, z0 + 13)), SI_, 'steel_spring', mot='eng', src='P')
     bolt('ST8x50', [(x, YT - 18, z) for x, z in TB4[::2]], 'y', None, SI_, 'eng', n='Throttle body stud'); bolt('N8', [(x, y0 + 13, z) for x, z in TB4[::2]], '-y', (19, 25), SI_, 'eng', n='Throttle body nut', pg=241); bolt('FB8x30', [(x, y0 + 13, z) for x, z in TB4[1::2]], '-y', (19, 25), SI_, 'eng', n='Throttle body bolt', pg=241)
     F = frame('-x', (0, .82, .57), (x0 - 60.6, Yb, z0)); part('int.tps', 'Throttle position sensor', [((ext(slot(58, 34)[0], 16) + box(24, 26, 17, (40, 0, 9), 3)).xf(F), 'plastic_black')], SI_, mot='eng', src='P', pg=[241]); bolt('SC4x20', [tuple((F @ A(a, 0, 16, 1))[:3]) for a in (-21, 21)], 'x', (1.6, 2.4), SI_, 'eng', n='Throttle position sensor screw')
-    c = Cast(BAC - A(60, 44, 24), BAC + A(76, 72, 24), 1.3); c.box(92, 60, 26, tuple(BAC + A(0, 0, 2)), 5).box(50, 40, 30, tuple(BAC + A(-10, 0, -3)), 6, k=5).cyl(38, 26, tuple(BAC + A(40, -4, -2)), 'x', r=2, k=5).cyl(23, 40, tuple(BAC + A(18, 26, -2)), 'y', r=1, k=4).cyl(12, 24, tuple(BAC + A(-38, 26, -4)), 'y', r=1, k=3).cyl(12, 24, tuple(BAC + A(-18, 26, -4)), 'y', r=1, k=3)
-    b = c.mesh(tol=.08).cut('z', z0 - 51.6) - [cyl(5.4, 60, tuple(BAC + A(a, b_, -30)), lab='M5') for a, b_ in ((-40, -24), (40, -24), (-40, 24), (40, 24))] - [cyl(12, 30, tuple(BAC + A(a, b_, -13)), '-z') for a, b_ in ((-40, -24), (40, -24), (-40, 24), (40, 24))] - [cyl(16.4, 40, tuple(BAC + A(18, 34, -2)), 'y')]
-    nz = lambda x: tuple(BAC + A(x, 46, -4)); part('int.iac', 'Idle air control (BAC) valve', [(b + cyl(19.5, 26, tuple(BAC + A(18, 62, -2)), 'y', c=1) - cyl(16.4, 60, tuple(BAC + A(18, 50, -2)), 'y') + U([cyl(9.6, 26, nz(x), 'y', c=1) for x in (-38, -18)]) - [cyl(7, 40, tuple(BAC + A(x, 36, -4)), 'y') for x in (-38, -18)], 'alu_cast'), (cyl(33, 40, tuple(BAC + A(62, -4, -2)), 'x', c=3) + box(18, 17, 22, tuple(BAC + A(84, -4, -20)), 2), 'plastic_black')], SI_, mot='eng', src='M/P', pg=[241], note='Bypasses the throttle valve at idle; warmed by coolant.')
-    part('int.iacgasket', 'Gasket of the BAC valve', ext([rrect(90, 58, 5), rrect(40, 20, 6), *[circ(6, a, b_) for a, b_ in ((-40, -24), (40, -24), (-40, 24), (40, 24))]], .8, (BAC[0], BAC[1], z0 - 50.9), 'z', x='x'), SI_, 'gasket', mot='eng', pg=[241]); bolt('SC5x35', [tuple(BAC + A(a, b_, -13)) for a, b_ in ((-40, -24), (40, -24), (-40, 24), (40, 24))], 'z', (2.9, 4.0), SI_, 'eng', n='BAC valve screw', pg=241)
+    c = Cast(BAC - A(60, 44, 24), BAC + A(76, 72, 24), 1.3); c.box(92, 60, 26, tuple(BAC + A(0, 0, 2)), 5).box(50, 40, 30, tuple(BAC + A(-10, 0, -3)), 6, k=5).cyl(38, 26, tuple(BAC + A(40, -4, -2)), 'x', r=2, k=5).cyl(23, 34, tuple(BAC + A(18, 26, -2) - BACD * 6), tuple(BACD), r=1, k=4).cyl(12, 24, tuple(BAC + A(-38, 26, -4)), 'y', r=1, k=3).cyl(12, 24, tuple(BAC + A(-18, 26, -4)), 'y', r=1, k=3)
+    b = c.mesh(tol=.08).cut('z', z0 - 51.6) - [cyl(5.4, 60, tuple(BAC + A(a, b_, -30)), lab='M5') for a, b_ in ((-40, -24), (40, -24), (-40, 24), (40, 24))] - [cyl(12, 30, tuple(BAC + A(a, b_, -8)), '-z') for a, b_ in ((-40, -24), (40, -24), (-40, 24), (40, 24))] - [cyl(16.4, 40, tuple(BAC + A(18, 26, -2) + BACD * 6), tuple(BACD))]
+    nz = lambda x: tuple(BAC + A(x, 46, -4)); part('int.iac', 'Idle air control (BAC) valve', [(b + cyl(19.5, 36, tuple(BAC + A(18, 26, -2) + BACD * 26), tuple(BACD), c=1) - cyl(16.4, 70, tuple(BAC + A(18, 26, -2) + BACD * 6), tuple(BACD)) + U([cyl(9.6, 26, nz(x), 'y', c=1) for x in (-38, -18)]) - [cyl(7, 40, tuple(BAC + A(x, 36, -4)), 'y') for x in (-38, -18)], 'alu_cast'), (cyl(33, 40, tuple(BAC + A(62, -4, -2)), 'x', c=3) + box(18, 17, 22, tuple(BAC + A(84, -4, -20)), 2), 'plastic_black')], SI_, mot='eng', src='M/P', pg=[241], note='Bypasses the throttle valve at idle; warmed by coolant.')
+    part('int.iacgasket', 'Gasket of the BAC valve', ext([rrect(90, 58, 5), rrect(40, 20, 6), *[circ(6, a, b_) for a, b_ in ((-40, -24), (40, -24), (-40, 24), (40, 24))]], .8, (BAC[0], BAC[1], z0 - 50.9), 'z', x='x'), SI_, 'gasket', mot='eng', pg=[241]); bolt('SC5x30', [tuple(BAC + A(a, b_, -8)) for a, b_ in ((-40, -24), (40, -24), (-40, 24), (40, 24))], 'z', (2.9, 4.0), SI_, 'eng', n='BAC valve screw', pg=241)
     # stay between the two feet under the manifold and the block
     s = sheet([(-272, 158), (-232, 158, 14), (-130, 24, 26), (-116.4, -14)], 78, 4, 14, p=(0, 90.5, 0), a='-y', x='x')
     s = s + U([tub(20, 10.6, 5.4, (-114.6 + 1.6, y, 0), 'x') for y in (116, 65)]) - [cyl(10.6, 30, (x, y, 145), lab='M10') for x, y in ((-248, 116), (-247, 64))] - [cyl(10.6, 60, (-150, y, 0), 'x', lab='M10') for y in (116, 65)] - [ext(slot(44, 20, ang=0)[0], 60, (-176, 90, 60), (.82, 0, .57), x='y')]
     part('int.stay', 'Intake manifold stay', s, SI_, 'paint_black', mot='eng', src='M/P', pg=[241, 68], note='Plate between the manifold and the block; remove it to reach the starter and the alternator.')
     bolt('FB10x25', [(x, y, 156) for x, y in ((-248, 116), (-247, 64))], 'z', (38, 51), SI_, 'eng', n='Intake manifold stay bolt, upper', pg=241); bolt('FB10x30', [(-119, y, 0) for y in (116, 65)], 'x', (38, 51), SI_, 'eng', n='Intake manifold stay bolt', pg=241)
     # accelerator cable bracket on the front of the chamber
-    br = sheet([(-190.8, 382), (-190.8, 328)], 28, 3, p=(0, 108, 0), a='-y', x='x') + sheet([(-192.3, 94.8), (-180, 94.8), (-160, 94.8)], 34, 3, 5, a='z', x='x', p=(0, 0, 345)) - [cyl(6.6, 20, (-200, 108, z), 'x', lab='M6') for z in (343, 369)] - cyl(10.4, 20, (-177, 85, 346), 'y')
+    br = sheet([(-190.8, 382), (-190.8, 328)], 28, 3, p=(0, 108, 0), a='-y', x='x') + sheet([(-192.3, 94.8), (-180, 94.8), (-167, 94.8)], 34, 3, 5, a='z', x='x', p=(0, 0, 345)) - [cyl(6.6, 20, (-200, 108, z), 'x', lab='M6') for z in (343, 369)] - cyl(10.4, 20, (-177, 85, 346), 'y')
     part('int.cablebr', 'Accelerator cable bracket', br, SI_, 'steel_zinc', mot='eng', src='P', pg=[241, 244]); bolt('FB6x14', [(-189.3, 108, z) for z in (343, 369)], '-x', (7.9, 10.7), SI_, 'eng', n='Cable bracket bolt')
 
 
@@ -195,7 +196,7 @@ def rail():
     part('fuel.railspacer', 'Insulator under the fuel rail', tub(18, 8.8, 1., (-154, 0, 342)), SF, 'plastic_black', at=[T(0, y, 0) for y in (-92.5, 92.5)], mot='eng', src='E'); bolt('FB8x25', [(-154, y, 352) for y in (-92.5, 92.5)], '-z', (19, 25), SF, 'eng', n='Fuel rail bolt', pg=253)
     rg = A(rl[0] - 17, 0, rl[2] + 3); part('fuel.regulator', 'Fuel pressure regulator', [(rev([(0, 0), (11, 0), (11, 5), (22, 6), (22, 10), (19, 12), (16, 27, 4), (0, 29)], (rg[0], -159, rg[2]), '-y') + cyl(5, 12, (rg[0], -187, rg[2]), '-y') + pipe([(rg[0] - 6, -154, rg[2]), (rg[0] - 6, -154, rg[2] - 34)], 9) + box(40, 9.6, 23, (rl[0] - 9, -154, rl[2] + 1.5), 4), 'zinc')], SF, mot='eng', src='E', pg=[253, 254]); bolt('FB6x16', (rl[0] + 5, -159, rl[2] - 5), 'y', (7.9, 10.7), SF, 'eng', n='Pressure regulator screw', pg=253)
     # injector harness: tube behind the rail with a plug for every injector
-    hz = A(-170, 0, 318); b = pipe([(hz[0], -140, hz[2]), (hz[0], 172, hz[2]), (hz[0] + 6, 196, hz[2] - 6)], 11, 0, 20); pl = []
+    hz = A(-170, 0, 318); b = pipe([(hz[0], -130, hz[2]), (hz[0], 172, hz[2]), (hz[0] + 6, 196, hz[2] - 6)], 11, 0, 20); pl = []
     for y in Y: f = frame(-ia, '-x', base(y) + ia * 6); p0 = (f @ A(27, 0, 30, 1))[:3]; pl.append(pipe([tuple(p0 + A(4, 0, 0)), tuple(p0 + A(-8, 0, 2)), (hz[0] + 2, y + 10, hz[2])], 6.4, 0, 6))
     part('ele.injharness', 'Injector wiring', [(b + U(pl), 'rubber')], SF, mot='eng', src='P', pg=[254], note='Unplug the four injector plugs before removing the rail.')
 

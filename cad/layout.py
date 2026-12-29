@@ -19,6 +19,7 @@ HUBF = HT + 45. + 0.  # wheel mounting face (offset 45) -> y 775
 BJ = np.array([6., 700., -96.]); H_ST = 620.
 SAI, CAS = radians(13.367), radians(1.917)
 TOPM = BJ + np.array([-tan(CAS) * H_ST, -tan(SAI) * H_ST, H_ST])  # strut top mount centre: (-14.8, 552.7, 524); sheet: 548 / 526
+ST3 = [(68.1, 23.4), (-33.8, -63.6), (-63.9, 33.2)]; TWO = 108.  # studs of the strut mount (x forward, y outwards from its centre) and opening in the tower: photos of two cars, about +-5 mm
 FB = np.array([-15., 372., -84.]); RB_ = np.array([-331., 376., -84.])  # lower arm bushes
 CVO = np.array([0., 672., 0.])  # outer CV joint centre on the steering axis at hub height
 RACK_Y, RACK_X, RACK_Z = 292., -168., 66.  # inner tie rod ball (left), rack axis
