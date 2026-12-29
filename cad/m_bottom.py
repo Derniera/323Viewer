@@ -124,18 +124,18 @@ def ring(D, w, t, gap=.4): return tub(D, D - 2 * t, w) - box(20, gap * 4, 10, (D
 def oilpan():
     c = Cast((-160, -215, -188), (196, 215, -10), 2.0); zb = -152
     c.box(196, 396, 16, (0, 0, PF - 8), 4)
-    c.ext([(-90, PF), (90, PF), (84, zb + 22, 18), (70, zb, 16), (-70, zb, 16), (-84, zb + 22, 18)], 300, (0, 192, 0), '-y', x='x', r=6, k=8)
-    c.ext([(-88, PF), (88, PF), (78, -88, 16), (-78, -88, 16)], 130, (0, -70, 0), '-y', x='x', r=6, k=14)
+    c.ext([(-90, PF), (90, PF), (84, zb + 22, 18), (70, zb, 16), (-70, zb, 16), (-84, zb + 22, 18)], 190, (0, -4, 0), '-y', x='x', r=6, k=8)
+    c.ext([(-88, PF), (88, PF), (78, -88, 16), (-78, -88, 16)], 215, (0, 195, 0), '-y', x='x', r=6, k=14)
     c.ext(PAN_F, 16, (0, 199, 0), '-y', x='x', r=2, k=8)
-    for q in range(9): c.box(112, 3.6, 20, (0, 150 - q * 22, zb - 2), 1.5, k=3)
+    for q in range(9): c.box(112, 3.6, 20, (0, -22 - q * 19, zb - 2), 1.5, k=3)
     for y in (-135, -45, 45, 135):
         for s in (-1, 1): c.box(8, 5, 70, (s * 90, y, -48), 2, k=5)
-    c.cyl(30, 14, (-62, 120, -122), '-x', r=2, k=6)
+    c.cyl(30, 14, (-62, -100, -122), '-x', r=2, k=6)
     i = Cast((-160, -215, -188), (196, 215, -10), 2.0)
-    i.box(174, 380, 30, (0, 0, PF - 5), 6); i.ext([(-85, PF + 5), (85, PF + 5), (78, zb + 24, 16), (66, zb + 7, 14), (-66, zb + 7, 14), (-78, zb + 24, 16)], 286, (0, 184, 0), '-y', x='x', r=5, k=8)
-    i.ext([(-82, PF + 5), (82, PF + 5), (72, -81, 14), (-72, -81, 14)], 126, (0, -72 + 8, 0), '-y', x='x', r=5, k=12); c.cutby(i)
+    i.box(174, 380, 30, (0, 0, PF - 5), 6); i.ext([(-85, PF + 5), (85, PF + 5), (78, zb + 24, 16), (66, zb + 7, 14), (-66, zb + 7, 14), (-78, zb + 24, 16)], 177, (0, -11, 0), '-y', x='x', r=5, k=8)
+    i.ext([(-82, PF + 5), (82, PF + 5), (72, -81, 14), (-72, -81, 14)], 208, (0, 188, 0), '-y', x='x', r=5, k=12); c.cutby(i)
     b = c.mesh(tol=.14).cut('z', PF - 2.0).cut('y', YR).cut('-y', 199)
-    X = [cyl(6.6, 30, (x, y, PF + 1), '-z', lab='oil pan bolt hole') for x, y in PAN] + [cyl(16, 60, (x, y, PF - 9.5), '-z') for x, y in PAN] + [cyl(12.5, 30, (-90, 120, -122), 'x', lab='M14x1.5 drain'), cyl(100, 30, (0, YF - 1, 0), 'y'), cyl(104, 26, (0, YR + 1, 0), '-y')]
+    X = [cyl(6.6, 30, (x, y, PF + 1), '-z', lab='oil pan bolt hole') for x, y in PAN] + [cyl(16, 60, (x, y, PF - 9.5), '-z') for x, y in PAN] + [cyl(12.5, 30, (-90, -100, -122), 'x', lab='M14x1.5 drain'), cyl(100, 30, (0, YF - 1, 0), 'y'), cyl(104, 26, (0, YR + 1, 0), '-y')]
     X += [cyl(8.8, 26, (x, YR + 1, z), '-y', lab='M10x1.25 gearbox') for x, z in PANG]
     return b - X
 
@@ -196,11 +196,11 @@ def build():
     rc = Cast((-80, YR - 1, -50), (80, YR + 16, 70), 1.3); rc.cyl(118, 12, (0, YR, 0), 'y', r=2); rc.ext([(-66, -14, 4), (66, -14, 4), (62, 40, 14), (30, 62, 10), (-30, 62, 10), (-62, 40, 14)], 9, (0, YR + 9, 0), '-y', x='x', r=2, k=6); RC = [(-58, 6), (58, 6), (-52, 40), (52, 40), (-22, 58), (22, 58)]
     rcb = rc.mesh(tol=.08).cut('-y', -YR) - [cyl(98, 30, (0, YR - 2, 0), 'y', lab='rear seal seat 98')] - [cyl(6.6, 30, (x, YR - 2, z), 'y') for x, z in RC] - [box(200, 40, 60, (0, YR, PF - 30)) - cyl(104, 60, (0, YR - 20, 0), 'y')]
     part('eng.rearcover', 'Rear oil-seal cover', rcb, SO, 'alu_cast', mach=[((0, -1, 0), -YR)], mot='eng', pg=[75], src='E'); part('eng.seal_r', 'Rear crankshaft oil seal 80x98x10', tub(98, 82, 9, (0, YR + 2, 0), 'y') + tub(88, 79.8, 2.4, (0, YR + 4, 0), 'y'), SO, 'rubber_brown', mot='eng', pg=[75]); bolt('FB6x18', [(x, YR + 9, z) for x, z in RC], '-y', (7.9, 10.7), SO, 'eng', n='Rear cover bolt', pg=75)
-    part('eng.oilpan', 'Oil pan (aluminium, finned)', oilpan(), SO, 'alu_cast', mach=[((0, 0, 1), PF - 2.0), ((0, 1, 0), YR)], mot='eng', pg=[87, 88], src='M/E', note='Oil 3.6 l, 3.8 l with filter. Outline from the exploded view on manual page D-5; depth estimated.')
+    part('eng.oilpan', 'Oil pan (aluminium, finned)', oilpan(), SO, 'alu_cast', mach=[((0, 0, 1), PF - 2.0), ((0, 1, 0), YR)], mot='eng', pg=[87, 88], src='M/E', note='Oil 3.6 l, 3.8 l with filter. Deep at the belt end, shallow at the gearbox end so that the front pipe can pass (manual page D-5 and photo of the bare engine); depth estimated.')
     bolt('FB6x25', [(x, y, PF - 9.5) for x, y in PAN], 'z', (7.9, 10.7), SO, 'eng', n='Oil pan bolt', pg=88)
-    bolt('PL14x14', (-76.2, 120, -122), 'x', (30, 41), SO, 'eng', n='Oil drain plug', pg=87, x='z'); part('eng.drainwasher', 'Drain plug washer', tub(21, 14.3, 1.6, (-76, 120, -122), '-x'), SO, 'alu_mach', mot='eng')
+    bolt('PL14x14', (-76.2, -100, -122), 'x', (30, 41), SO, 'eng', n='Oil drain plug', pg=87, x='z'); part('eng.drainwasher', 'Drain plug washer', tub(21, 14.3, 1.6, (-76, -100, -122), '-x'), SO, 'alu_mach', mot='eng')
     for s in (-1, 1): part(f'eng.stiffener.{"r" if s < 0 else "f"}', 'Oil pan stiffener (baffle strip)', ext(region(rrect(16, 380, 3, s * 92, 0)[0], rrect(26, 60, 4, s * 82, 60)[0], rrect(26, 60, 4, s * 82, -60)[0]) - CS.batch_boolean([CS([circ(6.8, x, y)]) for x, y in PAN if x * s > 0], m3.OpType.Add), 1.6, (0, 0, PF - .15), '-z', x='x').mir('y'), SO, 'steel_zinc', mot='eng', pg=[88])
-    st = pipe([(-34, -150, PF - 12), (-34, -150, -52), (-20, -60, -96), (0, 20, -100), (0, 40, -126)], 19, 16.5, 28) + rev([(0, 0), (14, 0), (33, -12), (33, -19), (31.6, -19), (31.6, -13), (13, -1.4), (0, -1.4)], (0, 40, -118)) + ext([(-18, -9, 9), (18, -9, 9), (18, 9, 9), (-18, 9, 9)], 5, (-34, -150, PF - 12), 'z') + cyl(63, 1, (0, 40, -136.6))
+    st = pipe([(-34, -150, PF - 12), (-34, -150, -52), (-26, -128, -86), (-6, -100, -100), (0, -92, -126)], 19, 16.5, 28) + rev([(0, 0), (14, 0), (33, -12), (33, -19), (31.6, -19), (31.6, -13), (13, -1.4), (0, -1.4)], (0, -92, -118)) + ext([(-18, -9, 9), (18, -9, 9), (18, 9, 9), (-18, 9, 9)], 5, (-34, -150, PF - 12), 'z') + cyl(63, 1, (0, -92, -136.6))
     part('eng.strainer', 'Oil strainer', st, SO, 'steel_zinc', mot='eng', pg=[88], src='E'); bolt('FB6x16', [(-46.5, -150, PF - 12), (-21.5, -150, PF - 12)], 'z', (7.9, 10.7), SO, 'eng', n='Oil strainer bolt', pg=88)
     fl = rev([(0, 0), (27, 0), (27, 2), (30.5, 3), (33, 6), (33, 62), (30, 69, 6), (0, 71)], (-112.6, -46, 107), '-x', lab='oil filter') + U([box(1.6, 2.2, 26, (0, 0, 0)).at(-112.6 - 56, -46 + 33 * cosd(a), 107 + 33 * sind(a)).rot('x', a, (0, -46 + 33 * cosd(a), 107 + 33 * sind(a))) for a in range(0, 360, 30)][:0] or [cyl(1, 1, (-130, -46, 107), 'x')])
     part('eng.oilfilter', 'Oil filter', fl, SO, 'paint_blue', mot='eng', pg=[87], tq=[14, 17], src='C', note='About 66 mm diameter, thread M20x1.5. Tighten 14-17 Nm.'); part('eng.oilfilterseal', 'Oil filter gasket', tub(62, 53, 3, (-111, -46, 107), '-x'), SO, 'rubber', mot='eng')

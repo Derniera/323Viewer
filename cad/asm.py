@@ -1,5 +1,5 @@
 """assemble modules for preview:  asm.py out.png 'views' mod1 mod2 ...   (each module cached as pickle of meshes)"""
-import sys, os, time, pickle, hashlib, importlib, numpy as np
+import sys, os, time, json, pickle, hashlib, importlib, numpy as np
 from concurrent.futures import ProcessPoolExecutor
 H = os.path.dirname(os.path.abspath(__file__)); B = os.path.join(H, '..', 'build')
 DEP = dict(m_head=['m_bottom'], m_timing=['m_bottom', 'm_head'], m_manifold=['m_bottom', 'm_head'], m_gearbox=['m_bottom'])
@@ -15,14 +15,19 @@ def key(m):
     return h.hexdigest()[:12]
 
 
+def rhash(ids):
+    """fingerprint of the relaxed hose and cable paths a module uses"""
+    f = os.path.join(H, '..', 'reference', 'routes.json'); R = json.load(open(f)) if os.path.exists(f) else {}; return hashlib.md5(json.dumps([R.get(i) for i in sorted(ids)]).encode()).hexdigest()[:12]
+
+
 def run(m):
     f = os.path.join(B, m + '.pkl'); k = key(m)
     if os.path.exists(f):
         try:
             q = pickle.load(open(f, 'rb'))
-            if q['key'] == k: return m, 0
+            if q['key'] == k and q.get('rh') == rhash(q.get('routes', {})): return m, 0
         except Exception: pass
-    t = time.time(); import core; core.REG.parts.clear(); core.REG.bolts.clear(); M = importlib.import_module(m)
+    t = time.time(); import core; core.REG.parts.clear(); core.REG.bolts.clear(); core.RREQ.clear(); M = importlib.import_module(m)
     import layout; F = layout.ENGINE if m in ('m_bottom', 'm_head', 'm_timing', 'm_manifold', 'm_gearbox') else np.eye(4)
     with core.place(F): M.build()
     G = {}; P = []
@@ -34,7 +39,7 @@ def run(m):
             for s, mat in p['bodies']: me = s.m.to_mesh(); bs.append((np.asarray(me.vert_properties)[:, :3].astype(np.float32), np.asarray(me.tri_verts).astype(np.uint32), mat, s.f, s.t, s.m.volume()))
             G[g] = (p['bodies'][0][0], bs); p['geo'] = g
         P.append({a: b for a, b in p.items() if a != 'bodies'})
-    pickle.dump(dict(key=k, geo={a: b[1] for a, b in G.items()}, parts=P, bolts=list(core.REG.bolts)), open(f + str(os.getpid()), 'wb')); os.replace(f + str(os.getpid()), f); return m, round(time.time() - t, 1)
+    pickle.dump(dict(key=k, geo={a: b[1] for a, b in G.items()}, parts=P, bolts=list(core.REG.bolts), routes=dict(core.RREQ), rh=rhash(core.RREQ)), open(f + str(os.getpid()), 'wb')); os.replace(f + str(os.getpid()), f); return m, round(time.time() - t, 1)
 
 
 def load(mods):

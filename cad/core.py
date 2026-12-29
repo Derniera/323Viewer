@@ -534,6 +534,19 @@ REG = Reg()
 PRE = [np.eye(4)]  # placement stack (sub-assembly frame -> vehicle)
 
 
+ROUTES, RREQ = {}, {}
+
+
+def route(id, pts, D, a=2, b=2, frm=None, to=None):
+    """path of a hose, pipe or cable.  The first guess is replaced by the relaxed path from reference/routes.json (made by route.py, which moves
+    the middle of the path away from all solid parts).  a, b: number of points at either end that stay fixed."""
+    import json, os
+    P = [[round(float(v), 2) for v in p] for p in pts]; RREQ[id] = dict(pts=P, D=D, a=a, b=b, F=PRE[-1].copy())
+    if not ROUTES:
+        f = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'reference', 'routes.json'); ROUTES.update(json.load(open(f)) if os.path.exists(f) else {}); ROUTES.setdefault('', 0)
+    r = ROUTES.get(id); return [tuple(p) for p in r['path']] if r and r['pts'] == P and not os.environ.get('RAWROUTES') else [tuple(p) for p in P]
+
+
 class place:
     """with place(F): parts/bolts registered inside are moved by F"""
     def __init__(s, F, mot=None): s.F = F

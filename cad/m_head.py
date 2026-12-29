@@ -4,14 +4,14 @@ from dims import d
 from m_bottom import CY, MB, HB, G_OUT, OILR, WAT, DK
 SH, SV, SI = 'Engine/Cylinder head', 'Engine/Valve train', 'Engine/Ignition'
 GT = 1.2; HZ = DK + GT; TZ = HZ + d.head_h; VA = d.valve_ang; VY = 18.2; VX = 18.0; VZ = HZ + (38 - VX) * tand(VA); STK = 139.5; RB = 18.0
-CX = VX + STK * sind(VA); CZ = VZ + STK * cosd(VA); YF, YR = -199., 199.
+CX = VX + STK * sind(VA); CZ = VZ + STK * cosd(VA); YF, YR = -199., 199.; CAPP = (61., -158.)  # oil filler cap (photos)
 EX = {-1: dict(n='intake', dv=d.valve_in, ds=d.stem_in, L=d.lobe_in - 2 * RB, w=math.radians(68.8), pk=114.), 1: dict(n='exhaust', dv=d.valve_ex, ds=d.stem_ex, L=d.lobe_ex - 2 * RB, w=math.radians(71.), pk=-112.)}
 FIRE = [0, 540, 180, 360]  # firing TDC of cyl 1..4 in crank degrees
 INP = [(s * p, 0) for p in (46.25, 138.75) for s in (-1, 1)]
 IST = [(y, 20.7) for y in (-180.4, -92, 0, 92, 180.4)] + [(y, -40.5) for y in (-139.5, -46.2, 46.2, 139.5)]
 EST = [(s * a, b) for a, b in ((164.3, 27.4), (164, -28), (103, 27.5), (67, -31.4)) for s in (-1, 1)] + [(0, 8.2)]
 IPZ, EPZ, XI, XE = HZ + 45, HZ + 42, -99., 99.
-CVB = [(-114.6, y) for y in (169.5, 68, -53.4, -187.5)] + [(112, y) for y in (155.8, 52.4, -67.5, -201)]; CVC = [(0, y) for y in (169.5, 1.2, -168.5)]
+CVB = [(-114.6, y) for y in (169.5, -8, -187.5)] + [(112, y) for y in (172., -8., -192.)]; CVC = [(0, 1.2), (0, 169.5), (-8, -192)]  # sedan type cover: three bolts along the front edge (photos)
 
 
 def vaxis(s): return A(s * sind(VA), 0, cosd(VA))
@@ -68,7 +68,7 @@ def head():
     X += [cyl(12.4, 120, (x, y, HZ - 1), lab='head bolt hole') for x, y in HB] + [cyl(24, 80, (x, y, HZ + 63), lab='head bolt seat') for x, y in HB] + [cyl(r_, 24, (x, y, HZ - 1), lab='coolant passage') for x, y, r_ in WAT] + [ext(slot(L, w_, 0, 0, a), 80, (x, y, HZ - 1), 'z', x='x') for x, y, L, w_, a in OILR if abs(x) > 55]
     X += [cyl(57, 17, (s * CX, y + u * VY - 8.5, CZ), 'y', log=False) for s in (-1, 1) for y in CY for u in (-1, 1)]
     X += [cyl(6.8, 26, (XI - 1, y, IPZ + z), 'x', lab='M8x1.25 intake stud') for y, z in IST] + [cyl(8.8, 30, (XE + 1, y, EPZ + z), '-x', lab='M10x1.25 exhaust stud') for y, z in EST]
-    X += [cyl(5, 20, (x, y, TZ + 1), '-z', lab='M6x1.0 head cover') for x, y in CVB] + [cyl(5, 20, (0, y, CZ + 12), '-z', lab='M6x1.0 head cover') for y in (169.5, 1.2, -168.5)] + [cyl(5, 30, (s * CX + u * 19.5, y, CZ + 1), '-z', lab='M7 cam cap') for s in (-1, 1) for u in (-1, 1) for y in CAPY]
+    X += [cyl(5, 20, (x, y, TZ + 1), '-z', lab='M6x1.0 head cover') for x, y in CVB] + [cyl(5, 20, (x, y, CZ + 12), '-z', lab='M6x1.0 head cover') for x, y in CVC] + [cyl(5, 30, (s * CX + u * 19.5, y, CZ + 1), '-z', lab='M7 cam cap') for s in (-1, 1) for u in (-1, 1) for y in CAPY]
     X += [cyl(54, 9, (52, YR + 1, HZ + 62), '-y', lab='thermostat seat 54'), cyl(44, 30, (52, YR + 1, HZ + 62), '-y'), cyl(6.8, 24, (22, YR + 1, HZ + 62), '-y', lab='M8x1.25'), cyl(6.8, 24, (82, YR + 1, HZ + 62), '-y', lab='M8x1.25'), cyl(6.8, 24, (-40, YR + 1, HZ + 92), '-y', lab='M8x1.25'), cyl(18, 34, (-20, YR + 1, HZ + 40), '-y', lab='heater outlet')]
     X += [box(40, 60, 200, (XI - 20, 0, IPZ))] and [box(30, 420, 72, (XI - 15, 0, IPZ - 9)), box(30, 420, 74, (XE + 15, 0, EPZ - 5))]
     X += [cyl(5, 18, (x, YF - 1, z), 'y', lab='M6x1.0 seal plate') for x, z in SPB]
@@ -106,27 +106,26 @@ def valve(s):
 
 
 def cover():
-    lo, hi = (-150, -260, TZ - 34), (150, 206, TZ + 80); c = Cast(lo, hi, 1.8)
-    for s in (-1, 1): c.rev([(0, 0), (47, 0, 10), (47, 398, 6), (0, 398)], (s * 74, 198, CZ - 4), '-y', k=4)
-    c.box(206, 396, 40, (0, 0, TZ + 4), 6, k=6); c.box(80, 394, 60, (0, 0, TZ + 7), 4, k=8)
-    hp = [(-139, TZ - 26, 8), (139, TZ - 26, 8), (145, CZ + 16, 50), (126, CZ + 69.5, 40), (44, CZ + 69.5, 18), (30, CZ + 60, 16), (-30, CZ + 60, 16), (-44, CZ + 69.5, 18), (-126, CZ + 69.5, 40), (-145, CZ + 16, 50)]
-    h = Cast(lo, hi, 1.8); h.ext(hp, 57, (0, -198, 0), '-y', x='x', r=7); c.join(h, 5)
-    for s in (-1, 1): c.cyl(62, 7, (s * 74, -252, CZ + 6), '-y', r=3, k=4)
-    v = Cast(lo, hi, 1.8)  # central valley
-    v.box(66, 372, 80, (0, 5, TZ + 34 + 40), 8); c.cutby(v, 5)
-    for x, y in CVB: c.cyl(18, 16, (x, y, TZ), r=2, k=6)
-    c.box(26, 150, 5, (76, -30, CZ + 44), 2, k=3) if False else None
-    i = c.copy(); i.D = i.D + 4.2; k = Cast(lo, hi, 1.8)
+    """head cover as on the 1.8 sedan: raised hood over the belt pulleys, sunken seat with the filler cap, two flat bulges"""
+    lo, hi = (-156, -270, TZ - 34), (156, 212, TZ + 80); c = Cast(lo, hi, 1.8); c.box(206, 396, 26, (0, 0, TZ + 8), 5, k=6)
+    c.ext([(-110, TZ), (-120, CZ + 12, 26), (-106, CZ + 43, 24), (-50, CZ + 43, 14), (-34, CZ + 8, 16), (-30, TZ)], 396, (0, 194, 0), '-y', x='x', r=9, k=5)
+    c.ext([(30, TZ), (34, CZ + 8, 16), (48, CZ + 43, 14), (92, CZ + 43, 24), (113, CZ + 14, 28), (108, TZ)], 322, (0, 178, 0), '-y', x='x', r=9, k=5); c.cyl(66, 28, (CX, 171, CZ), 'y', r=3, k=5)
+    h = Cast(lo, hi, 1.8); h.ext([(-132, TZ - 26, 8), (-143, CZ + 14, 50), (-120, CZ + 66, 44), (60, CZ + 66, 60), (122, CZ + 58, 44), (143, CZ + 8, 44), (132, TZ - 26, 8)], 64, (0, -198, 0), '-y', x='x', r=11); c.join(h, 9)
+    c.ext([(-108, CZ), (-118, CZ + 22, 26), (-104, CZ + 62, 30), (-54, CZ + 62, 26), (-34, CZ + 30, 18), (-30, CZ)], 76, (0, -132, 0), '-y', x='x', r=16, k=14)  # shoulder running into the intake bulge
+    v = Cast(lo, hi, 1.8); v.box(134, 92, 60, (46, -161, CZ + 34 + 30), 22); c.cutby(v, 7); v = Cast(lo, hi, 1.8); v.box(62, 330, 80, (0, 44, TZ + 34 + 40), 8); c.cutby(v, 5)
+    c.cyl(52, 10, (CAPP[0], CAPP[1], CZ + 28), r=2, k=5)
+    for x, y in CVB: c.cyl(20, 16, (x, y, TZ), r=2, k=6)
+    v = Cast(lo, hi, 1.8)
+    for x, y in ((106, -8), (106, -192)): v.cap((x + 6, y, TZ + 28), (x + 6, y, TZ + 90), 27)
+    c.cutby(v, 5); i = c.copy(); i.D = i.D + 4.2; k = Cast(lo, hi, 1.8)
     for y in CY: k.cyl(41, 100, (0, y, TZ - 10), r=1)
-    for x, y in CVB + CVC: k.cyl(16, 60, (x, y, TZ - 10), r=1)
-    i.cutby(k)
-    fil = Cast(lo, hi, 1.8); c.cyl(47, 16, (74, -112, CZ + 36), r=2, k=4)
-    b = c.mesh(tol=.12) - i.mesh(tol=.15)
-    b = b.cut('-z', -(TZ + .8)) if False else b - [box(330, 398, 60, (0, 1, TZ + .8 - 30)), box(330, 76, 80, (0, -226, TZ + .8 - 40)), box(262, 50, 60, (0, -223, TZ - 10))]
-    X = [cyl(30, 90, (0, y, TZ - 5), lab='spark plug hole') for y in CY] + [cyl(6.8, 90, (x, y, TZ - 5), lab='cover bolt hole') for x, y in CVB + CVC] + [cyl(15, 60, (x, y, TZ + 15)) for x, y in CVB] + [cyl(36, 40, (74, -112, CZ + 30), lab='oil filler 36'), cyl(49, 60, (CX, 170, CZ), 'y'), cyl(14, 24, (-74, 26, CZ + 30), lab='PCV valve'), cyl(9, 30, (96, -78, CZ + 20), 'x', lab='breather')]
-    b = b - X
-    b = b + tub(12, 8.5, 26, (113, -78, CZ + 10), 'x') + cyl(19, 7, (74, -112, CZ + 52)) * 0 if False else b + tub(12, 8.5, 30, (110, -78, CZ + 14), 'x')
-    return b + letters('DOHC 16-VALVE', 13.5, (-74, 2, CZ + 42.4), 2.2) + letters('mazda', 15, (74, 20, CZ + 42.4), 2.2)
+    for x, y in CVB: k.cyl(16, 60, (x, y, TZ - 10), r=1)
+    for x, y in CVC: k.cyl(16, 90, (x, y, TZ - 10), r=1)
+    i.cutby(k); b = c.mesh(tol=.12) - i.mesh(tol=.15)
+    b = b - [box(330, 398, 60, (0, 1, TZ + .8 - 30)), box(330, 76, 80, (0, -226, TZ + .8 - 40)), box(262, 50, 60, (0, -223, TZ - 10))]
+    X = [cyl(30, 90, (0, y, TZ - 5), lab='spark plug hole') for y in CY] + [cyl(6.8, 90, (x, y, TZ - 5), lab='cover bolt hole') for x, y in CVB + CVC] + [cyl(15, 60, (x, y, TZ + 15)) for x, y in CVB] + [cyl(36, 40, (CAPP[0], CAPP[1], CZ + 20), lab='oil filler 36'), cyl(49, 60, (CX, 170, CZ), 'y'), cyl(14, 24, (-80, -100, CZ + 30), lab='PCV valve'), cyl(9.5, 40, (64, 168, CZ + 24), 'y', lab='breather')]
+    b = (b - X) + (tub(14, 9.5, 28, (64, 176, CZ + 24), 'y') - cyl(49, 60, (CX, 170, CZ), 'y'))
+    return b + letters('DOHC 16-VALVE', 14, (-78, -3, CZ + 42.4), 2.2) + letters('mazda', 15, (70, -14, CZ + 42.4), 2.2)
 
 
 def letters(txt, h, p, t):
@@ -171,23 +170,25 @@ def build():
     from shapely.geometry import Polygon
     o = prof([(-104, -188, 6), (104, -188, 6), (104, 196, 6), (-104, 196, 6)])[0]; r = region(rrect(214, 398, 8)[0], *[circ(17, x, y) for x, y in CVB]) - region(rrect(204, 388, 6)[0]) + region(rrect(8, 390)[0], *[circ(41, 0, y) for y in CY], *[circ(17, 0, y) for x, y in CVC]); r = r - region(*[circ(31, 0, y) for y in CY], *[circ(7, x, y) for x, y in CVB + CVC])
     part('eng.covergasket', 'Head cover gasket', ext(r, .8, (0, 0, TZ)), SH, 'rubber', mot='eng', src='P', pg=[62])
-    part('eng.cover', 'Cylinder head cover', cover(), SH, 'alu_cover', mot='eng', src='P', pg=[62], note='11 bolt positions measured from the gasket.'); bolt('FB6x25', [(x, y, TZ + 15) for x, y in CVB] + [(0, y, TZ + 34) for x, y in CVC], '-z', (5.0, 8.8), SH, 'eng', n='Head cover bolt', pg=62)
+    part('eng.cover', 'Cylinder head cover', cover(), SH, 'alu_cover', mot='eng', src='P', pg=[62], note='Shape and the three front bolts follow photos of a BA sedan 1.8; covers with four front bolts also exist. Count yours before ordering a gasket.'); bolt('FB6x25', [(x, y, TZ + 15) for x, y in CVB] + [(x, y, TZ + 34) for x, y in CVC], '-z', (5.0, 8.8), SH, 'eng', n='Head cover bolt', pg=62)
     cap = rev([(0, 0), (17.5, 0), (17.5, 14), (24, 14), (24, 32, 3), (0, 34)], lab='oil filler cap') - [cyl(15, 40, (29.5 * cosd(a), 29.5 * sind(a), 15)) for a in range(0, 360, 45)]
-    part('eng.oilcap', 'Oil filler cap', cap.at(74, -112, CZ + 38), SH, 'plastic_black', mot='eng'); part('eng.pcv', 'PCV valve', [(cyl(17, 8, (-74, 26, CZ + 40), c=1), 'rubber'), (cyl(12, 24, (-74, 26, CZ + 46), c=1) + cyl(9, 26, (-74, 26, CZ + 58), 'x') * 1 if False else cyl(12, 24, (-74, 26, CZ + 46), c=1) + cyl(9, 26, (-74, 26, CZ + 62), '-x'), 'steel_zinc')], SH, mot='eng')
+    part('eng.oilcap', 'Oil filler cap', cap.at(CAPP[0], CAPP[1], CZ + 24), SH, 'plastic_black', mot='eng'); part('eng.pcv', 'PCV valve', [(cyl(17, 8, (-80, -100, CZ + 40), c=1), 'rubber'), (cyl(12, 24, (-80, -100, CZ + 46), c=1) + cyl(9, 26, (-80, -100, CZ + 58), 'x') * 1 if False else cyl(12, 24, (-80, -100, CZ + 46), c=1) + cyl(9, 26, (-80, -100, CZ + 62), 'y'), 'steel_zinc')], SH, mot='eng')
     part('eng.camplug', 'Camshaft blind cap (intake, gearbox end)', rev([(0, 0), (12.9, 0, 2), (13.05, 9), (11.8, 9), (11.8, 1.6), (0, 1.6)], (-CX, YR - 1, CZ), '-y'), SH, 'steel_zinc', mot='eng')
     # ignition
     pl = [(cyl(14, 19, (0, 0, 0), c=1, log=False), 'thread_s:1.25'), (cyl(12, 3, (0, 0, -2.5)) + hexa(16, 11, (0, 0, 21), 'z', c=.8) + cyl(19, 3, (0, 0, 18.6), c=.5) + cyl(14.5, 6, (0, 0, 31), d2=11) + pipe([(5, 0, -2), (5, 0, -5.6), (0, 0, -5.6)], 2, Rb=2, log=False), 'steel'), (rev([(0, -3), (2.2, -3), (3.2, 2), (5, 36), (5, 60, 1), (0, 60)], log=False), 'ceramic'), (cyl(2.5, 2.6, (0, 0, -4.2)) + cyl(6, 10, (0, 0, 60), c=1), 'steel_polished')]
-    boot = [(rev([(0, 14), (11, 14), (11, 62), (8, 70), (8, 112), (17.5, 113), (17.5, 118, 1.5), (9.5, 120, 2), (9.5, 131, 5), (0, 132)]) - cyl(10, 60, (0, 0, 10)), 'rubber')]
+    boot = [(rev([(0, 14), (11, 14), (11, 62), (8, 70), (8, 112), (17.5, 113), (17.5, 118, 1.5), (9.5, 120, 2), (9.5, 131, 5), (0, 132)]) - cyl(10, 60, (0, 0, 10)) + cyl(13, 26, (0, 0, 125), 'y', c=2), 'rubber')]
     for i, y in enumerate(CY):
         z0 = HZ + 21.5; part('ign.plug', f'Spark plug, cyl {i + 1}', pl, SI, at=T(0, y, z0 - 5), mot='eng', src='M', pg=[375], tq=[15, 22], note='M14x1.25, 16 mm spanner, gap 1.0-1.1 mm, 15-22 Nm.'); part('ign.boot', f'Plug boot, cyl {i + 1}', boot, SI, at=T(0, y, z0 + 32), mot='eng', pg=[62])
     # distributor on the intake cam, gearbox end
     dz, dx, y0 = CZ, CX, YR; DB = [(tub(47.8, 31, 14, (dx, y0 - 13.5, dz), 'y', lab='spigot 48') + cyl(64, 26, (dx, y0, dz), 'y', r=3) + cyl(82, 34, (dx, y0 + 22, dz), 'y', r=5) + ext([(-10, -10, 9), (62, -10, 9), (62, 10, 9), (-10, 10, 9)], 9, (dx, y0, dz - 4), 'y', x=(-.9, 0, -.436)) - cyl(8.6, 40, (dx - 52 * .9, y0 - 5, dz - 4 - 52 * .436), 'y'), 'alu_cast'), (box(56, 30, 42, (dx - 30, y0 + 38, dz + 34), 4) + box(30, 34, 18, (dx - 34, y0 + 64, dz + 44), 2), 'plastic_black'), (box(5, 7, 16, (dx, y0 - 17, dz)) + cyl(12, 8, (dx, y0 - 17, dz), 'y'), 'steel')]
     cp = rev([(0, 0), (41, 0), (41, 8), (36, 26, 5), (0, 28)], (dx, y0 + 56, dz), 'y') + U([cyl(17, 26, (dx + 23 * cosd(a), y0 + 78, dz + 23 * sind(a)), 'y', c=1) for a in (45, 135, 225, 315)]); part('ign.distributor', 'Distributor with ignition coil', DB, SI, mot='eng', src='M/E', pg=[376, 377], note='Driven by the exhaust camshaft (as on BA 1.8 photos), one bolt. Contains coil, ignition module and position sensor.'); part('ign.cap', 'Distributor cap', cp, SI, 'plastic_brown', mot='eng', pg=[377])
     bolt('FB8x25', (dx - 52 * .9, y0 + 9, dz - 4 - 52 * .436), '-y', (19, 25), SI, 'eng', n='Distributor bolt', pg=376); bolt('SC5x20', [(dx + 38 * cosd(a), y0 + 62, dz + 38 * sind(a)) for a in (0, 180)], '-y', (1.0, 1.9), SI, 'eng', n='Distributor cap screw', pg=377)
-    for i, (y, a) in enumerate(zip(CY, (135, 225, 45, 315))):
-        p = A(dx + 23 * cosd(a), y0 + 104, dz + 23 * sind(a)); zt = TZ + 58 + i * 0; q = [(0, y, HZ + 21.5 + 32 + 124), (-1, y + 9, zt - 2), (6 + i * 7, y + 26, zt + 4), (10 + i * 7, 150, zt + 6 + (i % 2) * 3), (30 + i * 6, 205, zt + 8), (p[0] * .8 + 4, 262 - i * 3, (p[2] + zt) / 2 + 14), (p[0], 252 + i * 2, p[2] + 3), (p[0], p[1] + 14, p[2]), tuple(p - A(0, 8, 0))]
-        part(f'ign.lead.{i + 1}', f'Ignition lead, cyl {i + 1}', [(pipe(q, 7, sp=True), 'rubber_blue'), (cyl(17, 26, tuple(p - A(0, 6, 0)), 'y', c=2), 'rubber')], SI, mot='eng', pg=[62, 83])
-
+    # tower angle, direction in which the boot turns away from the cap, lane in the valley (x), lane in front of the distributor (radius, z)
+    zt = HZ + 21.5 + 32 + 125; LD = [(45, (.95, 0, .3), 22., (66, 372)), (135, (.45, 0, .9), 13., (74, 384)), (315, (.95, 0, -.3), -13., (66, 344)), (225, (.3, 0, -.95), 3.5, (62, 300))]
+    for i, (y, (a, dr, xl, (rf, zf))) in enumerate(zip(CY, LD)):
+        p = A(dx + 23 * cosd(a), y0 + 112, dz + 23 * sind(a)); r = unit(A(*dr)); e = p + r * 24; st = [(0, y + 12, zt), (0, y + 26, zt), (xl * .6, y + 40, zt + 1)] if i < 3 else [(0, y + 12, zt), (.5, y + 26, zt)]
+        q = st + [(xl, min(y + 58, 178), zt + 2)] + ([(xl, 100, zt + 2)] if y < 0 else []) + [(xl, 192, zt + 3), (xl + 24, 214, zt + 1), (dx + rf - 4, 226 + 3 * i, zf + 6), (dx + rf + 4, 250 + 3 * i, zf - 10), (dx + rf + 2, 284 + 2 * i, zf - 22), tuple(e + r * 22 + A(0, -6, 0)), tuple(e), tuple(p + r * 10)]
+        part(f'ign.lead.{i + 1}', f'Ignition lead, cyl {i + 1}', [(pipe(route(f'ign.lead.{i + 1}', q, 7), 7, sp=True), 'rubber'), (cyl(17.5, 30, tuple(p - A(0, 22, 0)), 'y', c=2) + cyl(12, 24, tuple(p), tuple(r), c=1.5), 'rubber')], SI, mot='eng', pg=[62, 83], note='Firing order 1-3-4-2. The lead loops in front of the distributor and plugs into the cap from the outer side.')
 
 if __name__ == '__main__':
     import sys, time, preview; t = time.time(); build(); print('built', len(REG.parts), 'parts', len(REG.bolts), 'bolts', round(time.time() - t, 1), 's', 'CX', round(CX, 2), 'CZ', round(CZ, 2)); tot = {}

@@ -319,3 +319,14 @@ def seal(path, w, h, off=0., closed=False, r=1.2, half=False, side=0., step=9.):
     K = skin(); p = np.asarray(path, float); p = np.vstack([p, p[:1]]) if closed else p; p = resample(p, step); p = p[:-1] if closed else p; q = K.on(p); n = K.nor(q)
     if half: q = np.vstack([q, q[-2::-1] * [1, -1, 1]]) if abs(q[-1, 1]) < 1 else np.vstack([q[:0:-1] * [1, -1, 1], q]); n = np.vstack([n, n[-2::-1] * [1, -1, 1]]) if abs(q[-1, 1]) < 1 and False else K.nor(q * np.where(q[:, 1:2] < 0, [1, -1, 1], [1, 1, 1])) * np.where(q[:, 1:2] < 0, [1, -1, 1], [1, 1, 1])
     t = np.gradient(q, axis=0) if not closed else np.roll(q, -1, 0) - np.roll(q, 1, 0); t /= np.linalg.norm(t, axis=1)[:, None]; b = np.cross(n, t); b /= np.linalg.norm(b, axis=1)[:, None]; sec = rrect(w, h, r)[0]; L = [q[i] + sec[:, :1] * b[i] + sec[:, 1:] * n[i] + n[i] * off + b[i] * side for i in range(len(q))]; return S(rings(L, closed))
+
+
+def under_skin(off=4., zb=-420.):
+    """solid of everything inside the outer skin, kept off mm away from it (used to trim the body structure)"""
+    K = skin(); X = K.X - K.vn * off; c = np.abs(K.X[:, 1]) < 1e-6; X[c, 1] = 0; F = K.F; e = np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); ks = set(map(tuple, e.tolist())); bd = {a: b for a, b in ks if (b, a) not in ks and not (c[a] and c[b])}
+    m = len(X); mp = np.where(c, np.arange(m), np.arange(m) + m); V = np.vstack([X, X * [1, -1, 1]]); Fc = [F, mp[F[:, ::-1]]]; nx = dict(bd); nx.update({int(mp[b]): int(mp[a]) for a, b in bd.items()}); s = next(iter(nx)); L = [s]
+    while nx[L[-1]] != s: L.append(nx[L[-1]])
+    L = np.array(L); n = len(L); low = V[L].copy(); low[:, 2] = zb; base = len(V); V = np.vstack([V, low]); i = np.arange(n); j = (i + 1) % n; Fc += [np.c_[L[j], L[i], base + i], np.c_[L[j], base + i, base + j]]
+    t = capidx([low[:, :2]]); w = np.array([area2(low[x][:, :2]) for x in t]); t = np.where((w > 0)[:, None], t[:, ::-1], t); Fc.append(t + base); q = MF(m3.Mesh(vert_properties=V.astype(np.float32), tri_verts=np.vstack(Fc).astype(np.uint32)))
+    if q.status() != m3.Error.NoError: raise ValueError(f'under_skin {q.status()}')
+    q = q if q.volume() > 0 else MF(m3.Mesh(vert_properties=V.astype(np.float32), tri_verts=np.vstack(Fc)[:, ::-1].astype(np.uint32))); return S(q.simplify(.8))

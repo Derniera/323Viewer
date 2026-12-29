@@ -1,15 +1,17 @@
-"""Intake (VICS), throttle body, fuel rail, exhaust manifold, starter, thermostat, coolant pipes.  Engine frame."""
+"""Intake (tube type chamber of the European 1.8), throttle body, fuel rail, exhaust manifold, starter, thermostat, coolant pipes.  Engine frame."""
 from core import *
 from dims import d
 from m_bottom import CY, DK, YF, YR, PF
 from bellgeo import STC
 from m_head import HZ, TZ, CZ, IST, EST, INP, IPZ, EPZ, XI, XE
 SI_, SF, SX, SC, SE = 'Intake/Manifold', 'Fuel/Injection', 'Exhaust/Manifold', 'Cooling/Thermostat and pipes', 'Electrical/Starter'
-PC = A(-232, 20, 330)  # centre of the dynamic chamber
-CHX = -193.  # chamber axis x
+PC = A(-232, 20, 330)  # reference point of the chamber (throttle flange at y = PC + 143.8)
+CHX = -193.  # throttle bore axis x
+ZJ, XJ, YJ = 296., -210., (-102., -36., 30., 96.)  # joint between lower manifold and chamber
+JB = [(-174, -69), (-246, -69), (-174, 63), (-246, 63), (-210, -143), (-210, 137)]  # joint bolts
+VPORT = A(-232, 146, 410)  # vacuum port for the brake booster
 STF = frame('-y', (STC[0], 0, STC[1]), (STC[0], YR - 1, STC[1]))  # starter: local x points away from the crank
 STT = tuple((STF @ A(50, -20, 122, 1))[:3])  # terminal B
-VP = 50.5  # pitch of the round ports on the chamber joint (photo)
 
 
 def flange2(pts, r): return CS.batch_hull([CS([circ(2 * r, *p)]) for p in pts])
@@ -23,39 +25,29 @@ def port_flange(st, ports, L, H, rs, web):
 
 
 def intake():
-    y4 = [q[0] for q in INP]; yt = [PC[1] + (i - 1.5) * VP for i in range(4)]; lo, hi = (-330, -205, 200), (XI + 2, 212, 420)
-    c = Cast(lo, hi, 1.8); v = Cast(lo, hi, 1.8)
-    zj = 296.; xt, xb = -232, -186  # joint plane z, rows: long runners (rear), short runners (front)
-    for y, u in zip(y4, yt):
-        L1 = [(XI + 2, y, IPZ), (XI - 26, y, IPZ - 1), (-158, y * .97 + PC[1] * .03, IPZ - 6), (-214, .45 * y + .55 * u, 244), (xt - 24, u, 262), (xt - 12, u, zj + 2)]; dd = [38, 40, 42, 42, 42, 42]
-        c.pipe(L1, 1, dd=[q + 9 for q in dd], sp=True, k=6); v.pipe([tuple(A(L1[0]) + A(8, 0, 0))] + L1[1:-1] + [(xt - 12, u, zj + 9)], 1, dd=dd, sp=True)
-        L2 = [(-150, y * .97 + PC[1] * .03, IPZ - 6), (-176, .6 * y + .4 * u, 262), (xb, u, zj + 2)]; c.pipe(L2, 1, dd=[48, 48, 50], sp=True, k=8); v.pipe(L2[:-1] + [(xb, u, zj + 9)], 1, dd=[39, 40, 41], sp=True)
-    c.box(118, 224, 16, (-208, PC[1], zj - 8), 5, k=5)
-    for x in (-158, -258):
-        for y in (PC[1] - 100, PC[1], PC[1] + 100): c.cyl(21, 30, (x, y, zj - 30), r=2, k=5)
-    f = port_flange(IST, INP, 72, 54, 10.5, 18); fl = S(MF.extrude(f, 13)).xf(frame('-x', 'y', (XI - .8, 0, IPZ)) @ np.diag([1, -1, 1, 1]) if False else frame('-x', 'y', (XI - .8, 0, IPZ)))
-    if fl.bb()[1][2] - IPZ < IPZ - fl.bb()[0][2] - 5: pass
-    b = c.mesh(tol=.16).cut('z', zj).cut('x', XI - .8)
-    # flange polygon is given in (y,z); frame('-x','y') has local y = -z, so mirror it back
-    fl = S(MF.extrude(f.mirror((0, 1)), 13)).xf(frame('-x', 'y', (XI - .8, 0, IPZ)))
-    X = [v.mesh(tol=.16), cyl(8.4, 290, (-186, PC[1] - 150, zj - 14), 'y')] + [cyl(8.6, 40, (XI + 2, y, IPZ + z), '-x', lab='stud hole M8') for y, z in IST] + [cyl(6.8, 40, (x, y, zj + 1), '-z', lab='M8x1.25') for x in (-158, -258) for y in (PC[1] - 100, PC[1], PC[1] + 100)]
-    X += [cyl(14, 50, (-126.5, y, 292), (.12, 0, -.99), lab='injector bore 14') for y in y4]
+    """lower manifold with four runners, chamber: drum at the throttle end with four curved tubes (shape from photos of BA 1.8 cars)"""
+    y4 = sorted(q[0] for q in INP); lo, hi = (-310, -205, 200), (XI + 2, 212, 330); c = Cast(lo, hi, 1.8); v = Cast(lo, hi, 1.8); zj = ZJ
+    for y, u in zip(y4, YJ):
+        P = [(XI + 2, y, IPZ), (XI - 26, y, IPZ - 1), (-150, .85 * y + .15 * u, IPZ - 5), (-190, .4 * y + .6 * u, 256), (XJ, u, 278), (XJ, u, zj + 2)]; dd = [38, 40, 42, 42, 42, 41]
+        c.pipe(P, 1, dd=[q + 9 for q in dd], sp=True, k=7); v.pipe([tuple(A(P[0]) + A(8, 0, 0))] + P[1:-1] + [(XJ, u, zj + 9)], 1, dd=dd, sp=True)
+    c.box(80, 272, 13, (XJ, -3, zj - 6.5), 5, k=6)
+    for x, y in JB: c.cyl(21, 26, (x, y, zj - 26), r=2, k=5)
+    f = port_flange(IST, INP, 72, 54, 10.5, 18); b = c.mesh(tol=.16).cut('z', zj).cut('x', XI - .8)
+    fl = S(MF.extrude(f.mirror((0, 1)), 13)).xf(frame('-x', 'y', (XI - .8, 0, IPZ)))  # polygon is (y, z); frame('-x', 'y') has local y = -z
+    X = [v.mesh(tol=.16)] + [cyl(8.6, 40, (XI + 2, y, IPZ + z), '-x', lab='stud hole M8') for y, z in IST] + [cyl(6.8, 40, (x, y, zj + 1), '-z', lab='M8x1.25') for x, y in JB] + [cyl(14, 50, (-126.5, y, 292), (.12, 0, -.99), lab='injector bore 14') for y in y4]
     inj = U([cyl(24, 34, (-127, y, 291.5), (.12, 0, -.99)) for y in y4]); lower = (b + fl + inj) - X
-    # upper: dynamic chamber with four long curved runners seen from above
-    U_ = Cast((-342, -160, 290), (-120, 206, 432), 1.8); W = Cast((-342, -160, 290), (-120, 206, 432), 1.8); zc = 368
-    U_.box(118, 224, 14, (-208, PC[1], zj + 8), 5); W_ = W
-    U_.cap((CHX, PC[1] - 88, zc - 8), (CHX, PC[1] + 118, zc - 8), 88, 82, k=12); W.cap((CHX, PC[1] - 88, zc - 8), (CHX, PC[1] + 200, zc - 8), 78, 70)
-    for u in yt:
-        q = [(xt - 12, u, zj - 4), (xt - 20, u - 2, zj + 30), (-278, u - 6, 352), (-264, u + 6, 392), (-226, u + 34, 398), (-196, u + 48, 380)]; U_.pipe(q, 1, dd=[52, 51, 50, 50, 49, 48], sp=True, k=9); W.pipe(q, 1, dd=[42, 42, 41, 41, 41, 44], sp=True)
-        U_.pipe([(xb, u, zj - 3), (xb, u, 350)], 50, k=8); W.pipe([(xb, u, zj - 4), (xb, u, 350)], 41)
-    for x in (-158, -258):
-        for y in (PC[1] - 100, PC[1], PC[1] + 100): U_.cyl(20, 22, (x, y, zj), r=2, k=5)
-    U_.cyl(92, 20, (CHX, PC[1] + 124, zc - 8), 'y', r=3, k=8); U_.box(70, 90, 5, (-210, PC[1] - 30, zc + 42), 2, k=5)
-    ub = U_.mesh(tol=.16).cut('-z', -(zj + .8)).cut('y', PC[1] + 143) - [W.mesh(tol=.16)] - [cyl(8.6, 90, (x, y, zj - 5), lab='M8') for x in (-158, -258) for y in (PC[1] - 100, PC[1], PC[1] + 100)] - [cyl(18, 90, (x, y, zj + 22)) for x in (-158, -258) for y in (PC[1] - 100, PC[1], PC[1] + 100)]
-    ub = ub - [cyl(6.8, 30, (CHX + sx * 36, PC[1] + 144, zc - 8 + sz * 36), '-y', lab='M8x1.25 throttle body') for sx in (-1, 1) for sz in (-1, 1)]
-    from m_head import letters
-    ub = ub + letters('DOHC', 13, (0, 0, 0), 2.4).rot('z', 0).at(-210, PC[1] - 30, zc + 45)
-    return lower, ub, zj, zc, y4, yt
+    # chamber
+    zc = 368; y0 = PC[1] + 143; lo, hi = (-300, -150, 290), (-128, 206, 436); U_ = Cast(lo, hi, 1.7); W = Cast(lo, hi, 1.7)
+    U_.box(80, 272, 13, (XJ, -3, zj + 6.5), 5); U_.cyl(112, y0 - 76, (-204, 76, 362), 'y', r=16, k=6); W.cyl(103, y0 - 92, (-204, 82, 362), 'y', r=13); W.cyl(74, 60, (CHX, y0 - 40, zc - 8), 'y')
+    T4 = [[(XJ, YJ[0], zj - 4), (XJ, YJ[0] - 1, zj + 26), (-204, YJ[0] - 2, 352), (-190, YJ[0] + 14, 382), (-180, YJ[0] + 48, 391), (-180, 40, 391), (-180, 92, 389)], [(XJ, YJ[1], zj - 4), (XJ - 1, YJ[1], zj + 24), (-216, YJ[1] - 1, 350), (-226, YJ[1] + 14, 378), (-230, YJ[1] + 46, 386), (-230, 92, 385)],
+          [(XJ, YJ[2], zj - 4), (XJ + 1, YJ[2], zj + 10), (-200, YJ[2] + 5, 322), (-188, YJ[2] + 22, 336), (-182, 94, 340)], [(XJ, YJ[3], zj - 4), (XJ, YJ[3], zj + 14), (-208, 102, 336)]]
+    for q in T4: U_.pipe(q, 47, sp=True, k=8); W.pipe(q, 40.5, sp=True)
+    for x, y in JB: U_.cyl(20, 14, (x, y, zj), r=2, k=5)
+    U_.box(96, 14, 96, (CHX, y0 - 7, zc - 8), 7, k=8).cyl(24, 26, tuple(VPORT - A(0, 0, 14)), (0, .25, 1), r=2, k=6)
+    ub = U_.mesh(tol=.15).cut('-z', -(zj + .8)).cut('y', y0) - [W.mesh(tol=.16), cyl(11, 60, tuple(VPORT - A(0, 8, 32)), (0, .25, 1))] - [cyl(8.6, 40, (x, y, zj - 5), lab='M8') for x, y in JB] - [cyl(18, 90, (x, y, zj + 14)) for x, y in JB]
+    ub = ub - [cyl(6.8, 30, (CHX + sx * 36, y0 + 1, zc - 8 + sz * 36), '-y', lab='M8x1.25 throttle body') for sx in (-1, 1) for sz in (-1, 1)] - [cyl(5, 14, (-148.6, y, 372), '-x', lab='M6') for y in (112, 136)]
+    ub = ub + tub(19, 13, 24, tuple(VPORT + A(0, 2.5, 10)), (0, .25, 1))
+    return lower, ub, zj, zc, y4, YJ
 
 
 def exhaust_manifold():
@@ -78,14 +70,11 @@ EXO = A(172, 34, 62)  # manifold outlet
 
 def build():
     lo, up, zj, zc, y4, yt = intake()
-    part('int.manifold', 'Intake manifold (lower, VICS)', lo, SI_, 'alu_cast', mach=[((0, 0, 1), zj), ((1, 0, 0), XI - .8)], mot='eng', src='P', pg=[241], dims=['bore_pitch'], note='Port flange and stud pattern measured from the gasket; runner paths estimated.'); part('int.chamber', 'Dynamic chamber (upper manifold)', up, SI_, 'alu_cast', mach=[((0, 0, -1), -(zj + .8)), ((0, 1, 0), PC[1] + 143)], mot='eng', src='P', pg=[241])
+    part('int.manifold', 'Intake manifold (lower part)', lo, SI_, 'alu_cast', mach=[((0, 0, 1), zj), ((1, 0, 0), XI - .8)], mot='eng', src='P', pg=[241], dims=['bore_pitch'], note='Port flange and stud pattern measured from the gasket; runner paths estimated.'); part('int.chamber', 'Intake chamber with four tubes (upper manifold)', up, SI_, 'alu_cast', mach=[((0, 0, -1), -(zj + .8)), ((0, 1, 0), PC[1] + 143)], mot='eng', src='P', pg=[241], note='Tube type seen on every European BA 1.8 photo found; the US manual shows a box type with VICS shutters.')
     g = region(*[slot(70, 52, y, z)[0] for y, z in INP], *[circ(21, y, z) for y, z in IST], rrect(278, 16)[0]) - region(*[slot(52, 34, y, z)[0] for y, z in INP], *[circ(9, y, z) for y, z in IST])
     part('int.gasket', 'Intake manifold gasket', S(MF.extrude(g, .8)).xf(frame('x', 'y', (XI - .8, 0, IPZ))), SI_, 'gasket_steel', mot='eng', src='P'); bolt('ST8x45', [(XI + 18, y, IPZ + z) for y, z in IST], '-x', None, SI_, 'eng', n='Intake manifold stud'); bolt('N8', [(XI - 13.8, y, IPZ + z) for y, z in IST], 'x', (19, 25), SI_, 'eng', n='Intake manifold nut', pg=241)
-    g = region(rrect(116, 222, 14, -208, PC[1])[0]) - region(*[circ(42, x, u) for u in yt for x in (-244, -186)], *[circ(9, x, y) for x in (-158, -258) for y in (PC[1] - 100, PC[1], PC[1] + 100)]); part('int.gasket2', 'Dynamic chamber gasket', ext(g, .8, (0, 0, zj)), SI_, 'gasket', mot='eng', src='P')
-    bolt('FB8x45', [(x, y, zj + 22) for x in (-158, -258) for y in (PC[1] - 100, PC[1], PC[1] + 100)], '-z', (19, 25), SI_, 'eng', n='Dynamic chamber bolt', pg=241)
-    # VICS shaft, butterflies and vacuum actuator in the short runners
-    part('int.vics', 'VICS shutter valves and shaft', cyl(8, 268, (-186, PC[1] - 142, zj - 14), 'y') + U([cyl(40, 2, (-186, u, zj - 15)) for u in yt]), SI_, 'steel_zinc', mot='eng', src='P', note='Vacuum operated shutters: closed at low, open at high engine speed.')
-    part('int.vicsact', 'VICS actuator', [(rev([(0, 0), (22, 0), (25, 3), (25, 10), (27, 11), (27, 13), (24, 14), (20, 24, 5), (0, 27)], (-206, PC[1] - 172, 236), 'z') + pipe([(-206, PC[1] - 172, 262), (-206, PC[1] - 172, 272), (-206, PC[1] - 188, 272)], 6, Rb=5), 'zinc'), (cyl(4, 50, (-206, PC[1] - 172, 238), 'z') + pipe([(-206, PC[1] - 172, 286), (-186, PC[1] - 146, 286)], 5), 'steel')], SI_, mot='eng', src='P', pg=[241])
+    g = region(rrect(78, 270, 12, XJ, -3)[0]) - region(*[circ(42, XJ, u) for u in yt], *[circ(9, x, y) for x, y in JB]); part('int.gasket2', 'Chamber gasket', ext(g, .8, (0, 0, zj)), SI_, 'gasket', mot='eng', src='P')
+    bolt('FB8x35', [(x, y, zj + 14) for x, y in JB], '-z', (19, 25), SI_, 'eng', n='Intake chamber bolt', pg=241)
     # throttle body (gearbox end of the chamber)
     y0 = PC[1] + 143.8; x0, z0 = CHX, zc - 8; T_ = Cast((x0 - 74, y0 - 2, z0 - 70), (x0 + 66, y0 + 92, z0 + 60), 1.4); T_.box(94, 12, 94, (x0, y0 + 6, z0), 6).cyl(80, 74, (x0, y0, z0), 'y', r=3, k=6).cyl(28, 104, (x0 - 52, y0 + 34, z0), 'x', r=2, k=6).box(66, 46, 40, (x0, y0 + 32, z0 - 48), 5, k=6)
     part('int.throttle', 'Throttle body', [(T_.mesh(tol=.09).cut('-y', -y0) - [cyl(60, 200, (x0, y0 - 20, z0), 'y', lab='throttle bore 60'), cyl(9, 200, (x0 - 100, y0 + 34, z0), 'x', lab='shaft 9')] - [cyl(8.6, 60, (x0 + sx * 36, y0 - 5, z0 + sz * 36), 'y', lab='M8') for sx in (-1, 1) for sz in (-1, 1)], 'alu_cast')], SI_, mot='eng', src='P', pg=[241], note='Bore 60 mm estimated.')
@@ -100,6 +89,7 @@ def build():
     part('fuel.injector', 'Fuel injector', ij, SF, at=[frame(-ia, '-x', base(y) + ia * 6) for y in y4], mot='eng', src='E', pg=[253, 254]); bs = [(-70), (70)]
     part('fuel.railstay', 'Fuel rail bracket', U([sheet([(rl[0], rl[2]), (rl[0] - 20, rl[2] - 18), (rl[0] - 20, 296.8)], 20, 4, 6, p=(0, y + PC[1] * 0, 0), a='-y', x='x') for y in (-92.5, 92.5)]), SF, 'steel_zinc', mot='eng'); bolt('FB8x25', [(rl[0] - 6, y, rl[2] + 6) for y in (-92.5, 92.5)], ia, (19, 25), SF, 'eng', n='Fuel rail bolt', pg=253)
     part('fuel.regulator', 'Fuel pressure regulator', [(rev([(0, 0), (12, 0), (12, 8), (24, 9), (24, 12), (21, 14), (18, 30, 4), (0, 32)], (rl[0], -150, rl[2]), '-y') + cyl(5, 12, (rl[0], -181, rl[2]), '-y') + pipe([(rl[0], -156, rl[2]), (rl[0], -156, rl[2] - 30)], 9), 'zinc')], SF, mot='eng', pg=[253, 254])
+    part('ele.injduct', 'Injector harness duct', box(24, 268, 9, (-139, 2, 378), r=3) - box(20, 264, 7, (-139, 2, 378.8)) + U([box(8, 14, 6, (-128, y, 372)) for y in (-92.5, 92.5)]), SF, 'plastic_black', mot='eng', src='P')
     # exhaust manifold
     part('exh.manifold', 'Exhaust manifold', exhaust_manifold(), SX, 'iron_exh', mach=[((-1, 0, 0), -(XE + 1.2)), ((0, 0, -1), -(EXO[2] - 4))], mot='eng', src='P', pg=[260, 261], note='9 studs and port shape measured from the gasket. Runner paths follow photos (4 into 2 into 1).')
     g = region(*[slot(68, 48, y, z)[0] for y, z in INP], *[circ(25, y, z) for y, z in EST], rrect(278, 20)[0]) - region(*[slot(50, 30.5, y, z)[0] for y, z in INP], *[circ(11.8, y, z) for y, z in EST], rrect(22.6, 30.5, 3, 92.7, 0)[0], rrect(22.6, 30.5, 3, -92.7, 0)[0]); part('exh.gasket', 'Exhaust manifold gasket', S(MF.extrude(g, 1.2)).xf(frame('x', 'y', (XE, 0, EPZ))), SX, 'gasket_steel', mot='eng', src='P', pg=[260])
@@ -111,7 +101,10 @@ def build():
     import numpy as _n
     for y, z in ((-116, 246), (126, 246), (34, 122)):
         r = hb.m.ray_cast((300, y + 5.5, z), (60, y + 5.5, z)); bolt('FB6x12', (300 - 240 * r[0].distance + .3, y, z), '-x', (7.9, 10.7), SX, 'eng', n='Insulator bolt', pg=260)
-    part('exh.o2', 'Oxygen sensor', [(hexa(22, 10, (0, 0, 0)) + cyl(17, 10, (0, 0, -9)) + cyl(12, 26, (0, 0, -30), c=2) + cyl(15, 30, (0, 0, 9), c=1), 'steel'), (cyl(9, 12, (0, 0, 38), c=1) + pipe([(0, 0, 48), (0, 0, 66), (20, 40, 80), (20, 90, 60)], 5, sp=True), 'rubber')], SX, at=frame((.8, .3, .52), None, (EXO[0] + 33, EXO[1] + 8, EXO[2] + 80)), mot='eng', src='E', tq=[29, 49], note='M18x1.5, 22 mm spanner.')
+    part('exh.o2', 'Oxygen sensor', [(hexa(22, 10, (0, 0, 0)) + cyl(17, 10, (0, 0, -9)) + cyl(12, 26, (0, 0, -30), c=2) + cyl(15, 30, (0, 0, 9), c=1), 'steel'), (cyl(9, 14, (0, 0, 38), c=1), 'rubber')], SX, at=frame((.8, .3, .52), None, (EXO[0] + 33, EXO[1] + 8, EXO[2] + 80)), mot='eng', src='E', tq=[29, 49], note='M18x1.5, 22 mm spanner.')
+    F = frame((.8, .3, .52), None, (EXO[0] + 33, EXO[1] + 8, EXO[2] + 80)); w0, w1 = [tuple((F @ A(0, 0, t, 1))[:3]) for t in (50, 72)]; cn = A(150, 214, 232)  # connector on the bracket at the thermostat end
+    part('exh.o2wire', 'Oxygen sensor wire and connector', [(pipe(route('exh.o2wire', [w0, w1, (262, 86, 150), (258, 130, 160), (238, 176, 182), (200, 205, 206), tuple(cn + A(38, 0, -10)), tuple(cn + A(16, 0, 0))], 6.5), 6.5, sp=True), 'rubber'), (box(34, 18, 22, tuple(cn), 3) + box(24, 14, 17, tuple(cn - A(26, 0, 0)), 2), 'plastic_grey')], SX, mot='eng', src='P', pg=[260], note='Unplug here before removing the exhaust manifold.')
+    part('exh.o2bracket', 'Oxygen sensor connector bracket', sheet([(104, 214), (150, 214, 6), (150, 219)], 18, 2, 4, a='y', x='x', p=(0, 205, 0)) + box(2, 24, 26, (104, 208, 208)), SX, 'steel_zinc', mot='eng')
     # thermostat
     yt_ = YR; xt, zt = 52, HZ + 62; c = Cast((-10, yt_ - 1, zt - 50), (120, yt_ + 80, zt + 60), 1.3); c.ext([(-42, -12, 11), (42, -12, 11), (42, 12, 11), (-42, 12, 11)], 10, (xt, yt_, zt), 'y', x='x', r=2).cyl(62, 26, (xt, yt_, zt), 'y', r=9, k=4).pipe([(xt, yt_ + 14, zt), (xt + 4, yt_ + 34, zt), (xt + 44, yt_ + 48, zt + 22)], 34, k=8)
     part('cool.thermocover', 'Thermostat cover', c.mesh(tol=.09).cut('-y', -(yt_ + .8)) - [pipe([(xt, yt_ - 4, zt), (xt, yt_ + 14, zt), (xt + 4, yt_ + 34, zt), (xt + 52, yt_ + 51, zt + 26)], 27, Rb=22, log=False)] - [cyl(8.6, 30, (xt + s * 30, yt_ - 2, zt), 'y', lab='M8') for s in (-1, 1)], SC, 'alu_cast', mot='eng', pg=[98, 99], src='P'); bolt('FB8x28', [(xt + s * 31.5, yt_ + 10.4, zt) for s in (-1, 1)], '-y', (19, 25), SC, 'eng', n='Thermostat cover bolt', pg=98)
@@ -127,8 +120,10 @@ def build():
     with place(F):
         part('ele.starter', 'Starter motor', [(cyl(74, 104, (0, 0, 40), c=2) + cyl(70, 14, (0, 0, 144), r=5), 'paint_black'), (rev([(0, -14), (27, -14), (34, -2), (40, 6), (40, 40), (0, 40)]) + cyl(52, 40, (0, -46, 0) if False else (42, -26, 0), r=3) + S(MF.extrude(CS.batch_hull([CS([circ(84)]), CS([circ(26, 0, -56)]), CS([circ(26, 0, 56)])]), 11)) - [cyl(10.6, 40, (0, s * 56, -5), lab='M10') for s in (-1, 1)], 'alu_cast'), (cyl(50, 66, (42, -26, 34), c=2), 'zinc'), (cyl(30, 12, (42, -26, 100), c=1) + cyl(8, 20, (50, -20, 104)) + cyl(8, 20, (34, -34, 104)), 'plastic_black')], SE, mot='eng', src='P', pg=[378], note='Size from photos.')
         part('ele.pinion', 'Starter pinion', gear(9, 2.5, 18, x=.3) - cyl(12, 40, (0, 0, -5)) , SE, 'steel', at=T(0, 0, -28), mot='eng'); bolt('FB10x45', [(0, s * 56, 11) for s in (-1, 1)], '-z', (32, 46), SE, 'eng', n='Starter bolt', pg=378); bolt('N8', (50, -20, 116), '-z', (9.8, 11.7), SE, 'eng', n='Starter terminal B nut', pg=378)
-    hk = lambda p, x: ext([rrect(26, 64, 8), disc(15, 0, 18), disc(8.6, 0, -22)], 4, p, 'x', x=x); part('eng.hook_f', 'Engine lifting eye, front', hk((112, -172, 318), 'y'), 'Engine/Cylinder head', 'steel_zinc', mot='eng', src='P'); part('eng.hook_r', 'Engine lifting eye, rear', hk((-114, 176, 322), 'y'), 'Engine/Cylinder head', 'steel_zinc', mot='eng', src='P'); bolt('FB8x20', (116, -172, 296), '-x', (19, 25), 'Engine/Cylinder head', 'eng', n='Lifting eye bolt'); bolt('FB8x20', (-114, 176, 300), 'x', (19, 25), 'Engine/Cylinder head', 'eng', n='Lifting eye bolt')
-    part('eng.dipstick', 'Oil dipstick and tube', [(pipe([(99, -176, 4), (106, -176, 40), (110, -178, 186), (126, -186, 262), (134, -192, 350)], 9, 7, 40) + sheet([(0, 0), (0, 24)], 14, 2, a='y', p=(104.5, -178, 112), x='x'), 'steel_zinc'), (tor(24, 6, (134, -192, 370), 'x') + cyl(12, 14, (134, -192, 348), c=1), 'plastic_yellow')], 'Engine/Lubrication', mot='eng', src='P', pg=[62])
+    hk = lambda p, x: ext([rrect(26, 64, 8), disc(15, 0, 18), disc(8.6, 0, -22)], 4, p, 'x', x=x)
+    hf = sheet([(112, 282), (112, 316, 10), (128, 336, 10), (128, 384)], 30, 4, 8, a='-y', x='x', p=(0, -160, 0)) - [ext(slot(34, 15, y=0, a=90)[0] if False else slot(15, 34)[0], 40, (110, -160, 361), 'x', x='y'), cyl(8.6, 30, (100, -160, 296), 'x')]
+    part('eng.hook_f', 'Engine lifting eye, front', hf, 'Engine/Cylinder head', 'steel_zinc', mot='eng', src='P'); part('eng.hook_r', 'Engine lifting eye, rear', hk((-114, 176, 322), 'y'), 'Engine/Cylinder head', 'steel_zinc', mot='eng', src='P'); bolt('FB8x20', (114, -160, 296), '-x', (19, 25), 'Engine/Cylinder head', 'eng', n='Lifting eye bolt'); bolt('FB8x20', (-114, 176, 300), 'x', (19, 25), 'Engine/Cylinder head', 'eng', n='Lifting eye bolt')
+    part('eng.dipstick', 'Oil dipstick and tube', [(pipe([(99, -176, 4), (107, -177, 44), (113, -186, 170), (134, -206, 262), (158, -222, 318)], 9, 7, 40) + sheet([(0, 0), (0, 24)], 14, 2, a='y', p=(105.5, -181, 112), x='x'), 'steel_zinc'), (tor(24, 6, (166, -227, 344), 'x') + cyl(12, 18, (158, -222, 316), (.42, -.28, .86), c=1), 'plastic_yellow')], 'Engine/Lubrication', mot='eng', src='P', pg=[62])
 
 
 if __name__ == '__main__':
