@@ -62,12 +62,12 @@ def wiper():
     """motor on the firewall behind the battery (position measured in a photo of a 1.8 with a solved camera), link in the cowl tray"""
     n = unit(A(-1, 0, .352)); up = unit(A(.352, 0, 1)); g = A(-143., 449., 528.); a = unit(A(-140, 305, 551) - A(-159, 408, 495)); a = unit(a - n * float(a @ n)); y = np.cross(n, a); F = np.eye(4); F[:3, 0], F[:3, 1], F[:3, 2], F[:3, 3] = a, y, n, g  # x along the motor, z through the firewall
     fz = float((A(-195, 0, 560.) - g) @ n)  # distance from the gear housing centre to the firewall sheet
-    lg = [(-40., 34.), (-34., -44.), (40., -46.) if False else (34., 46.)]; c = Cast((-70, -70, -34), (74, 70, fz + 2), 1.5); c.cyl(92, 34, (0, 0, -18), r=6).cyl(40, 60, (30, -20, -2), 'x', r=4, k=8).cyl(30, fz - 14, (0, 0, 14), r=2, k=5)
-    for x, z in lg: c.cap((x * .7, z * .7, 6), (x, z, fz - 12), 13, 13, k=8).cyl(22, 9, (x, z, fz - 14.6), r=1.5, k=4)
-    b = c.mesh(tol=.12).cut('z', fz - 5.6) - [cyl(12.2, 30, (x, z, fz - 25)) for x, z in lg] - cyl(11.1, 90, (0, 0, 11.8)); mot = cyl(64, 98, (34, -20, -2), 'x', r=9) + tub(68, 60, 4, (34, -20, -2), 'x') + cyl(22, 8, (131, -20, -2), 'x', r=2)
+    lg = [(-40., 34., 1.72), (-34., -44., 0.), (34., 46., 1.72)]; c = Cast((-70, -70, -34), (74, 70, fz + 2), 1.5); c.cyl(92, 34, (0, 0, -18), r=6).cyl(40, 60, (30, -20, -2), 'x', r=4, k=8).cyl(30, fz - 14, (0, 0, 14), r=2, k=5)
+    for x, z, q in lg: c.cap((x * .7, z * .7, 6), (x, z, fz - 12 - q), 13, 13, k=8).cyl(22, 9, (x, z, fz - 14.6 - q), r=1.5, k=4)  # two feet stand on the upper panel, one on the firewall
+    b = c.mesh(tol=.12) - [cyl(12.2, 30, (x, z, fz - 25)) for x, z, q in lg] - [cyl(24, 20, (x, z, fz - 5.6 - q)) for x, z, q in lg] - cyl(11.1, 90, (0, 0, 11.8)); mot = cyl(64, 98, (34, -20, -2), 'x', r=9) + tub(68, 60, 4, (34, -20, -2), 'x') + cyl(22, 8, (131, -20, -2), 'x', r=2)
     cr = unit(A(.352, 0, 1.) @ F[:3, :3]); shaft = cyl(11, 30 + fz, (0, 0, 12)); pin = cr * 44
-    part('ele.wipermotor', 'Wiper motor', [(b.xf(F), 'alu_cast'), (mot.xf(F), 'paint_black'), ((box(50, 34, 12, (-6, 4, -24), 5) + box(24, 16, 14, (-22, 34, -10), 3)).xf(F), 'plastic_black'), (U([tub(21, 12, 5.4, (x, z, fz - 5.5)) + tub(12, 6.6, 14, (x, z, fz - 14.1)) for x, z in lg]).xf(F), 'rubber')], SP_, mot='body', src='M/P', pg=[818, 819, 820], note='Between brake booster and strut tower. Position measured in a photo, about ±15 mm.')
-    bolt('FB6x20', [tuple((F @ A(x, z, fz - 14.7, 1))[:3]) for x, z in lg], tuple(n), (6.9, 9.8), SP_, 'body', n='Wiper motor bolt', pg=818)
+    part('ele.wipermotor', 'Wiper motor', [(b.xf(F), 'alu_cast'), (mot.xf(F), 'paint_black'), ((box(50, 34, 12, (-6, 4, -24), 5) + box(24, 16, 14, (-22, 34, -10), 3)).xf(F), 'plastic_black'), (U([tub(21, 12, 5.4, (x, z, fz - 5.5 - q)) + tub(12, 6.6, 14, (x, z, fz - 14.1 - q)) for x, z, q in lg]).xf(F), 'rubber')], SP_, mot='body', src='M/P', pg=[818, 819, 820], note='Between brake booster and strut tower. Position measured in a photo, about ±15 mm.')
+    bolt('FB6x20', [tuple((F @ A(x, z, fz - 14.7 - q, 1))[:3]) for x, z, q in lg], tuple(n), (6.9, 9.8), SP_, 'body', n='Wiper motor bolt', pg=818)
     # crank, two rods and the levers on the wiper shafts
     cz = fz + 30; C0 = (F @ A(0, 0, cz, 1))[:3]; P0 = (F @ A(*(pin[:2]), cz, 1))[:3]; lev = []; Q = []
     for w0, w1 in WPS: w = unit(w0 - w1); l = unit(A(-.95, 0, .3) - w * float(A(-.95, 0, .3) @ w)); q0 = w0 - w * 4.6; q1 = q0 + l * 46; lev.append(ext(slot(62, 16, ang=0)[0], 3.4, tuple((q0 + q1) / 2 - w * 1.7), tuple(w), x=tuple(l)) - cyl(8.05, 20, tuple(q0 - w * 10), tuple(w)) - cyl(9.05, 20, tuple(q1 - w * 10), tuple(w))); Q.append((q1, w))
@@ -83,9 +83,9 @@ WPS = [(p + w * 119, p) for p, w in ((A(-213.4, 23.97, 673.2), unit(A(-.3466, .0
 def washer():
     """washer hose: pump, right apron, bonnet hinge, nozzles"""
     N = [A(-78.5, s * 146, 609.) for s in (-1, 1)]; ps = A(440, -543, 154)
-    h = route('ele.washhose', [tuple(ps - A(0, 0, 6)), tuple(ps + A(0, 0, 18)), (464, -556, 216), (482, -568, 252), (462, -558, 312), (438, -572, 356), (392, -616, 414), (290, -648, 448), (100, -630, 490), (-100, -632, 534), (-190, -634, 566), (-212, -626, 592), (-188, -588, 604), (-146, -500, 605), (-112, -390, 606), (-90, -190, 602), tuple(N[0] - A(0, 0, 16)), tuple(N[0] + A(0, 0, 8))], 8, 2, 2)
+    h = route('ele.washhose', [tuple(ps - A(0, 0, 6)), tuple(ps + A(0, 0, 18)), (464, -556, 216), (482, -568, 252), (462, -558, 312), (438, -572, 356), (392, -616, 414), (290, -648, 448), (170, -646, 492), (100, -640, 526), (50, -634, 546), (-80, -632, 556), (-138, -630, 566), (-160, -622, 588), (-160, -590, 604), (-142, -500, 606), (-112, -390, 606), (-90, -190, 602), tuple(N[0] - A(0, 0, 16)), tuple(N[0] + A(0, 0, 8))], 8, 2, 2)
     Hh = np.array(h); cl = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Hh, axis=0), axis=1))]; at = lambda *p: float(cl[np.linalg.norm(Hh - A(*p), axis=1).argmin()] / cl[-1])
-    part('ele.washhose', 'Windscreen washer hose', pipe(h, 8, 4.9, sp=True), SP_, 'rubber', mot='body', flex=('hood', [tuple(p) for p in h], (at(-120, -632, 540), at(-150, -510, 605))), src='M/E', pg=[817, 826], note='From the pump along the right side to the bonnet.')
+    part('ele.washhose', 'Windscreen washer hose', pipe(h, 8, 4.9, sp=True), SP_, 'rubber', mot='body', flex=('hood', [tuple(p) for p in h], (at(-130, -630, 565), at(-130, -450, 606))), src='M/E', pg=[817, 826], note='From the pump along the right side to the bonnet.')
     h = route('ele.washhose2', [tuple(N[0] - A(0, 0, 7) + A(-3.8, 0, 0)), tuple(N[0] - A(0, 0, 7) + A(-18, 6, 0)), (-104, -60, 604), (-104, 60, 604), tuple(N[1] - A(0, 0, 18)), tuple(N[1] + A(0, 0, 8))], 8, 2, 2)
     part('ele.washhose2', 'Washer hose between the nozzles', pipe(h, 8, 4.9, sp=True), SP_, 'rubber', mot='hood', src='M/E', pg=[817, 826])
 

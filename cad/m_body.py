@@ -96,6 +96,10 @@ def build():
     part('bod.pumpcover', 'Fuel pump access cover (under the rear seat)', rev([(0, 0), (86, 0), (86, 1.4), (72, 1.4), (66, 26, 6), (0, 26), (0, 24.6), (64, 24.6, 5), (70, 0)][:1] + [(86, 0), (86, 1.4), (70, 1.4), (64, 27, 6), (0, 27)][0:]).at(-2010, 120, 91.8) - rev([(0, -1), (68, -1), (62.4, 25.6, 5), (0, 25.6)]).at(-2010, 120, 91.8), SF, 'steel_zinc', **GP)
     # cowl tray under the grille
     K = skin(); cw = K.L['cowl']; cw = cw if abs(cw[0][1]) < 5 else cw[::-1]; ys = np.linspace(0, 640, 15); xr = np.interp(ys, cw[:, 1], cw[:, 0]); zr = np.interp(ys, cw[:, 1], cw[:, 2]); P = np.c_[xr, ys, zr - 34]; P = np.vstack([P[:0:-1] * [1, -1, 1], P]); part('bod.cowl', 'Cowl top (wiper tray)', (sweep(strip([(27, 0), (20, 5), (11, 1), (7, -52), (-152, -64), (-170, 6)], 1.6)[:, ::-1], P, up=(0, 0, 1)) & us) - cyl(86, 110, (-143. - .943 * 34, 449., 528. + .332 * 34), (-.943, 0, .332)), SB, 'paint_body', **GP)
+    # upper panel of the firewall: closes the gap to the cowl tray and carries the wiper motor
+    z0, z1, yd = 546., 601., np.linspace(-640, 640, 65); xw = np.interp(abs(yd), ys, xr) + 10.4; fw = L.fw
+    R_ = [np.c_[[fw(z0) + .06, fw(z0) + 1.66, fw(z1) + 1.66, min(xe, fw(z1) - 3), min(xe, fw(z1) - 3), fw(z1) + .06], np.full(6, y), [z0, z0, z1 + 1.6, z1 + 1.6, z1, z1]] for y, xe in zip(yd, xw)]
+    dt = S(rings(R_)); dt = dt if dt.m.volume() > 0 else S(rings(R_[::-1])); part('bod.dashtop', 'Firewall, upper panel', (dt - cyl(86, 110, (-143. - .943 * 34, 449., 528. + .332 * 34), (-.943, 0, .332))) & us, SB, 'paint_body', **GP)
     # cabin floor: pan z -57, tunnel, rear seat step over the tank
     def fl(c):
         c.box(1350, 1290, 420, (-1055, 0, 153), 40); c.box(900, 1290, 340, (-2060, 0, 262), 46, k=70); c.box(1640, 262, 300, (-1040, -8, -88), 60, sub=True, k=40).pipe([(-1480, -60, -44), (-1610, -92, -44), (-1760, -188, -46), (-2120, -212, -44)], 108, Rb=90, k=30, sub=True); n = unit(A(-1, 0, .352)); c.plane(tuple(-n), float(-n @ A(-195. - 3.4, 0, 560.)), k=20)
