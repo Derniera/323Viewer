@@ -3,14 +3,15 @@ import sys, os, time, pickle, hashlib, importlib, numpy as np
 from concurrent.futures import ProcessPoolExecutor
 H = os.path.dirname(os.path.abspath(__file__)); B = os.path.join(H, '..', 'build')
 DEP = dict(m_head=['m_bottom'], m_timing=['m_bottom', 'm_head'], m_manifold=['m_bottom', 'm_head'], m_gearbox=['m_bottom'])
-MODS = ['m_bottom', 'm_head', 'm_timing', 'm_manifold', 'm_gearbox', 'm_front', 'm_steer', 'm_rear', 'm_exhaust', 'm_cooling', 'm_body', 'm_misc']
+MODS = ['m_bottom', 'm_head', 'm_timing', 'm_manifold', 'm_gearbox', 'm_front', 'm_steer', 'm_rear', 'm_exhaust', 'm_cooling', 'm_body', 'm_misc', 'm_shell']
 
 
 def key(m):
     h = hashlib.md5()
-    for f in ['core', 'dims', 'fasteners', 'layout', m] + DEP.get(m, []) + (['m_bottom', 'm_head', 'm_timing', 'm_manifold', 'm_gearbox'] if m in ('m_exhaust', 'm_cooling', 'm_misc', 'm_body', 'm_steer', 'm_front') else []):
+    for f in ['core', 'dims', 'fasteners', 'layout', m] + (['shellgeo'] if m == 'm_shell' else []) + DEP.get(m, []) + (['m_bottom', 'm_head', 'm_timing', 'm_manifold', 'm_gearbox'] if m in ('m_exhaust', 'm_cooling', 'm_misc', 'm_body', 'm_steer', 'm_front') else []):
         p = os.path.join(H, f + '.py')
         if os.path.exists(p): h.update(open(p, 'rb').read())
+    if m == 'm_shell': [h.update(open(os.path.join(H, '..', 'reference', 'body', f), 'rb').read()) for f in ('skin.npz', 'lines.json', 'details.json')]
     return h.hexdigest()[:12]
 
 
