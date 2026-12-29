@@ -93,7 +93,7 @@ if __name__ == '__main__':
     for rid, r in R.items():
         if rid not in Q_: print('  unused route', rid); continue
         F = np.array(Q_[rid]['F']); X = np.array(r['path'], float) @ F[:3, :3].T + F[:3, 3]; own = [i for i in range(n) if P[i][0] == rid or P[i][0].startswith(rid + '.')]; own = [i for i in own if len(own) == 1 or not P[i][0].endswith(('.L', '.R')) or True]
-        R_ = max(26., Q_[rid]['D'] * .75); own = own or [i for i in range(n) if P[i][0].startswith(rid)]
+        R_ = max(26., Q_[rid]['D'] * .75); own = own or [i for i in range(n) if P[i][0].startswith(rid)] or [i for i in range(n) if P[i][0].split('#')[0] == rid.rsplit('.', 1)[0]]  # a branch of the wiring harness
         for s in ((1., -1.) if rid + '.R' in {P[i][0] for i in own} else (1.,)):
             for k, x in ((0, X[0]), (1, X[-1])): x = x * [1, s, 1]; js = [i for i in np.where((np.array([p[3] for p in P]) - 30 <= x).all(1) & (np.array([p[4] for p in P]) + 30 >= x).all(1))[0] if i not in own]; K.append((rid + ('.R' if s < 0 else ''), 'start' if k == 0 else 'end', x, R_, own, js))
     with ProcessPoolExecutor(7) as ex: Q = list(ex.map(ends, K))

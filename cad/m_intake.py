@@ -143,7 +143,7 @@ def build():
     throttle(); rail()
 
 
-VAC = {}
+RG = (-150.93, 0., 356.38)  # pressure regulator axis
 
 
 def vac(F):
@@ -158,6 +158,8 @@ def vac(F):
     H('vac.3', 'Vacuum hose, VICS solenoid to shutter actuator', [q(-12, -24, 3), q(-12, -24, -16), q(-44, -52, -20), at(24, -52, -30), at(10, -52, 20), at(2.6, -30, 35.4), at(1, -10, 34.2)])
     a = PCVA; part('eng.pcvhose', 'Crankcase ventilation hose (PCV valve to chamber)', pipe(route('eng.pcvhose', [tuple(PCVP + a * 26), tuple(PCVP + a * 48), tuple(PCVP + a * 66 + A(-6, -4, -6)), (-188, -176, 380), (-226, -166, 312), (-244, -144, 286), (-246, -128, 284), (-246, -108, 284), (-246, -90, 284)], 19, 2, 3), 19, 12.6, sp=True), SI_, 'rubber', mot='eng', src='P', pg=[241, 62])
     H('vac.4', 'Vacuum hose, chamber to PRC solenoid', [(-198, -78, 312), (-198, -98, 312), q(24, -2, 60), q(12, -20, 58), q(12, -24, 33)])
+    H('vac.5', 'Vacuum hose, PRC solenoid to fuel pressure regulator', [q(12, -24, 3), q(12, -24, -14), (-150, -192, 252), (-141, -216, 292), (-148, -223, 338), (RG[0], -212, RG[2]), (RG[0], -188.5, RG[2])])
+    part('vac.cap', 'Cap on the second vacuum nipple', cyl(10.4, 15, (-198, -80, 330), '-y', c=1) - cyl(7.5, 12.6, (-198, -79.8, 330), '-y'), SV, 'rubber', mot='eng', src='E', pg=[241], note='With EGR the hose of the EGR solenoid valves sits here.')
 
 
 def throttle():
@@ -174,7 +176,7 @@ def throttle():
     F = frame('-x', (0, .82, .57), (x0 - 60.6, Yb, z0)); part('int.tps', 'Throttle position sensor', [((ext(slot(58, 34)[0], 16) + box(24, 26, 17, (40, 0, 9), 3)).xf(F), 'plastic_black')], SI_, mot='eng', src='P', pg=[241]); bolt('SC4x20', [tuple((F @ A(a, 0, 16, 1))[:3]) for a in (-21, 21)], 'x', (1.6, 2.4), SI_, 'eng', n='Throttle position sensor screw')
     c = Cast(BAC - A(60, 44, 24), BAC + A(76, 72, 24), 1.3); c.box(92, 60, 26, tuple(BAC + A(0, 0, 2)), 5).box(50, 40, 30, tuple(BAC + A(-10, 0, -3)), 6, k=5).cyl(38, 26, tuple(BAC + A(40, -4, -2)), 'x', r=2, k=5).cyl(23, 34, tuple(BAC + A(18, 26, -2) - BACD * 6), tuple(BACD), r=1, k=4).cyl(12, 24, tuple(BAC + A(-38, 26, -4)), 'y', r=1, k=3).cyl(12, 24, tuple(BAC + A(-18, 26, -4)), 'y', r=1, k=3)
     b = c.mesh(tol=.08).cut('z', z0 - 51.6) - [cyl(5.4, 60, tuple(BAC + A(a, b_, -30)), lab='M5') for a, b_ in ((-40, -24), (40, -24), (-40, 24), (40, 24))] - [cyl(12, 30, tuple(BAC + A(a, b_, -8)), '-z') for a, b_ in ((-40, -24), (40, -24), (-40, 24), (40, 24))] - [cyl(16.4, 40, tuple(BAC + A(18, 26, -2) + BACD * 6), tuple(BACD))]
-    nz = lambda x: tuple(BAC + A(x, 46, -4)); part('int.iac', 'Idle air control (BAC) valve', [(b + cyl(19.5, 36, tuple(BAC + A(18, 26, -2) + BACD * 26), tuple(BACD), c=1) - cyl(16.4, 70, tuple(BAC + A(18, 26, -2) + BACD * 6), tuple(BACD)) + U([cyl(9.6, 26, nz(x), 'y', c=1) for x in (-38, -18)]) - [cyl(7, 40, tuple(BAC + A(x, 36, -4)), 'y') for x in (-38, -18)], 'alu_cast'), (cyl(33, 40, tuple(BAC + A(62, -4, -2)), 'x', c=3) + box(18, 17, 22, tuple(BAC + A(84, -4, -20)), 2), 'plastic_black')], SI_, mot='eng', src='M/P', pg=[241], note='Bypasses the throttle valve at idle; warmed by coolant.')
+    nz = lambda x: tuple(BAC + A(x, 46, -4)); part('int.iac', 'Idle air control (BAC) valve', [(b + cyl(19.5, 36, tuple(BAC + A(18, 26, -2) + BACD * 26), tuple(BACD), c=1) - cyl(16.4, 70, tuple(BAC + A(18, 26, -2) + BACD * 6), tuple(BACD)) + U([cyl(9.6, 26, nz(x), 'y', c=1) for x in (-38, -18)]) - [cyl(7, 40, tuple(BAC + A(x, 36, -4)), 'y') for x in (-38, -18)], 'alu_cast'), (cyl(33, 40, tuple(BAC + A(62, -4, -2)), 'x', c=3) + box(17, 24, 15, tuple(BAC + A(88, 18.5, -2)), 2), 'plastic_black')], SI_, mot='eng', src='M/P', pg=[241], note='Bypasses the throttle valve at idle; warmed by coolant.')
     part('int.iacgasket', 'Gasket of the BAC valve', ext([rrect(90, 58, 5), rrect(40, 20, 6), *[circ(6, a, b_) for a, b_ in ((-40, -24), (40, -24), (-40, 24), (40, 24))]], .8, (BAC[0], BAC[1], z0 - 50.9), 'z', x='x'), SI_, 'gasket', mot='eng', pg=[241]); bolt('SC5x30', [tuple(BAC + A(a, b_, -8)) for a, b_ in ((-40, -24), (40, -24), (-40, 24), (40, 24))], 'z', (2.9, 4.0), SI_, 'eng', n='BAC valve screw', pg=241)
     # stay between the two feet under the manifold and the block
     s = sheet([(-272, 158), (-232, 158, 14), (-130, 24, 26), (-116.4, -14)], 78, 4, 14, p=(0, 90.5, 0), a='-y', x='x')
@@ -194,7 +196,7 @@ def rail():
     ij = [(rev([(0, 0), (4, 0), (4, 6), (6.4, 6), (6.4, 16), (10.5, 17), (10.5, 38), (6, 39), (6, 56), (0, 56)]), 'steel_zinc'), (cyl(23, 18, (0, 0, 19), c=2) + box(24, 13, 16, (15, 0, 30), 2), 'plastic_green'), (tor(12, 3, (0, 0, 10)) + tor(11, 3.2, (0, 0, 51)), 'rubber')]
     part('fuel.injector', 'Fuel injector', ij, SF, at=[frame(-ia, '-x', base(y) + ia * 6) for y in Y], mot='eng', src='E', pg=[253, 254])
     part('fuel.railspacer', 'Insulator under the fuel rail', tub(18, 8.8, 1., (-154, 0, 342)), SF, 'plastic_black', at=[T(0, y, 0) for y in (-92.5, 92.5)], mot='eng', src='E'); bolt('FB8x25', [(-154, y, 352) for y in (-92.5, 92.5)], '-z', (19, 25), SF, 'eng', n='Fuel rail bolt', pg=253)
-    rg = A(rl[0] - 17, 0, rl[2] + 3); part('fuel.regulator', 'Fuel pressure regulator', [(rev([(0, 0), (11, 0), (11, 5), (22, 6), (22, 10), (19, 12), (16, 27, 4), (0, 29)], (rg[0], -159, rg[2]), '-y') + cyl(5, 12, (rg[0], -187, rg[2]), '-y') + pipe([(rg[0] - 6, -154, rg[2]), (rg[0] - 6, -154, rg[2] - 34)], 9) + box(40, 9.6, 23, (rl[0] - 9, -154, rl[2] + 1.5), 4), 'zinc')], SF, mot='eng', src='E', pg=[253, 254]); bolt('FB6x16', (rl[0] + 5, -159, rl[2] - 5), 'y', (7.9, 10.7), SF, 'eng', n='Pressure regulator screw', pg=253)
+    rg = A(*RG); part('fuel.regulator', 'Fuel pressure regulator', [(rev([(0, 0), (11, 0), (11, 5), (22, 6), (22, 10), (19, 12), (16, 27, 4), (0, 29)], (rg[0], -159, rg[2]), '-y') + cyl(5, 12, (rg[0], -187, rg[2]), '-y') + pipe([(rg[0] - 6, -154, rg[2]), (rg[0] - 6, -154, rg[2] - 34)], 9) + box(40, 9.6, 23, (rl[0] - 9, -154, rl[2] + 1.5), 4), 'zinc')], SF, mot='eng', src='E', pg=[253, 254]); bolt('FB6x16', (rl[0] + 5, -159, rl[2] - 5), 'y', (7.9, 10.7), SF, 'eng', n='Pressure regulator screw', pg=253)
     # injector harness: tube behind the rail with a plug for every injector
     hz = A(-170, 0, 318); b = pipe([(hz[0], -130, hz[2]), (hz[0], 172, hz[2]), (hz[0] + 6, 196, hz[2] - 6)], 11, 0, 20); pl = []
     for y in Y: f = frame(-ia, '-x', base(y) + ia * 6); p0 = (f @ A(27, 0, 30, 1))[:3]; pl.append(pipe([tuple(p0 + A(4, 0, 0)), tuple(p0 + A(-8, 0, 2)), (hz[0] + 2, y + 10, hz[2])], 6.4, 0, 6))

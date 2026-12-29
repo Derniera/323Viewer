@@ -101,7 +101,7 @@ def main(only):
     ids = set(R); isr = lambda p: p['id'] in ids or p['geo'] in ids or p['id'][:-2] in ids; T = []
     for m, q in D.items():
         for p in q['parts']:
-            if isr(p) or p['id'].startswith(('shl.splash_r', 'ign.comb')): continue  # the lead holders follow the leads; the rear splash shield is cut for the filler pipe afterwards
+            if isr(p) or p['id'].startswith(('shl.splash_r', 'ign.comb', 'ele.harness')): continue  # the lead holders follow the leads; the rear splash shield is cut for the filler pipe afterwards
             for v, t, *_ in q['geo'][p['geo']]: w = v @ p['at'][:3, :3].T + p['at'][:3, 3]; T.append(w[t] if np.linalg.det(p['at'][:3, :3]) > 0 else w[t[:, ::-1]])
     import fasteners
     for q in D.values():
