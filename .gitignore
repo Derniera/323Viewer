@@ -1,0 +1,14 @@
+# Rebuilt by ./rebuild.sh
+build/
+viewer/data/
+viewer/app.js
+export/
+__pycache__/
+
+# Downloaded by ./setup.sh
+.venv/
+tools/esbuild
+
+# Pages and text of the Mazda service manual: copyrighted, stay on this computer only
+viewer/manual/
+reference/manual_text/

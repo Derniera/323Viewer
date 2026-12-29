@@ -1,0 +1,134 @@
+# Working notes: data extracted for the model
+(pdf page number / manual page in brackets)
+
+## BP engine – section B2
+- Belts: generator belt = crank + water pump + generator. P/S+A/C belt = crank + P/S + A/C. Alt. adjust: pivot bolt A 38-51 Nm, adjuster lock B 19-25 Nm. P/S: A 44-60, B 38-51, C 38-51 Nm (p59, B2-3)
+- Timing belt exploded view p62 (B2-6): crank pulley bolts 12.3-17.1 Nm; water-pump pulley bolts 7.9-10.7; belt covers 7.9-10.7; head cover bolts 5.0-8.8 (14 positions); mount No.3 bracket: nut 75-104, bolts 67-93, small bolts 19-22; tensioner + idler bolts 38-51; pulley boss lock bolt 157-166; dipstick tube 7.9-10.7
+- Tensioner spring free length 59.2 mm; belt deflection 9.0-11.5 mm @ 98 N (p64-65)
+- Cylinder head bolts 76-81 Nm, 10 bolts, order given p69 (B2-13); intake manifold stay 38-51 Nm (p68)
+- Camshafts (p70-72, B2-14..16): 5 caps per cam, 20 cap bolts 11.3-14.2 Nm; cam pulley lock bolt 50-60; seal plate bolts 7.9-10.7; cam oil seal OD 48.0 / ID 34.2 mm; hydraulic lifters (HLA); cast hexagon on cams; pulleys marked I / E, belt marks up
+- Front oil seal in oil pump body, 0.5-1.0 mm recess (p74). Rear oil seal in rear cover (p75), 6 flywheel bolts visible
+- Engine removal step 1 (p77): air cleaner bolts 7.9-10.7; battery clamp nuts 3.0-5.8; carrier 7.9-10.7/6.9-9.8; A/C compressor bolts 19-25; P/S pump 38-51; splash shields L+R
+- Step 2 (p78): clutch release cyl 19-25, pipe bracket 6.9-9.8; control rod bolt/nut 16-22; extension bar nut 38-51; stabilizer link nuts 44-60; lower-arm ball joint pinch bolt 44-58; tie-rod end nut 43-56 + cotter pin
+- Step 3 mounts (p79-82): No.3 (RH, timing side) bracket nuts 75-104; No.4 (LH, on gearbox) nut 67-93, bolts/nuts 44-60; No.1 (rear, gearbox bracket) through bolt 64-89, bracket bolts x3 67-93; No.2 (front, on member) bracket bolts x4 38-51 (MTX), mount nuts x2 38-51; engine mount member 4 points 67-89
+- Engine externals (p83, B2-27): water bypass pipe bolt 64-89; water inlet pipe 19-25; A/C bracket 38-51 (long bolts 19-25); oil pressure switch 12-17 + sealant; generator 38-51; No.3 mount base on block 94-116 + 67-93; distributor bolt 19-25; distributor on gearbox end of head
+## Lubrication – section D
+- BP oil pan: finned ALUMINIUM pan with 2 separate stiffener strips, 2 end gaskets, strainer (p88, D-5). Pan/strainer bolts 7.9-10.7; pan-to-gearbox bolts 38-51; drain plug 30-41 Nm; filter 14-17 Nm on rear side of block near driveshaft (p87)
+- Oil capacity BP: 3.6 (oil) / 3.8 (with filter) / 4.0 L dry
+## Cooling – section E
+- Radiator (p97, E-6): top tank plastic w/ filler cap centre-right, upper hose outlet near top (LH), lower hose; cooling fan (LH/engine side) 4-5 blade in square shroud + condenser fan (RH) if A/C; 2 upper brackets each 7.9-10.7; fan shroud bolts 7.9-10.7. Fan blade nut 4.3-5.1; motor screws 1.8-2.1 (p101)
+- Thermostat (p98-99): in cylinder head gearbox end/front, cover with 2 bolts 19-25, gasket 2-hole oval; opens 83.5-89.5C, full 100C, lift 8.0 min; jiggle pin up
+- Water pump (p100, E-9): pump bolts 19-25, inlet pipe bolts 19-25, alternator bracket bolt 38-51; pump also carries timing-belt rear cover area
+## Intake – section F2 (BP)
+- (p239, F2-5) air cleaner box with panel filter at LH front, MAF on lid, corrugated hose to throttle body w/ resonance chamber, fresh-air duct + resonator in LH fender
+- (p241, F2-7) dynamic chamber (upper manifold) on lower intake manifold; 2-port-pair VICS; throttle body 4 bolts/nuts 19-25; BAC valve under TB screws 2.9-4.0; EGR valve 19-25 (US); manifold to head 19-25; stay 38-51/19-25; vacuum chamber, VICS solenoid; EGR pipe nut 32-47
+- (p244) accelerator cable free play 1-3 mm
+## Fuel (p246-254)
+- Tank straps x2 bolts 44-60; drain plug 26-31; tank pump flange screws 1.1-1.6; filler/joint hose; injector rail bolts 19-25; pressure regulator 7.9-10.7; HP fuel filter on firewall LH near TB, bracket nuts 7.9-10.7; charcoal canister under tank rear (US)
+## Exhaust (p260-261, F2-26/27)
+- Manifold: tubular/cast 4-2-1 w/ insulator (2-piece shell), nuts to head 39-47; manifold to front pipe 3-bolt triangular flange nuts 38-51 (replace) + gasket; insulator bolts 7.9-10.7
+- Short front pipe with bracket (U-bolt 10-16; bracket to block 38-51/19-25), spring-loaded ball flange 38-51 -> catalytic converter assy (flex/ball + pipe + TWC) -> gasket -> spring joint 38-51 -> presilencer (centre pipe) -> 2-bolt flange 43-60 -> main silencer at rear. Rubber hangers (O-ring type, 2 holes). Heat insulators bolts 7.9-10.7
+## Electrical – section G
+- Alternator BP 12V-70A; firing order 1-3-4-2; plug gap 1.0-1.1, plug torque 15-22; starter bolts 32-46; alternator: stay (slotted) + tensioner block w/ long adjusting bolt; stay bolt 38-51, pivot 32-46(rear/long)/16-22 (p370-373)
+- Distributor (p376-377): on gearbox end of head driven by intake(?) cam, 4 towers, incl. CMP, ICM and coil; 1 bolt 19-25, O-ring; cap screws 1.0-1.9
+- Starter (p378): on engine rear side/gearbox bellhousing, next to intake manifold stay; terminal B nut 9.8-11.7
+## Clutch – section H
+- Hydraulic: master cylinder in cabin side through firewall (nuts 19-25), release cylinder BP type 2 bolts 19-25, bleeder 5.9-8.8 (p383-387)
+- Clutch cover bolts x6 18-26; flywheel bolts x6 97-102; pilot bearing in flywheel OD ~35 mm (pipe OD 35.0), depth 0-0.4 (p389-391)
+- Disc lining min rivet depth 0.3
+## Manual gearbox – section J (F25M-R)
+- Gearbox to engine: bolts 64-89 (upper, x4..5) and 38-51 (lower/pan, x3..4) (p399)
+- Joint (intermediate) shaft on right side: bracket bolts 43-61; transverse member bolts 94-131; wheel nuts 89-127; mount member A 67-89, B 38-51; No.2 mount rubber through nut 67-93; No.1 mount to gearbox x3 67-93; No.4 44-60 / nut 67-93 (p399-401)
+- Change rod seal pipe OD 26.0; joint bolt 16-22 (p397)
+## BP engine internals (source: 1994 MX-5 1.8 BP service data, Mitchell, chrisar.neocities.org/Manuals/engine.pdf p23-27)
+- Bore 83.000-83.019, stroke 85.0, CR 9.0:1 (Euro BA 9.0?), piston dia 82.954-82.974, pin 19.987-19.993
+- Main journal 49.938-49.956; crankpin 44.940-44.956; rod big-end bore 48.000-48.016; small end 20.003-20.014; rod c-c 132.85-132.95; rod side play .110-.262; crank end play .079-.282
+- Block height (deck to pan face) 221.5; head height 133.81-134.01
+- Valve stem in 5.970-5.985 / ex 5.965-5.980; min length in 100.39 / ex 100.49; seat 45 deg; guide ID 6.009-6.029, guide protrusion 18.28-18.89; spring free 46.26; installed stem height 45.0-45.5
+- Cam journal 25.940-25.965; lobe height in 44.094 / ex 44.600; cam end play .081-.305
+- Torques: rod cap nut 48-50; main caps 54-58 (2 steps); oil jet 12-18; oil pump to block 19-26; head bolts 47-54 then 76-81
+- Wiseco BP 16V listing: rod 133 mm, block (deck) height 206.5 mm crank CL to deck
+- Gearbox oil 2.68 L, plugs 40-58 Nm (manual p395)
+## Suspension – section R (p615-647)
+- Alignment: front camber -0deg44', caster 1deg55', SAI (kingpin incl.) 13deg22', total toe 2+-4 mm; max steer inner 40 / outer 33 deg. Rear camber -0deg49', toe 2+-4 mm
+- Stabilizer bars: front dia 24.0, rear dia 16.0 (BP). Springs straight wound
+- FRONT STRUT (p622,625): top mount triangular, 3 studs, nuts 47-62; rod nut 79-109; strut-knuckle 2 bolts 103-126; parts: sheet, mounting rubber, thrust bearing, upper spring seat, upper rubber seat, dust cover, bound stopper, coil spring, lower rubber seat, damper
+- FRONT LOWER ARM (p629): pressed-steel L arm; front bushing pressed into arm eye, horizontal bolt 94-126; rear: threaded shaft on arm end through rubber bushing in bracket, nut 94-116 + washers, bracket bolts to body/crossmember 94-131; ball joint bolted to arm (1 bolt from top + 2 studs/nuts) 94-116; knuckle pinch bolt 44-58; stabilizer link nut on arm 44-60
+- FRONT CROSSMEMBER (p632-634): H-shaped, 4 body bolts 94-131; steering rack brackets 38-51 / 40-49 nuts; stabilizer brackets 44-60; No.1 engine mount on top rear centre: nuts 67-93, through bolt 64-89; steering joint cover 18-26 / 2.0-5.8; transverse member bolts 94-131; mount member 67-89
+- REAR STRUT (p636,639): 3 nuts 47-62; rod nut 55-67; strut-knuckle bolts 94-126; parts: cap, mounting rubber, upper seat, dust cover, bound stopper, spring, lower seat, damper; stabilizer link on strut tab nut 44-60
+- REAR LINKS (p643): lateral link front inner bolt 87-116, lateral link rear inner = adjusting cam bolt 35-53; both outers share ONE long bolt through knuckle 87-116; trailing link: front bolt to body 75-104, rear bolt to knuckle 94-126; cable bracket 19-25; crossmember 4 long bolts 37-62; stabilizer brackets 44-60
+- Rear lateral links = steel tubes with bushed eyes; trailing link = pressed U/box section
+## Axles and drive shafts – section M (p512-533)
+- BP+MTX: joint centre-to-centre RIGHT 429.9, LEFT 372.4 mm; shaft dia 23; joint shaft (intermediate, right) length 339.6, dia 26; overall std length RIGHT 640.5-650.5, LEFT 633.4-643.4; dynamic damper on right shaft at L = 247-253 mm from outer end; outer = Bell (Rzeppa) joint, inner = tripod
+- Front: hub nut 236-318 (staked); caliper to knuckle bolts 40-49; strut bolts 103-126; ABS sensor 19-25; tie-rod nut 43-56; ball joint pinch 44-58; hub pressed in angular ball bearing, snap ring outboard, dust cover, inner oil seal. 4 hub bolts pressed (4 stud, 4x100)
+- Rear (disc model): hub unit on spindle, locknut 177-235, hub cap; dust cover bolts 46-66 x4; caliper bracket 46-60; strut 94-126; lateral long bolt 87-116; ABS rotor on hub
+- Rear (drum model): brake pipe 16-21, backing plate bolts 46-66, drum screws 10-14, cable 19-25
+- Joint shaft bracket 3 bolts 43-61 to block; dust seals both sides; bearing pressed
+- Wheel nuts 89-127
+## Steering – section N (p535-558)
+- Rack and pinion, power assisted; rack stroke 138 mm; lock-to-lock 3.07 turns; fluid 1.3 L ATF
+- Rack mounted on crossmember by 2 rubber-lined brackets, nuts 38-51; pressure pipe 40-49; tie-rod inner joint 59-78; tie-rod locknut 35-50; tie-rod end nut 43-56; intermediate shaft bolt 18-26; pinion upper-left side towards driver (LHD); boots + wires/clamps
+- P/S pump (p557-558): vane pump, large spoked pulley (6 spokes, multi-rib), bracket on front/exhaust side lower?, bolts 38-51, 44-60; pressure banjo bolt 24-35; suction pipe bolts 5.9-9.8
+## Brakes – section P (p561-592)
+- FRONT vented disc BP 257 x 22 mm; caliper piston 54.0; pad area 4300 mm2 x 10 mm; caliper direct on knuckle by 2 long guide bolts 40-49 through sleeves; hose banjo 22-29; pad pins, M-spring, W-clip; bleeder 6.9-9.8
+- REAR solid disc BP 251 x 9.0; piston 30.2 (with mechanical handbrake, adjuster gear); pads 2600 mm2 x 8.0; mounting support bolts 46-60; lock bolt 45-60 (guide), banjo 22-30; disc screw 16-22; cable clip 16-22
+- Rear drum (other versions): 200 mm drum, 19.0 cylinder, lining 35x192x4
+- Booster dia 239 (MTX), master cyl bore 23.8, MC nuts 9.9-15, pipes 13-21; booster nuts 19-25 (4); proportioning valve bolt 8.9-12.7
+- Pedal ratio 4.11, max stroke 140; ABS hydraulic unit under/near battery (p592)
+## Wheels – section Q (p613)
+- 14x5 1/2JJ offset 45, PCD 100 (4 bolt), tyre 185/65R14 (13x5J 175/70R13 for Z5); runout radial 1.5 max
+## A/C – section U (p902-921)
+- Compressor (piston type, multi-groove clutch pulley) front lower of block RH end, 2 long + short bolts 19-25; bracket cast on block; condenser: 2 upper brackets 7.9-10.7, header tubes both sides, 2 lower pins; receiver/drier LH front behind bumper/fender, bolts 7.9-10.7; pipes 15-21 / 30-39; condenser fan RH front of... (radiator side), 7.9-10.7; low pressure pipe along RH inner fender to firewall
+## Catalogue data (European parts listings)
+- FRONT DISC 323 BA 1.8 84 kW: 257 x 22 (some 24) mm vented, height 47, centre bore 55, 4x100 (autodoc/Brembo listings)
+- REAR DISC: 251 x 9 solid, height 34.5, centre 55, 4x100 (TRW listing)
+- CLUTCH (Japanparts KF-K07 = LuK 620 3159 00, listed for 323 S V BA 1.8 16V): disc 200 OD / 126 ID, hub 20 teeth x 22 mm, cover fitted dia 258.5. (AU Astina 1.8 92 kW listing: 215 mm / 22T x 24.5 -> G-type box)
+- FRONT WHEEL BEARING febi 30087 (BA11, 84 kW): 40 x 74 x 40 mm; hub nut M22x1.5
+- FRONT SPRING KYB RD1430: length 340, OD 147, wire 12. REAR SPRING Monroe SP0472: length 396, wire 11.1
+- FRONT STRUT Monroe 11230/11231: rod dia 20, bore 27, max length 484 (mount to clevis), bottom clamp, top pin
+- BALL JOINT febi 14167: pinch stud cone/shank 18 mm, M12x1.25 bolt mounting
+- EXHAUST: gasket Walker 82414 54 ID/69.5 OD x14.5 (ball joint); middle silencer Walker 23145: total length 1740, W400 H170, 6.1 kg; end silencer 23038 length 590, 6.6 kg
+- CV JOINT wheel side: 26 splines hub side, seal 56, ABS ring 44 teeth; radiator core NRF 52017 670 x 349 x 22
+- TIMING BELT BP-ZE 145 teeth x 22 mm wide (8 mm pitch)
+- VALVES BP (Supertech std): intake head 33.0, stem 5.97; exhaust head 28.0, stem 5.94; std length 102.0
+- BODY (carsales AU Protege BA sedan): L 4335, W 1695, H 1420, WB 2605, tracks 1460/1460, tank 55 L (manual 13.2 gal?), kerb 1125 kg
+- Belts: 4PK (4 rib) both belts BP; rear hub flange dia 122, 4 holes, ABS ring
+## Measured from square-on gasket photos (scale: gasket bore 84 mm; accuracy about +-0.5 mm)
+- Bore pitch 92.5 +-0.5 mm. HEAD BOLTS 10x at x = 0, +-92.5, +-185; y = +-43.4 (hole 12-13)
+- Head gasket outline about 401 x 155 mm (X -200..+200.7, Y -77.5..+77.4), bore 84; coolant holes dia 5-10 between bores at y +-27.6; oil return slots 21-25 x 12 at (+-179,+-62), (+-93,-62) etc; timing end: which side = end with holes (188,25),(189.5,-18)
+- INTAKE ports: 52 x 34 ovals at x +-46.3, +-139, y 0; studs (dia 9.7 -> M8): top row x -180.4,-92,0,92,180.4 at y +20.7; lower row x +-46.2, +-139.5 at y -40.5
+- EXHAUST ports: 49.8 x 30.5 ovals at x +-46.3, +-139; studs (hole 11.8 -> M10) (+-164.3,+27.3), (+-164,-28), (+-103,+27.5), (+-67,-31.4), (0,+8.2); EGR/cooling windows 22.6x30.5 at +-92.7
+## Derived BP valvetrain/timing geometry (self-consistent)
+- Cam pulley 46 teeth, crank sprocket 23 teeth (counted from OEM pulley photos), 8 mm pitch (HTD-like round teeth), belt 145 teeth x 22 = 1160 mm
+- Cam centre spacing 154 mm (+-3), cam axis 134 mm above deck = 340.5 above crank; computed belt path 144.9 teeth -> agrees
+- Included valve angle 50 deg (25 each); valve head centres +-17 mm from bore axis; valves of a cylinder spaced ~+-18.5 along crank (tbd from photo)
+- Tensioner (intake/rear side) and idler (exhaust/front side) pulleys OD 60, centres approx x +-83 (rear -83), 188 above crank
+- OEM cam pulley: disc type with 6 slots + 6 raised wedge pads, 3-arm keyhole centre; hex bolt with washer dia ~36
+- Cam caps: 4 per cam at cylinder centres (beside plug tubes, lobes both sides) + 1 front cap w/ oil seal; plug tubes on engine centreline; between cylinders small bolt boss for head cover (3 centre bolts: near cyl1 outer, middle, cyl4 outer)
+- Best photos: web/block/th/0041 (bare BP long block, intake side, square-on), 0033 (FWD BP from above), 0036 (VICS manifold under side), headtop/0021 (cover top), engout/0040+0059 (timing covers)
+- Layout check: outer CV centre y~+-678 (on kingpin axis), left inner joint y~+309, right inner y~-252, joint shaft reaches y~+87; diff centre y~+140; block rear face y~+55; engine centre (cyl2/3) y~-128; crank pulley front y~-405
+- GEARBOX cross-section drawing web/gbox/th/0032 (pixel positions, scale ~0.93 mm/px): input-output shaft distance ~69-75 mm, output-diff ~124 mm, bell face to end cover ~398 mm. Shaft order from bell: input: 1st, R, 2nd, 3rd, 4th, 5th (outside bearing in end cover). Output: 1-2 synchro hub w/ reverse gear on output shaft; 3-4 synchro on input shaft; 5th synchro on input shaft in rear cover. Taper roller bearings. Diff with crown wheel in line with 1st gear.
+- Diff centre relative to crank axis: ~190 mm away, ~30 deg below horizontal towards the rear -> 165 mm behind, 95 mm below crank (photo gbox 9, 16). Frontal bell housing photos: gbox 9, 16, 24
+- Bell flange: open "ear" towards rear-top for starter; pan side has 5 slot holes; clutch release: external hydraulic cylinder + fork + bearing on front tube
+## Suspension geometry from photos
+- FRONT LOWER ARM (front_susp/15 square-on, scale ~0.6 mm/px): ball joint to bushing axis lateral ~320-335 mm; front bush to rear bush longitudinal ~315 mm; ball joint ~21 mm forward of front bush. Ball joint plate w/ 2 bolts 62 mm apart; big hole dia ~38; stabilizer link boss pocket; rear shaft w/ rubber bush in 3-bolt bracket (1 bolt outboard side, 2 inboard)
+- FRONT CROSSMEMBER (5,13,21): central tube-like hydroformed beam w/ No.1 mount plate (4 studs), rack mounts, wide pressed side brackets with 4+ body bolts, forward horns with front bush eyes, front ends open box
+- MOUNT MEMBER (19): pressed hat section ~75 cm long, big oval hole at front(?), 2 bolts each end, 4 mount slots
+- REAR (rear_susp 21,29,32,53): plate crossmember with 4 corner ears (2 holes per side), front+rear lateral links all meeting at centre (inner pivots y +-45), tubes dia ~27; stabilizer in front below; trailing link pressed bar, front bush to body; muffler transverse at rear one side; fuel tank ahead of crossmember
+## Coordinate system used in the model
+- X forward, Y left, Z up, mm. Origin: midpoint of front wheel centres. Ground at z = -285. Rear axle x = -2605.
+- Engine frame = same axes, origin on crank axis between cyl 2 and 3; vehicle position (153, -128, 77). Diff centre (-12, 140, -18)
+- HEAD COVER gasket (gask/22): rails x +-107, bolts (x,y): intake side x=-114.6 at y +169.5,+68,-53.4,-187.5; exhaust side x=+112 at y +155.8,+52.4,-67.5,-201; centre y +169.5,+1.2,-168.5. Plug rings 30/41 mm. Distributor is driven by INTAKE cam at gearbox end (half moon in gasket)
+- MODEL ANGLES: crank turns z->x (positive about +y). phi=0 = cyl1 firing TDC. Firing 1-3-4-2. Intake max lift 114 ATDC, exhaust 112 BTDC (MX-5 1.8 timing IO5/IC53/EO58/EC14). cam stack 139.5 mm, valve seat x +-18, y +-18.2
+- MODEL STATUS: cad/core.py (geometry), fasteners.py, dims.py, preview.py, m_bottom, m_head, m_timing, m_manifold done & previewed OK. Next: m_gearbox, m_front (susp/brakes/shafts/steering), m_rear, m_exhaust/fuel, m_cooling, m_body, m_misc; then build.py/pack + viewer
+- GEARBOX axes in engine frame: input = crank axis; output (-47.3,-54.3); diff (-165,-95), diff centre y_e = 299 (97-100 mm from bell face) = vehicle y 171; Y stations from bell face: split 152, case end 327, cover end 398
+- F25M-R: 1st 41/12, 2nd 35/19, 3rd 40/31, 4th 34/37, 5th 30/41, FD 78/19 (ratios 3.416 1.842 1.290 0.918 0.731, 4.105)
+- 2nd STATUS: also done: m_gearbox, m_front, m_steer, layout.py, asm.py (cached parallel assembly + preview: `asm.py out.png "[(az,el)]" mods`, env HIDE/ONLY/CLIP/BOX/SIZE/COLS). Steering solved: tie rod ball (-123.25,645.3,60), arm 125 mm, tie rod 354 mm. Remaining: m_rear, m_exhaust (exhaust+fuel), m_cooling (radiator, fans, hoses, condenser, air cleaner), m_body, m_misc (booster, battery, brake lines, cables), then pack + viewer.
+- mot (motion) groups used: eng, crank, rod1-4, pis1-4, cam_in, cam_ex, v(in|ex)N, v..s (springs), tbelt, abelt, pbelt, tens, idl, wp, alt, ps, ac, gin, gout, g1-g5, sl12, sl34, sl5, rev, diff, rlb, fork, throttle, F{L|R}.(kn,st,sp,arm,wh,sh,in,tie), rack, pinion, bootL/R, fbar, R{L|R}.*, body
+- CORRECTION from real BA 1.8 bay photos (bay/5,11,25,28): distributor on EXHAUST cam, gearbox end (MX-5 gasket misled); thermostat outlet right below it; dipstick (yellow ring) at timing end front corner; lifting eyes: exhaust/timing corner + intake/gearbox corner; battery LH in front of strut tower, air cleaner in front of battery with MAF on its side and corrugated hose to TB; brake fluid reservoir at LH firewall; P/S reservoir + washer RH; radiator cap at RH end; upper hose to LH end; shield = one smooth shell with square emboss
+- Exhaust route: down in front, under pan (y~-94..-20), cat in tunnel, presilencer, right of tank (tank y -130..+470), over rear crossmember, main silencer longitudinal at RIGHT rear (590 long)
+- 3rd STATUS: ALL CAD modules done (m_bottom..m_misc), full build 15-60 s via asm.load(asm.MODS): 716 parts, 579 bolts, 3.3M tris (needs decimation/instancing for viewer). Next: clash check (cad/clash.py), then pack.py (viewer data), viewer (three.js 0.170 + esbuild in $SP/npm), tests in headless Firefox, STEP/STL export, README.
+- 4th STATUS: clash check (cad/clash.py) done, 2 correction rounds applied (rack x=-168, tie ball (-122.89,654.35,60) arm 123.8; springs front ride height ~199 mm; bellgeo.py shared bell outline). Remaining small overlaps are press fits/contacts. NEXT: fix4 (small), pack.py + viewer + test + export + README.
+- 5th STATUS: cad/pack.py -> viewer/data/*.js (gzip+base64; 20 MB, 1.75M unique / 2.37M scene tris, 716 parts, 570 bolts). Geometry fixes done. Viewer being written in Model/viewer/src (kin.js, materials.js, app.js, procedures.js, style.css) bundled with esbuild from Model/tools. Still render = accumulated dome light for AO/AA. Then: manual page images (webp) for referenced pages, STEP/STL export (cad/step.py), tests with headless Firefox, README.
+- FINAL STATUS (first release): viewer/index.html works offline (tested in headless Firefox on the Intel GPU: loads ~1.2 s, 36 fps whole car running, 43 fps engine). Steering re-solved with ground-projected angles: tie rod ball (-119.48, 656.18, 60), arm 120.3, tie rod 367 mm -> 39.8/33.0 deg in the viewer. Tyre sweep at full lock / +55 mm clear of all panels. 263+ STEP files (volume checked). README.md explains use, accuracy, rebuild.
+- Not verified on the real car: rear discs vs drums, ABS, A/C, clutch 200 vs 215 mm, gearbox F25M-R vs G25M-R, wheel size, distributor details, bolt lengths, all body panel shapes.

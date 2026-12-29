@@ -1,0 +1,62 @@
+"""assemble modules for preview:  asm.py out.png 'views' mod1 mod2 ...   (each module cached as pickle of meshes)"""
+import sys, os, time, pickle, hashlib, importlib, numpy as np
+from concurrent.futures import ProcessPoolExecutor
+H = os.path.dirname(os.path.abspath(__file__)); B = os.path.join(H, '..', 'build')
+DEP = dict(m_head=['m_bottom'], m_timing=['m_bottom', 'm_head'], m_manifold=['m_bottom', 'm_head'], m_gearbox=['m_bottom'])
+MODS = ['m_bottom', 'm_head', 'm_timing', 'm_manifold', 'm_gearbox', 'm_front', 'm_steer', 'm_rear', 'm_exhaust', 'm_cooling', 'm_body', 'm_misc']
+
+
+def key(m):
+    h = hashlib.md5()
+    for f in ['core', 'dims', 'fasteners', 'layout', m] + DEP.get(m, []) + (['m_bottom', 'm_head', 'm_timing', 'm_manifold', 'm_gearbox'] if m in ('m_exhaust', 'm_cooling', 'm_misc', 'm_body', 'm_steer', 'm_front') else []):
+        p = os.path.join(H, f + '.py')
+        if os.path.exists(p): h.update(open(p, 'rb').read())
+    return h.hexdigest()[:12]
+
+
+def run(m):
+    f = os.path.join(B, m + '.pkl'); k = key(m)
+    if os.path.exists(f):
+        try:
+            q = pickle.load(open(f, 'rb'))
+            if q['key'] == k: return m, 0
+        except Exception: pass
+    t = time.time(); import core; core.REG.parts.clear(); core.REG.bolts.clear(); M = importlib.import_module(m)
+    import layout; F = layout.ENGINE if m in ('m_bottom', 'm_head', 'm_timing', 'm_manifold', 'm_gearbox') else np.eye(4)
+    with core.place(F): M.build()
+    G = {}; P = []
+    for p in core.REG.parts:
+        if p['geo'] not in G or G[p['geo']][0] is not p['bodies'][0][0]:
+            g = p['geo']
+            if g in G: g = p['id']
+            bs = []
+            for s, mat in p['bodies']: me = s.m.to_mesh(); bs.append((np.asarray(me.vert_properties)[:, :3].astype(np.float32), np.asarray(me.tri_verts).astype(np.uint32), mat, s.f, s.t, s.m.volume()))
+            G[g] = (p['bodies'][0][0], bs); p['geo'] = g
+        P.append({a: b for a, b in p.items() if a != 'bodies'})
+    pickle.dump(dict(key=k, geo={a: b[1] for a, b in G.items()}, parts=P, bolts=list(core.REG.bolts)), open(f + str(os.getpid()), 'wb')); os.replace(f + str(os.getpid()), f); return m, round(time.time() - t, 1)
+
+
+def load(mods):
+    with ProcessPoolExecutor(4) as ex: r = list(ex.map(run, mods))
+    print({a: b for a, b in r if b}); return {m: pickle.load(open(os.path.join(B, m + '.pkl'), 'rb')) for m in mods}
+
+
+def tris(D, filt=None, bolts=True):
+    import preview, fasteners; T, C, I = [], [], []
+    for m, q in D.items():
+        for n, p in enumerate(q['parts']):
+            if filt and not filt(p): continue
+            for v, t, mat, *_ in q['geo'][p['geo']]:
+                w = v @ p['at'][:3, :3].T + p['at'][:3, 3]; t = w[t] if np.linalg.det(p['at'][:3, :3]) > 0 else w[t[:, ::-1]]; T.append(t); C.append(np.tile(preview.color(mat), (len(t), 1)))
+        if bolts:
+            for b in q['bolts']:
+                for s, mat in fasteners.get(b['spec'])[0]: me = s.m.to_mesh(); v = np.asarray(me.vert_properties)[:, :3] @ b['at'][:3, :3].T + b['at'][:3, 3]; T.append(v[np.asarray(me.tri_verts)]); C.append(np.tile(preview.color(mat), (len(T[-1]), 1)))
+    return np.vstack(T).astype(np.float32), np.vstack(C)
+
+
+if __name__ == '__main__':
+    import preview; out = sys.argv[1]; views = eval(sys.argv[2]); mods = sys.argv[3:] or [m for m in MODS if os.path.exists(os.path.join(H, m + '.py'))]
+    D = load(mods); hid = os.environ.get('HIDE', '').split(','); hid = [h for h in hid if h]; only = [h for h in os.environ.get('ONLY', '').split(',') if h]
+    T, C = tris(D, lambda p: not any(p['id'].startswith(h) for h in hid) and (not only or any(p['id'].startswith(h) for h in only)), bolts=not os.environ.get('NOBOLT')); print('tris', len(T))
+    cl = eval(os.environ['CLIP']) if os.environ.get('CLIP') else None; bx = eval(os.environ['BOX']) if os.environ.get('BOX') else None
+    preview.render(T, C, None, views, size=eval(os.environ.get('SIZE', '(820,620)')), out=out, cols=int(os.environ.get('COLS', '2')), clip=cl, box=bx, ao=int(os.environ.get('AO', '6')))
