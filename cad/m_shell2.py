@@ -2,7 +2,7 @@
 Arrangement, bolt places and torques: section S1 of the service manual.  Shapes simplified and fitted between the measured skin and the body."""
 from m_shell import *
 from m_body import cavity, strip, boxrail, smooth, WHF, FLG
-SB_ = 'Body/Pillars'; BP = 'body_paint'
+SB_ = 'Outer body/Door frames'; BP = 'body_paint'
 E_ = dict(src='E', note='Place, fasteners and torque from the service manual (section S1); shape simplified and fitted between skin and body.')
 PIV = dict(hood=(-430., 0., 590.), boot=(-2790., 0., 656.), door1=(-510., 808., 300.), door2=(-1590., 810., 300.))  # hinge pins (left side); free swing tested against all neighbours
 OPEN = dict(hood=48., boot=66., door1=52., door2=52.)
@@ -38,13 +38,13 @@ def build():
     K = skin(); L = K.L; q, J = lines(); us4 = under_skin(4.6)
     # ---------------------------------------------------------------- front bumper
     win = [box(400, 336, 80, (700, s * 534, 197), r=14, a='x', x='y') if False else ext(rrect(336, 80, 16, s * 534, 197)[0], 400, (560, 0, 0), 'x', x='y') for s in (-1, 1)]
-    bm, fm, xf = beam(True, 142., 252., 622., 34., 22., 1.8, win); bm = bm - [cyl(9, 30, (min(xf(s * (yc - 28)), xf(s * (yc + 28))) - 13., s * yc + a, 240), 'z', lab='M8') for s, yc in ((1, LY.RAIL['yl']), (-1, -LY.RAIL['yr'])) for a in (-15, 15)] - box(50, 90, 14, (666, 391, 143))
+    bm, fm, xf = beam(True, 142., 252., 622., 34., 22., 1.8, win); bm = bm - [cyl(9, 30, (min(xf(s * (yc - 28)), xf(s * (yc + 28))) - 9.4, s * (yc + a), 240), 'z', lab='M8') for s, yc in ((1, LY.RAIL['yl']), (-1, -LY.RAIL['yr'])) for a in (1, 20)] - box(50, 90, 14, (666, 391, 143))
     part('shl.beam_f', 'Front bumper reinforcement', bm, STR, 'paint_black', mot='body', pg=[683], **E_); part('shl.foam_f', 'Energy-absorbing foam, front bumper', fm, STR, 'foam', mot='body', pg=[683], **E_)
     for s, n, S_ in ((1, 'L', 'left'), (-1, 'R', 'right')):
         yc = LY.RAIL['yl'] if s > 0 else -LY.RAIL['yr']; x1 = min(xf(s * (yc - 28)), xf(s * (yc + 28))) - 1.; base = ext(rrect(100, 104, 12)[0], 2.8, (608.3, s * yc, 214), 'x', x='y') - [cyl(9, 20, (600, s * yc + a, 214 + b), 'x', lab='M8') for a in (-40, 40) for b in (-40, 40)]
-        arm = ext(rrect(58, 25, 5, s * yc, 266)[0], x1 - 610.4, (610.4, 0, 0), 'x', x='y') - ext(rrect(53, 20, 3, s * yc, 266)[0], 200, (600, 0, 0), 'x', x='y'); xb_ = x1 - 12
-        part(f'shl.stay_f.{n}', f'Front bumper stay, {S_}', base + arm + (ext(rrect(58, 30, 5, s * yc, 262)[0], 26, (610.4, 0, 0), 'x', x='y') - ext(rrect(53, 25, 3, s * yc, 262)[0], 90, (600, 0, 0), 'x', x='y')) - [cyl(9, 40, (xb_, s * yc + a, 240), 'z', lab='M8') for a in (-15, 15)], STR, 'paint_black', mot='body', pg=[683], **E_)
-        bolt('FB8x16', [(xb_, s * yc + a, 250.1) for a in (-15, 15)], 'z', (16, 22), STR, n='Front bumper reinforcement bolt', pg=682)
+        arm = ext(rrect(58, 25, 5, s * yc, 266)[0], x1 - 610.4, (610.4, 0, 0), 'x', x='y') - ext(rrect(53, 20, 3, s * yc, 266)[0], 200, (600, 0, 0), 'x', x='y'); xb_ = x1 - 8.4
+        part(f'shl.stay_f.{n}', f'Front bumper stay, {S_}', base + arm + (ext(rrect(58, 30, 5, s * yc, 262)[0], 26, (610.4, 0, 0), 'x', x='y') - ext(rrect(53, 25, 3, s * yc, 262)[0], 90, (600, 0, 0), 'x', x='y')) - [cyl(9, 40, (xb_, s * (yc + a), 240), 'z', lab='M8') for a in (1, 20)], STR, 'paint_black', mot='body', pg=[683], **E_)
+        bolt('FB8x16', [(xb_, s * (yc + a), 250.1) for a in (1, 20)], 'z', (16, 22), STR, n='Front bumper reinforcement bolt', pg=682)
         bolt('N8', [(611.1, s * yc + a, 214 + b) for a in (-40, 40) for b in (-40, 40)], '-x', (16, 22), STR, n='Front bumper stay nut', pg=682)
     # ---------------------------------------------------------------- wheel arch liner, front (left, mirrored)
     af = L['arch_f']; af = af if af[0][0] > af[-1][0] else af[::-1]; pf = big(Polygon(np.vstack([af[:, [0, 2]], [(af[-1][0], -140), (af[0][0], -140)]])).buffer(-2.8))
@@ -87,9 +87,9 @@ def build():
             x0, x1 = xf_(z); y0, y1 = side(x0, z) - dep, side(x1, z) - dep; ps = lambda e, dz: np.array([(x0 + e, y0 - e, z + dz), (x1 - e, y1 - e, z + dz), (x1 - e, y1 - th_ + e, z + dz), (x0 + e, y0 - th_ + e, z + dz)]); o.append(ps(0, 0)); i.append(ps(t, -1. if k == 0 else 1. if k == len(zz) - 1 else 0))
         return lofted(o) - lofted(i)
     gb = L['b_gap']; gb = gb[np.argsort(gb[:, 2])]; xg = lambda z: float(np.interp(z, gb[:, 2], gb[:, 0])); gr = L['rq_gap']; gr = gr[np.argsort(gr[:, 2])]; xr = lambda z: float(np.interp(z, gr[:, 2], gr[:, 0]))
-    pa = pillar(lambda z: (-428., -500.), 72., 50., (46, 110, 175, 240, 320, 400, 470, 540, 600, 640)); part('bod.pillar_a', 'Hinge pillar, {S}', pa & us4, SB_, 'paint_body', mot='body', lr=True, **E_)
-    pb_ = pillar(lambda z: (xg(z) + 22., xg(z) - 52.), 58., 52., (46, 110, 175, 253, 358, 430, 464, 520, 564, 620, 654)); part('bod.pillar_b', 'Centre pillar, lower part, {S}', pb_ & us4, SB_, 'paint_body', mot='body', lr=True, **E_)
-    pc = pillar(lambda z: (xr(z) - 8., xr(z) - 62.), 44., 64., (316, 338, 356, 385, 420, 450, 481, 520, 560, 598, 650, 700)); part('bod.pillar_c', 'Rear door frame, {S}', pc & us4, SB_, 'paint_body', mot='body', lr=True, **E_)
+    pa = pillar(lambda z: (-428., -500.), 72., 50., (46, 110, 175, 240, 320, 400, 470, 540, 600, 640)); part('shl.pillar_a', 'Hinge pillar, {S}', pa & us4, SB_, 'paint_body', mot='body', lr=True, **E_)
+    pb_ = pillar(lambda z: (xg(z) + 22., xg(z) - 52.), 58., 52., (46, 110, 175, 253, 358, 430, 464, 520, 564, 620, 654)); part('shl.pillar_b', 'Centre pillar, lower part, {S}', pb_ & us4, SB_, 'paint_body', mot='body', lr=True, **E_)
+    pc = pillar(lambda z: (xr(z) - 8., xr(z) - 62.), 44., 64., (316, 338, 356, 385, 420, 450, 481, 520, 560, 598, 650, 700)); part('shl.pillar_c', 'Rear door frame, {S}', (pc + box(34, 22, 46, (-2502, 706, 446), r=4)) & us4, SB_, 'paint_body', mot='body', lr=True, **E_)
     for k, xt in ((1, -531.), (2, -1611.)):
         px, py, _ = PIV[f'door{k}']; xm = px + 46 if k == 1 else px + 42; dp = 72. if k == 1 else 58.
         for w, z, nm in (('u', 436., 'upper'), ('l', 175., 'lower')):

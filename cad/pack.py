@@ -193,7 +193,7 @@ def main():
     parts = []
     for m, q in D.items():
         for p in q['parts']:
-            I = dict(p['info']); mass = sum(abs(geo[k][7]) / 1000 * RHO.get(re.match(r'[a-z]+', mats[geo[k][6]]).group(), 4) for k in G[(m, p['geo'])]); I = {a: b for a, b in I.items() if b not in (None, '') and a not in ('mach', 'cyl')}
+            I = dict(p['info']); mass = sum(abs(geo[k][7]) / 1000 * RHO.get(re.match(r'[a-z]+', mats[geo[k][6]]).group(), 4) for k in G[(m, p['geo'])]); I = {a: b for a, b in I.items() if b not in (None, '') and a not in ('mach', 'cyl')}; I = {a: ([b] if a == 'pg' and isinstance(b, int) else b) for a, b in I.items()}
             parts.append(dict(id=p['id'], n=' '.join(p['name'].split()), s=p['sys'], g=G[(m, p['geo'])], m=[round(float(x), 5) for x in np.asarray(p['at'])[:3].T.ravel()], mot=p['mot'] or 'body', kg=round(mass / 1000, 3), vs=SEEN[len(parts)], **({'flex': p['flex']['b']} if p.get('flex') else {}), **{a: b for a, b in I.items() if a != 'hinge'}))
     bolts = []
     for m, q in D.items():

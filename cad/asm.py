@@ -50,11 +50,18 @@ def run(m):
     pickle.dump(dict(key=k, geo={a: b[1] for a, b in G.items()}, dg={a: hashlib.md5(b''.join(x[0].tobytes() + x[1].tobytes() + x[2].encode() for x in b[1])).hexdigest()[:16] for a, b in G.items()}, cn={a: b for a, b in CN.items() if any(x is not None for x in b)}, parts=P, bolts=list(core.REG.bolts), routes=dict(core.RREQ), rh=rhash(core.RREQ)), open(f + str(os.getpid()), 'wb')); os.replace(f + str(os.getpid()), f); return m, round(time.time() - t, 1)
 
 
-def load(mods, raw=False):
+def weldnuts(D):
+    """adds the weld nuts found by weld.py"""
+    f = os.path.join(H, '..', 'reference', 'weldnuts.json')
+    if 'm_misc' in D and os.path.exists(f): D['m_misc']['bolts'] = D['m_misc']['bolts'] + [dict(spec=w['spec'], at=np.array(w['at'], float), tq=None, sys=w['sys'], mot=w['mot'], n='Weld nut for ' + w['bolt'][0].lower() + w['bolt'][1:], pg=None) for w in json.load(open(f))]
+    return D
+
+
+def load(mods, raw=False, weld=True, drill=True):
     with ProcessPoolExecutor(4) as ex: r = list(ex.map(run, mods))
     print({a: b for a, b in r if b}); D = {m: pickle.load(open(os.path.join(B, m + '.pkl'), 'rb')) for m in mods}
     if raw or os.environ.get('NOSEATS'): return D
-    import trim; return trim.apply(D)
+    import trim; D = trim.apply(D, drill); return weldnuts(D) if weld else D
 
 
 def tris(D, filt=None, bolts=True):

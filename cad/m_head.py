@@ -33,7 +33,7 @@ def head():
             t.box(74, 23, CZ - HZ - 40, (s * 62, y, (CZ + HZ + 40) / 2), 3, k=5); t.box(60, 9, 60, (s * 22, y, HZ + 96), 3, k=5)
             for u in (-1, 1): p = vpt(s, y + u * VY, 60); t.cyl(38.5, 50, p, vaxis(s), r=1.5, k=6)
             for u in (-1, 1): t.box(7, 30, 40, (s * 14, y + u * 34, HZ + 88), 2.5, k=5)
-    for s in (-1, 1): t.box(74, 24, 200, (s * 72, -190, HZ + 100), 3, k=5); t.box(64, 16, 200, (s * 72, 192, HZ + 100), 3, k=5)
+    for s in (-1, 1): t.box(74, 25, 200, (s * 72, -189.5, HZ + 100), 3, k=5); t.box(64, 16, 200, (s * 72, 192, HZ + 100), 3, k=5)
     for x, y in HB: t.cyl(25, 40, (x, y, HZ + 24), r=1.5, k=5)
     for y in (169.5, 1.2, -168.5): t.cyl(17, 200, (0, y, HZ + 50), r=1, k=5)
     v.cutby(t); c.cutby(v)
@@ -43,7 +43,7 @@ def head():
     c.cyl(22, 30, (-118.1, 187, HZ + 82), 'x', r=2, k=6)  # boss for the rear lifting eye
     c.box(150, 22, 74, (18, 190, HZ + 52), 6, k=8); c.cyl(62, 18, (52, 185, HZ + 62), 'y', r=3, k=8)  # thermostat end
     # water jacket
-    w = Cast(lo, hi, 1.7); w.box(150, 372, 40, (0, 0, HZ + 36), 12); w.cyl(44, 40, (52, 165, HZ + 62), 'y', k=8); n = Cast(lo, hi, 1.7)
+    w = Cast(lo, hi, 1.7); w.box(150, 372, 40, (0, 0, HZ + 36), 12); w.cyl(24, 40, (71, 165, HZ + 60), 'y', k=8); n = Cast(lo, hi, 1.7)
     for x, y in HB: n.cyl(23, 120, (x, y, HZ), r=1, k=3)
     for y in CY:
         n.ell(96, 96, 62, (0, y, HZ - 2), k=4); n.cyl(26, 120, (0, y, HZ), r=1, k=4)
@@ -58,6 +58,7 @@ def head():
     w.cutby(n); c.cutby(w)
     for q, dd in pin + pex: c.pipe(q, 1, dd=dd, Rb=14, sub=True, k=1.5)
     b = c.mesh(tol=.24).cut('-z', -HZ).cut('y', YR).cut('-y', -YF)
+    ht = CS.batch_hull([CS([circ(66)])] + [CS([circ(22, a, -b_)]) for a, b_ in TB]); b = b + S(MF.extrude(ht, TSY + 3)).xf(frame('y', 'x', (52, YR - 3, HZ + 62)))
     b = b.cut('x', 111 if False else 125)
     X = [box(300, 600, 100, (0, 0, TZ + 50)) - U([box(74, 26, 200, (s * CX, y, TZ)) for s in (-1, 1) for y in CY] + [box(66, 30, 200, (s * CX, -192, TZ)) for s in (-1, 1)] + [cyl(41, 400, (0, y, HZ)) for y in CY])]
     X += [box(300, 600, 60, (0, 0, CZ + 30))] if True else []
@@ -69,15 +70,17 @@ def head():
     X += [cyl(12.4, 120, (x, y, HZ - 1), lab='head bolt hole') for x, y in HB] + [cyl(24, 80, (x, y, HZ + 63), lab='head bolt seat') for x, y in HB] + [cyl(r_, 24, (x, y, HZ - 1), lab='coolant passage') for x, y, r_ in WAT] + [ext(slot(L, w_, 0, 0, a), 80, (x, y, HZ - 1), 'z', x='x') for x, y, L, w_, a in OILR if abs(x) > 55]
     X += [cyl(57, 17, (s * CX, y + u * VY - 8.5, CZ), 'y', log=False) for s in (-1, 1) for y in CY for u in (-1, 1)]
     X += [cyl(6.8, 26, (XI - 1, y, IPZ + z), 'x', lab='M8x1.25 intake stud') for y, z in IST] + [cyl(8.8, 30, (XE + 1, y, EPZ + z), '-x', lab='M10x1.25 exhaust stud') for y, z in EST]
-    X += [cyl(5, 20, (x, y, TZ + 1), '-z', lab='M6x1.0 head cover') for x, y in CVB] + [cyl(5, 20, (x, y, CZ + 12), '-z', lab='M6x1.0 head cover') for x, y in CVC] + [cyl(5, 30, (s * CX + u * 19.5, y, CZ + 1), '-z', lab='M7 cam cap') for s in (-1, 1) for u in (-1, 1) for y in CAPY]
-    X += [cyl(54, 9, (52, YR + 1, HZ + 62), '-y', lab='thermostat seat 54'), cyl(44, 30, (52, YR + 1, HZ + 62), '-y'), cyl(6.8, 24, (22, YR + 1, HZ + 62), '-y', lab='M8x1.25'), cyl(6.8, 24, (82, YR + 1, HZ + 62), '-y', lab='M8x1.25'), cyl(6.8, 24, (-40, YR + 1, HZ + 92), '-y', lab='M8x1.25'), cyl(18, 34, (-20, YR + 1, HZ + 40), '-y', lab='heater outlet')]
+    X += [cyl(5, 20, (x, y, TZ + 1), '-z', lab='M6x1.0 head cover') for x, y in CVB] + [cyl(5, 20, (x, y, CZ + 12), '-z', lab='M6x1.0 head cover') for x, y in CVC] + [cyl(5, 30, (s * CX + u * 19.5, y, CZ + 1), '-z', lab='M7 cam cap') for s in (-1, 1) for u in (-1, 1) for y in CAPB]
+    X += [cyl(54, 9, (52, YR + TSY + 1, HZ + 62), '-y', lab='thermostat seat 54'), cyl(44, TSY + 1.5, (52, YR + TSY + 1, HZ + 62), '-y'), cyl(22, 30, (71, YR + 1, HZ + 60), '-y', lab='coolant outlet'), *[cyl(6.8, 26, (52 + a, YR + TSY + 1, HZ + 62 + b), '-y', lab='M8x1.25') for a, b in TB], cyl(6.8, 24, (-40, YR + 1, HZ + 92), '-y', lab='M8x1.25'), cyl(18, 34, (-20, YR + 1, HZ + 40), '-y', lab='heater outlet')]
     X += [box(40, 60, 200, (XI - 20, 0, IPZ))] and [box(30, 420, 72, (XI - 15, 0, IPZ - 9)), box(30, 420, 74, (XE + 15, 0, EPZ - 5))]
     X += [cyl(5, 18, (x, YF - 1, z), 'y', lab='M6x1.0 seal plate') for x, z in SPB] + [cyl(6.8, 24, (-119, 190.5, HZ + 82), 'x', lab='M8x1.25 lifting eye')]
     return b - X
 
 
-CAPY = [-190] + CY
-SPB = [(-46, HZ + 60), (46, HZ + 60), (-100, HZ + 104), (100, HZ + 104), (-26, HZ + 112), (26, HZ + 112)]
+CAPY = [-190] + CY; CAPB = [-184.6] + CY  # cam caps: centre and bolt position
+TB = ((-26, 25), (26, -25))  # thermostat cover bolts from the thermostat centre (x, z)
+TSY = 31.  # the thermostat housing stands out from the rear face of the head (manual page E-7)
+SPB = [(-82, HZ + 62), (82, HZ + 62), (-100, HZ + 104), (100, HZ + 104), (-26, HZ + 112), (26, HZ + 112)]
 
 
 def lift(a, L, w): u = np.abs(a) / w; return np.where(u < 1, L * (1 - u * u) ** 2, 0.)
@@ -120,7 +123,8 @@ def cover():
     c.cutby(v, 5); K = Cast(lo, hi, 1.8)  # room for the lobes, caps and cap bolts
     for s in (-1, 1):
         K.cyl(2 * (RB + EX[s]['L'] + 2.4), 350, (s * CX, -172, CZ), 'y', r=3).cyl(64, 24, (s * CX, -202, CZ), 'y', r=2)
-        for y in CAPY: K.box(57, 24, 36, (s * CX, y, CZ + 2), 3).cap((s * CX - 19.5, y, CZ + 10), (s * CX - 19.5, y, CZ + 19), 19).cap((s * CX + 19.5, y, CZ + 10), (s * CX + 19.5, y, CZ + 19), 19)
+        K.box(57, 28, 36, (s * CX, -188, CZ + 2), 3)
+        for y in CAPB: K.box(57, 24, 36, (s * CX, y, CZ + 2), 3).cap((s * CX - 19.5, y, CZ + 10), (s * CX - 19.5, y, CZ + 19), 19).cap((s * CX + 19.5, y, CZ + 10), (s * CX + 19.5, y, CZ + 19), 19)
     K2 = K.copy(); K2.D = K2.D - 3.4; c.join(K2, 4); i = c.copy(); i.D = i.D + 4.2; i.join(K, 2); k = Cast(lo, hi, 1.8)
     for y in CY: k.cyl(41, 100, (0, y, TZ - 10), r=1)
     for x, y in CVB: k.cyl(16, 60, (x, y, TZ - 10), r=1)
@@ -167,14 +171,14 @@ def build():
         part(f'eng.cam_{n}', f'{n.capitalize()} camshaft', cam(s).at(s * CX, 0, CZ), SV, 'iron_mach', mot='cam_in' if s < 0 else 'cam_ex', src='S', pg=[70, 71, 72], dims=['cam_j', 'lobe_in' if s < 0 else 'lobe_ex', 'cam_cc'], note='Journal and lobe heights are factory data; the profile between is calculated for a flat lifter.')
         part(f'eng.camseal_{n}', 'Camshaft oil seal 34x48x8', tub(48, 34.8, 7.6, (s * CX, YF - .2, CZ), 'y') + tub(40, 33.8, 2, (s * CX, YF + 2.6, CZ), 'y'), SV, 'rubber_brown', mot='eng', src='M', pg=[72])
         for j, y in enumerate(CAPY):
-            wd = 21 if j else 18; q = box(53, wd, 24, (s * CX, y, CZ + 12)) - box(80, 40, 20, (s * CX, y, CZ + 26)) + (cyl(36, wd, (s * CX, y - wd / 2, CZ), 'y').cut('-z', -CZ)); q = q - [cyl(26, 40, (s * CX, y - 20, CZ), 'y', lab='cam cap bore 26')] - [cyl(7.4, 40, (s * CX + u * 19.5, y, CZ - 5), lab='cap bolt hole') for u in (-1, 1)]
-            if j == 0: q = q - cyl(48, 8.2, (s * CX, -199.6, CZ), 'y') + (tub(60, 48, 14, (s * CX, -199, CZ), 'y').cut('-z', -CZ))
-            part(f'eng.camcap.{n[0]}{j + 1}', f'Camshaft cap {n[0].upper()}{j + 1}', q, SV, 'alu_cast', mot='eng', pg=[71]); bolt('FB7x38' if False else 'FB6x38', [(s * CX + u * 19.5, y, CZ + 16) for u in (-1, 1)], '-z', (11.3, 14.2), SV, 'eng', n='Camshaft cap bolt', pg=71)
+            wd, yc = (21, y) if j else (22, -188.); q = box(53, wd, 24, (s * CX, yc, CZ + 12)) - box(80, 40, 20, (s * CX, yc, CZ + 26)) + (cyl(36, wd, (s * CX, yc - wd / 2, CZ), 'y').cut('-z', -CZ)); q = q - [cyl(26, 40, (s * CX, yc - 20, CZ), 'y', lab='cam cap bore 26')] - [cyl(7.4, 40, (s * CX + u * 19.5, CAPB[j], CZ - 5), lab='cap bolt hole') for u in (-1, 1)]
+            if j == 0: q = q - cyl(48, 8.2, (s * CX, -199.6, CZ), 'y') + (tub(60, 48, 8.4, (s * CX, -199, CZ), 'y').cut('-z', -CZ))
+            part(f'eng.camcap.{n[0]}{j + 1}', f'Camshaft cap {n[0].upper()}{j + 1}', q, SV, 'alu_cast', mot='eng', pg=[71]); bolt('FB7x38' if False else 'FB6x38', [(s * CX + u * 19.5, CAPB[j], CZ + 16) for u in (-1, 1)], '-z', (11.3, 14.2), SV, 'eng', n='Camshaft cap bolt', pg=71)
     ho = [(x * .955, y) for x, y in []]
     from shapely.geometry import Polygon
     o = prof([(-104, -188, 6), (104, -188, 6), (104, 196, 6), (-104, 196, 6)])[0]; r = region(rrect(214, 398, 8)[0], *[circ(17, x, y) for x, y in CVB]) - region(rrect(204, 388, 6)[0]) + region(rrect(8, 390)[0], *[circ(41, 0, y) for y in CY], *[circ(17, 0, y) for x, y in CVC]); r = r - region(*[circ(31, 0, y) for y in CY], *[circ(7, x, y) for x, y in CVB + CVC])
     part('eng.covergasket', 'Head cover gasket', ext(r, .8, (0, 0, TZ)), SH, 'rubber', mot='eng', src='P', pg=[62])
-    part('eng.cover', 'Cylinder head cover', cover(), SH, 'alu_cover', mot='eng', src='P', pg=[62], note='Shape and the three front bolts follow photos of a BA sedan 1.8; covers with four front bolts also exist. Count yours before ordering a gasket.'); bolt('FB6x25', [(x, y, TZ + 15) for x, y in CVB] + [(x, y, TZ + 34) for x, y in CVC], '-z', (5.0, 8.8), SH, 'eng', n='Head cover bolt', pg=62)
+    part('eng.cover', 'Cylinder head cover', cover(), SH, 'alu_cover', mot='eng', src='P', pg=[62], note='Shape and the three front bolts follow photos of a BA sedan 1.8; covers with four front bolts also exist. Count yours before ordering a gasket.'); bolt('FB6x25', [(x, y, TZ + 15) for x, y in CVB], '-z', (5.0, 8.8), SH, 'eng', n='Head cover bolt', pg=62); bolt('FB6x35', [(x, y, TZ + 34 - q) for (x, y), q in zip(CVC, (13.05, 13.05, 11.65))], '-z', (5.0, 8.8), SH, 'eng', n='Head cover bolt, front row', pg=62)
     cap = rev([(0, 5), (17.5, 5), (17.5, 14), (24, 14), (24, 32, 3), (0, 34)], lab='oil filler cap') - [cyl(15, 40, (29.5 * cosd(a), 29.5 * sind(a), 15)) for a in range(0, 360, 45)]
     part('eng.oilcap', 'Oil filler cap', cap.at(CAPP[0], CAPP[1], CZ + 24), SH, 'plastic_black', mot='eng'); part('eng.pcv', 'PCV valve', [(cyl(17, 8, (-80, -100, CZ + 40), c=1), 'rubber'), (cyl(12, 24, (-80, -100, CZ + 46), c=1) + cyl(9, 26, (-80, -100, CZ + 58), 'x') * 1 if False else cyl(12, 24, (-80, -100, CZ + 46), c=1) + cyl(9, 26, (-80, -100, CZ + 62), 'y'), 'steel_zinc')], SH, mot='eng')
     part('eng.camplug', 'Camshaft blind cap (intake, gearbox end)', rev([(0, 0), (12.9, 0, 2), (13.05, 9), (11.8, 9), (11.8, 1.6), (0, 1.6)], (-CX, YR - 1, CZ), '-y'), SH, 'steel_zinc', mot='eng')

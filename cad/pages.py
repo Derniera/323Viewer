@@ -6,7 +6,7 @@ H = os.path.dirname(os.path.abspath(__file__)); V = os.path.join(H, '..', 'viewe
 
 def need():
     s = open(os.path.join(V, 'data', 'meta.js')).read(); M = json.loads(gzip.decompress(base64.b64decode(re.search(r',"([^"]+)"\)', s).group(1)))); P = set()
-    for p in M['parts']: P.update(p.get('pg') or [])
+    for p in M['parts']: v = p.get('pg') or []; P.update(v if isinstance(v, list) else [v])
     for b in M['bolts']: P.add(b[6]) if b[6] else None
     for d in M['dims'].values(): m = re.match(r'M(\d+)', d[2]); P.add(int(m.group(1))) if m else None
     for m in re.finditer(r'pg: (\[[\d, ]+\]|\d+)', open(os.path.join(V, 'src', 'procedures.js')).read()): v = json.loads(m.group(1)); P.update(v if isinstance(v, list) else [v])

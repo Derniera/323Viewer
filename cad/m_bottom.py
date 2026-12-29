@@ -43,6 +43,8 @@ def block():
     j.cutby(n); c.cutby(j)
     b = c.mesh(tol=.16)
     # --- machining
+    b = b + (ext([(-103, 155, 15), (-52, 140, 5), (-52, 200, 5), (-103, 185, 15)], 38, (0, -160.9, 0), '-y', x='x') if False else (cyl(30, 38, (-88.6, YF, 170), 'y') + box(34, 38, 30, (-72, YF + 19, 170))))  # boss for the belt tensioner
+    b = b + cyl(26, 32, (103.75, -126, 176), '-x', c=1) + cyl(26, 16, (103.75, -160, 176), '-x', c=1)  # bosses for the power steering bracket
     b = b.cut('z', DK).cut('-z', -PF).cut('y', YR).cut('-y', -YF)
     X = [cyl(d.bore, 175, (0, y, 70), lab='cylinder bore') for y in CY] + [cyl(d.bore + 1.4, 1, (0, y, DK - .55), d2=d.bore + 3) for y in CY]
     X += [cyl(54, 420, (0, -210, 0), 'y', lab='main bearing housing'), box(260, 420, 60, (0, 0, PF - 30))]
@@ -55,7 +57,8 @@ def block():
     X += [cyl(36, 14, (-76, y + 4, 160), 'x', lab='core plug') for y in CY] + [cyl(36, 14, (76, y - 6, 160), '-x', lab='core plug') for y in CY]
     X += [cyl(6.8, 26, (x, y, z), a, lab='M8x1.25') for x, y, z, a in [(-103.9, y, z, 'x') for y, z in ((-120, 60), (-150, 130), (20, 58), (130, 60), (100, 120))]]
     X += [cyl(8.8, 30, (104.1, y, z), '-x', lab='M10x1.25') for y, z in ((-178, 30), (-100, 30), (-178, 118), (-100, 118))]
-    X += [cyl(8.8, 26, (100.1, y, z), '-x', lab='M10x1.25') for y, z in ((60, 60), (150, 60), (60, 125))]
+    X += [cyl(8.8, 27, (104.5, y, 176), '-x', lab='M10x1.25') for y in (-126, -160)]
+    X += [cyl(8.8, 26, (100.1, y, z), '-x', lab='M10x1.25') for y, z in ((60, 60), (150, 60))] + [cyl(10.8, 26, (100.1, 60, 125), '-x', lab='M12x1.25 bypass pipe')]
     X += [cyl(10.8, 30, (x, YR + 1, z), '-y', lab='M12x1.25 gearbox') for x, z in BELL_H] + [cyl(8.8, 30, (x, YR + 1, z), '-y', lab='M10x1.25 gearbox') for x, z in BELL_L]
     X += [cyl(5, 18, (x, y, PF), 'z', lab='M6x1.0 oil pan') for x, y in PAN]
     X += [cyl(6.8, 22, (x, YF - 1, z), 'y', lab='M8x1.25') for x, z in OPB + WPB] + [cyl(44, 60, (28, YF - 1, 128), 'y', lab='water pump port')]
@@ -131,12 +134,12 @@ def oilpan():
     for q in range(9): c.box(112, 3.6, 20, (0, -44 - q * 16.5, zb - 2), 1.5, k=3)
     for y in (-135, -45, 45, 135):
         for s in (-1, 1): c.box(8, 5, 70, (s * 90, y, -48), 2, k=5)
-    c.cyl(30, 14, (-62, -100, -122), '-x', r=2, k=6)
+    c.cyl(30, 27, (-63, -100, -122), '-x', r=2, k=6)
     i = Cast((-160, -215, -188), (196, 215, -10), 2.0)
     i.box(174, 380, 30, (0, 0, PF - 5), 6); i.ext([(-85, PF + 5), (85, PF + 5), (78, zb + 24, 16), (66, zb + 7, 14), (-66, zb + 7, 14), (-78, zb + 24, 16)], 151, (0, -37, 0), '-y', x='x', r=5, k=8)
     i.ext([(-82, PF + 5), (82, PF + 5), (72, -81, 14), (-72, -81, 14)], 236, (0, 188, 0), '-y', x='x', r=5, k=12); c.cutby(i)
     b = c.mesh(tol=.14).cut('z', PF - 2.0).cut('y', YR).cut('-y', 199)
-    X = [cyl(6.6, 30, (x, y, PF + 1), '-z', lab='oil pan bolt hole') for x, y in PAN] + [cyl(16, 60, (x, y, PF - 9.5), '-z') for x, y in PAN] + [cyl(12.5, 30, (-90, -100, -122), 'x', lab='M14x1.5 drain'), cyl(100, 30, (0, YF - 1, 0), 'y'), cyl(104, 26, (0, YR + 1, 0), '-y')]
+    X = [cyl(6.6, 30, (x, y, PF + 1), '-z', lab='oil pan bolt hole') for x, y in PAN] + [cyl(16, 60, (x, y, PF - 9.5), '-z') for x, y in PAN] + [cyl(12.5, 36, (-96, -100, -122), 'x', lab='M14x1.5 drain'), cyl(40, 20, (-88.4, -100, -122), '-x'), cyl(100, 30, (0, YF - 1, 0), 'y'), cyl(104, 26, (0, YR + 1, 0), '-y')]
     X += [cyl(8.8, 26, (x, YR + 1, z), '-y', lab='M10x1.25 gearbox') for x, z in PANG] + [box(94, 14, 90, (0, s * 191, -12)) for s in (-1, 1)]
     return b - X
 
@@ -212,7 +215,7 @@ def build():
     part('eng.rearcover', 'Rear oil-seal cover', rcb, SO, 'alu_cast', mach=[((0, -1, 0), -YR)], mot='eng', pg=[75], src='E'); part('eng.seal_r', 'Rear crankshaft oil seal 80x98x10', tub(98, 82, 9, (0, YR + 2, 0), 'y') + tub(88, 79.8, 2.4, (0, YR + 4, 0), 'y'), SO, 'rubber_brown', mot='eng', pg=[75]); bolt('FB6x18', [(x, YR + 9, z) for x, z in RC], '-y', (7.9, 10.7), SO, 'eng', n='Rear cover bolt', pg=75)
     part('eng.oilpan', 'Oil pan (aluminium, finned)', oilpan(), SO, 'alu_cast', mach=[((0, 0, 1), PF - 2.0), ((0, 1, 0), YR)], mot='eng', pg=[87, 88], src='M/E', note='Oil 3.6 l, 3.8 l with filter. Deep at the belt end, shallow at the gearbox end so that the front pipe can pass (manual page D-5 and photo of the bare engine); depth estimated.')
     bolt('FB6x25', [(x, y, PF - 9.5) for x, y in PAN], 'z', (7.9, 10.7), SO, 'eng', n='Oil pan bolt', pg=88)
-    bolt('PL14x14', (-76.2, -100, -122), 'x', (30, 41), SO, 'eng', n='Oil drain plug', pg=87, x='z'); part('eng.drainwasher', 'Drain plug washer', tub(21, 14.3, 1.6, (-76, -100, -122), '-x'), SO, 'alu_mach', mot='eng')
+    bolt('PL14x14', (-90.1, -100, -122), 'x', (30, 41), SO, 'eng', n='Oil drain plug', pg=87, x='z'); part('eng.drainwasher', 'Drain plug washer', tub(21, 14.3, 1.6, (-88.45, -100, -122), '-x'), SO, 'alu_mach', mot='eng')
     for s in (-1, 1): part(f'eng.stiffener.{"r" if s < 0 else "f"}', 'Oil pan stiffener (baffle strip)', ext(region(rrect(16, 380, 3, s * 92, 0)[0], rrect(14, 60, 4, s * 88, 60)[0], *([rrect(14, 60, 4, s * 88, -60)[0]] if s > 0 else [])) - CS.batch_boolean([CS([circ(6.8, x, y)]) for x, y in PAN if x * s > 0], m3.OpType.Add), 1.6, (0, 0, PF - .15), '-z', x='x').mir('y'), SO, 'steel_zinc', mot='eng', pg=[88])
     st = pipe([(-74, -92.5, PF - 12), (-74, -92.5, -78), (-46, -92.5, -106), (0, -92, -116), (0, -92, -128)][:3] + [(-10, -92.5, -108), (0, -92, -128)], 19, 16.5, 22) + rev([(0, 0), (14, 0), (33, -12), (33, -19), (31.6, -19), (31.6, -13), (13, -1.4), (0, -1.4)], (0, -92, -118)) + ext([(-18, -9, 9), (18, -9, 9), (18, 9, 9), (-18, 9, 9)], 5, (-74, -92.5, PF - 12), 'z', x='y') + cyl(63, 1, (0, -92, -136.6))
     part('eng.strainer', 'Oil strainer', st, SO, 'steel_zinc', mot='eng', pg=[88], src='E'); bolt('FB6x16', [(-74, -105, PF - 12), (-74, -80, PF - 12)], 'z', (7.9, 10.7), SO, 'eng', n='Oil strainer bolt', pg=88)

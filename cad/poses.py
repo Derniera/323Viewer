@@ -26,6 +26,10 @@ def flex_path(D, p):
     Q = np.array(r['path'], float); Q = Q * [1, s, 1] if s < 0 else Q; return Q if np.linalg.norm(Q[0] - C[0]) < np.linalg.norm(Q[-1] - C[0]) else Q[::-1]
 
 
+def boltmesh(spec):
+    import fasteners; m = m3.Manifold.batch_boolean([s.m for s, _ in fasteners.get(spec)[0]], m3.OpType.Add).to_mesh(); return np.asarray(m.vert_properties)[:, :3].astype(np.float64), np.ascontiguousarray(np.asarray(m.tri_verts))
+
+
 def prep():
     D = asm.load(asm.MODS)
     for m, q in D.items():
@@ -33,6 +37,12 @@ def prep():
             F = p['at']; fx = p.get('flex')
             for v, t, mat, *_ in q['geo'][p['geo']]:
                 w = v @ F[:3, :3].T + F[:3, 3]; t = t if np.linalg.det(F[:3, :3]) > 0 else t[:, ::-1]; P.append(dict(id=p['id'], mot=p['mot'] or 'body', w=w.astype(np.float64), t=np.ascontiguousarray(t), mat=mat, fx=(fx['b'], path_weight(w, flex_path(D, p), fx['u'])) if fx else None))
+    import re; S = sorted({b['spec'] for q in D.values() for b in q['bolts'] if not re.match('(WD|CP|WA)', b['spec'])})
+    with ProcessPoolExecutor(2) as ex: M = dict(zip(S, ex.map(boltmesh, S)))  # in a worker: the solid library must not start its threads before the big pool forks
+    for q in D.values():  # bolts, nuts and screws as one body each
+        for b in q['bolts']:
+            if b['spec'] not in M: continue
+            v, t = M[b['spec']]; P.append(dict(id='~' + b['n'], mot=b['mot'] or 'body', w=v @ b['at'][:3, :3].T + b['at'][:3, 3], t=t, mat='bolt', fx=None))
 
 
 def mats(g): return {k: np.array(v, float).reshape(4, 4).T for k, v in g.items()}
@@ -62,7 +72,7 @@ def one(job):
         return STAT[i]
     for i in W:
         for j in np.where(((np.minimum(hi[i], hi) - np.maximum(lo[i], lo)) > .3).all(1))[0]:
-            if j == i or P[i]['mot'] in BELTS or P[j]['mot'] in BELTS or P[i]['id'] == P[j]['id'] or (j in W and j < i) or not (hit(i) or hit(j)): continue
+            if j == i or P[i]['mot'] in BELTS or P[j]['mot'] in BELTS or P[i]['id'] == P[j]['id'] and P[i]['mat'] != 'bolt' or (j in W and j < i) or not (hit(i) or hit(j)): continue
             if P[i]['mot'] == P[j]['mot'] and not P[i]['fx'] and not P[j]['fx'] or frozenset((trim.base(P[i]['id']), trim.base(P[j]['id']))) in SOFT: continue
             try:
                 x = get(i) ^ get(j); V = x.volume(); d = 2 * V / max(x.surface_area(), 1e-9)

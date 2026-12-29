@@ -9,7 +9,7 @@ PITCH = {3: .5, 4: .7, 5: .8, 6: 1.0, 8: 1.25, 9: 1.0, 10: 1.25, 11: 1.25, 12: 1
 AF = {4: 7, 5: 8, 6: 10, 8: 12, 9: 14, 10: 14, 11: 17, 12: 17, 14: 19, 16: 22, 18: 24, 20: 27, 22: 29, 24: 32, 30: 36}
 HH = {4: 3, 5: 4, 6: 5.2, 8: 7.2, 9: 8, 10: 8.8, 11: 10, 12: 11, 14: 12.5, 16: 14, 18: 10, 20: 10, 22: 16, 24: 12, 30: 12}
 FD = {4: 9.5, 5: 11.5, 6: 14, 8: 18.5, 9: 20, 10: 22.5, 11: 25, 12: 26, 14: 30, 16: 34, 18: 32, 20: 34, 22: 38, 24: 40, 30: 44}
-KIND = dict(FB='Flange bolt', HB='Hex bolt with washer', SB='Shouldered bolt', N='Flange nut', NH='Hex nut', NC='Castle nut', NL='Staked hub nut', ST='Stud', SC='Cross-head screw', SH='Socket-head screw', BJ='Banjo bolt', PL='Plug', WA='Washer', CP='Cotter pin', WN='Wheel nut', FN='Pipe flare nut')
+KIND = dict(FB='Flange bolt', HB='Hex bolt with washer', SB='Shouldered bolt', N='Flange nut', NH='Hex nut', NC='Castle nut', NL='Staked hub nut', ST='Stud', SC='Cross-head screw', SH='Socket-head screw', BJ='Banjo bolt', PL='Plug', WA='Washer', CP='Cotter pin', WN='Wheel nut', FN='Pipe flare nut', WD='Weld nut, part of the body')
 
 
 def parse(spec):
@@ -49,6 +49,7 @@ def get(spec):
         if k == 'FN': b = b + cyl(d * .98, 9, log=False)
         t = cyl(d * 1.04, h + 14, (0, 0, -h - 7), log=False) if k != 'FN' else cyl(5, 40, (0, 0, -20), log=False)
         return [(b - t, m)], I
+    if k == 'WD': a = {5: 9, 6: 10, 8: 14, 10: 17, 12: 19, 14: 22}.get(i, d * 1.6); return [(hexa(a, d * .82, a='-z') - cyl(d * 1.02, d * 3, (0, 0, -d * 2), log=False), 'steel_zinc')], I
     if k == 'WN':
         b = hexa(21, 17, (0, 0, -4), '-z') + rev([(0, 0), (6.6, 0), (10.5, 5), (10.5, 6), (0, 6)], p=(0, 0, 2), a='-z', log=False) - cyl(12.3, 60, (0, 0, -16), log=False); return [(b, 'steel_chrome')], I
     if k == 'ST': a = min(L * .4, 1.5 * d); return [(cyl(d * .93, L - 1.6 * a, (0, 0, a * .8), log=False), m), (cyl(d, a, c=p * .7, log=False) + cyl(d, a, (0, 0, L - a), c=p * .7, log=False), th)], I
