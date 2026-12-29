@@ -2,13 +2,14 @@
 import sys, os, time, json, pickle, hashlib, importlib, numpy as np
 from concurrent.futures import ProcessPoolExecutor
 H = os.path.dirname(os.path.abspath(__file__)); B = os.path.join(H, '..', 'build')
-DEP = dict(m_head=['m_bottom'], m_timing=['m_bottom', 'm_head'], m_manifold=['m_bottom', 'm_head'], m_gearbox=['m_bottom'])
-MODS = ['m_bottom', 'm_head', 'm_timing', 'm_manifold', 'm_gearbox', 'm_front', 'm_steer', 'm_rear', 'm_exhaust', 'm_cooling', 'm_body', 'm_misc', 'm_shell', 'm_shell2']
+DEP = dict(m_head=['m_bottom'], m_timing=['m_bottom', 'm_head'], m_intake=['m_bottom', 'm_head'], m_manifold=['m_bottom', 'm_head', 'm_intake'], m_gearbox=['m_bottom'])
+ENG = ['m_bottom', 'm_head', 'm_timing', 'm_intake', 'm_manifold', 'm_gearbox']  # modules drawn in the engine frame
+MODS = ENG + ['m_front', 'm_steer', 'm_rear', 'm_exhaust', 'm_cooling', 'm_body', 'm_misc', 'm_shell', 'm_shell2']
 
 
 def key(m):
     h = hashlib.md5()
-    for f in ['core', 'dims', 'fasteners', 'layout', m] + (['shellgeo'] if m == 'm_shell' else []) + DEP.get(m, []) + (['m_bottom', 'm_head', 'm_timing', 'm_manifold', 'm_gearbox'] if m in ('m_exhaust', 'm_cooling', 'm_misc', 'm_body', 'm_steer', 'm_front') else []):
+    for f in ['core', 'dims', 'fasteners', 'layout', m] + (['shellgeo'] if m == 'm_shell' else []) + DEP.get(m, []) + (ENG if m in ('m_exhaust', 'm_cooling', 'm_misc', 'm_body', 'm_steer', 'm_front') else []):
         p = os.path.join(H, f + '.py')
         if os.path.exists(p): h.update(open(p, 'rb').read())
     if m == 'm_shell': [h.update(open(os.path.join(H, '..', 'reference', 'body', f), 'rb').read()) for f in ('skin.npz', 'lines.json', 'details.json')]
@@ -36,7 +37,7 @@ def run(m):
             if 'cn' in q and q['key'] == k and q.get('rh') == rhash(q.get('routes', {})): return m, 0
         except Exception: pass
     t = time.time(); import core; core.REG.parts.clear(); core.REG.bolts.clear(); core.RREQ.clear(); M = importlib.import_module(m)
-    import layout; F = layout.ENGINE if m in ('m_bottom', 'm_head', 'm_timing', 'm_manifold', 'm_gearbox') else np.eye(4)
+    import layout; F = layout.ENGINE if m in ENG else np.eye(4)
     with core.place(F): M.build()
     G = {}; P = []; CN = {}
     for p in core.REG.parts:
