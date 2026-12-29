@@ -96,11 +96,119 @@ def build():
     qd = L['quarter']; part('shl.quarter', 'Rear door window divider, {S}', seal(np.vstack([qd[0] + unit(qd[0] - qd[8]) * 14, qd, qd[-1] + unit(qd[-1] - qd[-8]) * 10]), 13., 10., off=-10.), DOO, 'rubber', lr=True, mot='door2{s}', **P_)
     # ---------------------------------------------------------------- rear end
     bootrec = L['panel_top'], L['panel_bot']; pt = L['panel_top']; pt = pt if abs(pt[0][1]) < 5 else pt[::-1]; pb = L['panel_bot']; pb = pb if pb[0][1] < pb[-1][1] else pb[::-1]; pr = L['plate_r']; tgl = L['tg_lamp']; tgl = tgl if tgl[0][2] > tgl[-1][2] else tgl[::-1]
+    pr = K.on(resample(soften(np.array([[-3480, 0, 594.], [-3478, 194, 592.], [-3478, 203, 440.], [-3478, 209, 412.], [-3480, 203, 398.], [-3490, 0, 397.]]), 11., False), 6.))  # clean plate recess (measured corner points)
     lowp = pr[(pr[:, 2] < pb[0][2] + 4)]; lowp = lowp[np.argsort(-lowp[:, 1])]
     rec = np.vstack([K.on(pt + A(0, 0, -5))[pt[:, 1] < pt[-1][1] - 8], K.on(tgl + A(0, -9, 0))[(tgl[:, 2] < pt[-1][2] - 9) & (tgl[:, 2] > pb[-1][2] + 5)], K.on(pb + A(0, 0, 1))[::-1][pb[::-1][:, 1] < pb[-1][1] - 8], lowp[lowp[:, 1] < pb[0][1] - 6]]); rec[0, 1] = rec[-1, 1] = 0
     part('shl.boot', 'Boot lid', panel(q['boot'], gap=2., r=9., half=True, dents=[(rec, 17., 5.)]), REA, BP, mot='boot', **P_)
     part('shl.bumper_r', 'Rear bumper', panel(q['bump_r'], gap=2.2, r=6., hem=14., t=2.8, half=True), REA, BP, **P_)
-    build.ctx = dict(q=q, J=J, W=W, pt=pt, pb=pb, pr=pr, tgl=tgl, rec=rec)
+    c = dict(q=q, J=J, W=W, pt=pt, pb=pb, pr=pr, tgl=tgl, rec=rec); lamps(c); grille(c); glazing(c); trim(c)
+
+
+def sect(path, sec, up=(0, 0, 1), closed=False):
+    """sweep a section whose x points outwards (horizontal, away from the car) and y up"""
+    P = np.asarray(path, float); t = np.gradient(P, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]; u = np.asarray(up, float); o = np.cross(t, u); o /= np.linalg.norm(o, axis=1)[:, None]; c = P.mean(0); o *= np.sign((o * (P - A(-1400, 0, 200))).sum(1))[:, None]; w = np.cross(t, o); w *= np.sign(w @ u)[:, None]; sec = np.asarray(sec, float); return S(rings([P[i] + sec[:, :1] * o[i] + sec[:, 1:] * w[i] for i in range(len(P))], closed))
+def mirr(P): P = P if abs(P[0][1]) < abs(P[-1][1]) else P[::-1]; P = P.copy(); P[0, 1] = 0; return np.vstack([P[:0:-1] * [1, -1, 1], P])
+STROKE = {'3': [[(0, 9), (7, 9), (7, 0), (0, 0)], [(1.5, 4.5), (7, 4.5)]], '2': [[(0, 9), (7, 9), (7, 4.5), (0, 4.5), (0, 0), (7, 0)]], 'm': [[(0, 0), (0, 5.4), (8.6, 5.4), (8.6, 0)], [(4.3, 0), (4.3, 5.4)]], 'a': [[(.6, 5.4), (5.6, 5.4), (5.6, 0), (0, 0), (0, 2.9), (5.6, 2.9)]], 'z': [[(0, 5.4), (5.4, 5.4), (0, 0), (5.4, 0)]], 'd': [[(5.6, 8.4), (5.6, 0), (0, 0), (0, 5.4), (5.6, 5.4)]], 'S': [[(7, 9), (0, 9), (0, 4.5), (7, 4.5), (7, 0), (0, 0)]]}
+def word(txt, H, w, gap=2.2, slant=.18):
+    """raised letters from strokes: H = height of a capital, w = stroke width (2D region)"""
+    k = (H - w) / 9; x = 0; G = []
+    for c in txt:
+        if c == ' ': x += 4; continue
+        wd = max(p[0] for l in STROKE[c] for p in l)
+        for l in STROKE[c]: G.append(LineString([((x + a) * k + slant * b * k, b * k) for a, b in l]).buffer(w / 2, join_style=1, cap_style=2))
+        x += wd + gap + w / k * .6
+    g = unary_union(G); x0, y0, x1, y1 = g.bounds; from shapely.affinity import translate; return translate(g, -(x0 + x1) / 2, -(y0 + y1) / 2)
+def slab(g, h, F):
+    """extrude a shapely region along the local z of frame F"""
+    gs = list(g.geoms) if hasattr(g, 'geoms') else [g]; o = []
+    for q in gs:
+        q = q.simplify(.02); cs = CS([np.array(q.exterior.coords)[:-1] if q.exterior.is_ccw else np.array(q.exterior.coords)[:-1][::-1]])
+        for r in q.interiors: v = np.array(r.coords)[:-1]; cs = cs - CS([v if r.is_ccw else v[::-1]])
+        o.append(S(MF.extrude(cs, h)).xf(F))
+    return U(o)
+def onskin(p, up=(0, 0, 1)):
+    """frame on the skin: z outwards, y up"""
+    K = skin(); p = K.on(np.array([p], float)); n = K.nor(p)[0]; x = unit(np.cross(up, n)); return np.c_[np.r_[x, 0], np.r_[np.cross(n, x), 0], np.r_[n, 0], np.r_[p[0], 1]]
+def emblem(w, h, F):
+    """the oval badge with the flame used from 1993 to 1997"""
+    t = np.linspace(0, 2 * pi, 56, endpoint=False); ring = sweep(circ(5.6, n=14) * [1, .8], np.c_[w / 2 * np.cos(t), h / 2 * np.sin(t), t * 0 + 3], up=(0, 0, 1), closed=True); q = [(0, h * .47), (w * .1, h * .25), (w * .25, h * .03), (w * .12, -h * .2), (0, -h * .47), (-w * .12, -h * .2), (-w * .25, h * .03), (-w * .1, h * .25)]
+    fl = ext([(*p, 5) for p in q], 5.5, c=-1.4) - cyl(w * .23, 20, (0, h * .04, -2)); return (ring + fl).xf(F)
+
+
+def lamps(c):
+    K = skin(); L = K.L; q = c['q']; BL = 'plastic_black'
+    # headlamp and corner lamp
+    for id, nm, k, back, r, mat, bulb in (('headlamp', 'Headlamp', 'lamp', 120., 48., 'lens_flute', 1), ('cornerlamp', 'Front corner lamp', 'corner', 74., 20., 'lens_clear', 0)):
+        Ff = Flat(q[k]); g = Ff.poly(q[k]); lp = q[k]; m = Ff.c; ct = m + A(-back, -14 if bulb else -44, 2); lens = panel(lp, gap=1.7, off=-1.2, t=2.8, hem=15., r=3.)
+        D = [(.12, .12), (.34, .42), (.62, .78), (1., 1.)]; inl = K.on(Ff.lift(g.buffer(-9))) - Ff.n * 13; ref = cup(inl, D, ct, r, t=1.2, ins=2.); hs = cup(inl, D, ct + unit(ct - m) * 5, r + 8, t=2.6, ins=-3.4) + tub(2 * r + 21.2, 2 * r + 14, 16, tuple(ct + unit(ct - m) * 5), tuple(unit(ct - m)))
+        a = unit(m - ct); B = [(lens, mat), (ref, 'steel_chrome'), (hs, BL)]; part(f'shl.{id}', nm + ', {S}', B, LAM, lr=True, src='P', note=SHAPE + ' Housing depth estimated.', pg=791)
+        if bulb: part('shl.bulb_h4', 'Headlamp bulb H4 60/55 W, {S}', [(rev([(0, -9), (21, -9), (21, -6), (11, -6), (11, 6), (0, 6)], tuple(ct + a * 1), tuple(a)), 'steel_zinc'), (rev([(0, 6), (8.4, 6), (8.4, 50), (6, 55), (0, 56)], tuple(ct + a * 1), tuple(a)), 'glass_clear'), (cyl(2.2, 24, tuple(ct + a * 18), tuple(a)), 'steel_chrome'), (box(26, 26, 17, tuple(ct - a * 17), a=tuple(a)), BL)], LAM, lr=True, src='M', pg=791); part('shl.lampboot', 'Headlamp rubber cover, {S}', rev([(20, -26), (24, -26), (30, -20), (r + 6, -9), (r + 6, 0), (r + 3, 0), (r + 3, -6), (22, -17), (20, -19)], tuple(ct - a * 3.2), tuple(a)), LAM, 'rubber', lr=True, src='E')
+        else: part('shl.bulb_pos', 'Corner lamp bulb 5 W, {S}', [(cyl(17, 16, tuple(ct - a * 12), tuple(a)), 'plastic_grey'), (rev([(0, 0), (4.6, 0), (4.6, 17), (3, 20), (0, 21)], tuple(ct + a * 4), tuple(a)), 'glass_clear')], LAM, lr=True, src='E')
+    # indicators in the bumper
+    il = L['indicator']; Fi = Flat(il); gi = Fi.poly(il); ci = Fi.c + A(-46, -8, 0); inl = Fi.lift(gi.buffer(-7)) - Fi.n * 9; part('shl.indicator', 'Front indicator, {S}', [(panel(il, gap=1.3, off=-1., t=2.4, hem=10., r=0.), 'lens_orange'), (cup(inl, [(.3, .4), (.8, .8), (1., 1.)], ci, 17., t=1.8, ins=1.), 'plastic_white')], LAM, lr=True, src='P', note=SHAPE, pg=795)
+    part('shl.bulb_ind', 'Front indicator bulb 21 W, {S}', [(cyl(16, 18, tuple(ci - Fi.n * 13), tuple(Fi.n)), 'brass'), (sph(17, tuple(ci + Fi.n * 13)), 'glass_clear')], LAM, lr=True, src='M', pg=795); sc = K.on(np.array([[641, 678, 202.]]))[0]; bolt('SC4x22', tuple(sc + Fi.n * .4), tuple(-K.nor(sc[None])[0]), (.9, 1.5), LAM, lr=True, n='Indicator screw', pg=795)
+    # fog lamp blanks
+    fg = L['fog_hole']; Fg = Flat(fg); gg = Fg.poly(fg); x0, y0, x1, y1 = gg.bounds; bl = panel(fg, gap=1.2, off=-19., t=2.4, hem=6., r=4.); rb = []
+    for k in range(6): y = y0 + (k + .8) * (y1 - y0) / 6.6; ln = gg.buffer(-9) & LineString([(x0, y), (x1, y)]); ln = big(ln) if not ln.is_empty else None; rb += [seal(Fg.lift(np.array(ln.coords)), 5., 5., off=-17.6, r=1.5)] if ln is not None and ln.length > 25 else []
+    part('shl.fogblank', 'Fog lamp opening cover, {S}', bl + U(rb), FRO, BL, lr=True, **P_)
+    # tail lamps in the rear fenders
+    tl = q['tail']; Ft = Flat(tl); gt = Ft.poly(tl); sl = Ft.d(L['tl_split']); d0, d1 = unit(sl[0] - sl[3]), unit(sl[-1] - sl[-4]); cut = LineString(np.vstack([sl[0] + d0 * 90, sl, sl[-1] + d1 * 90])); g1 = gt.buffer(-6.5, join_style=2); pc = sorted(ssplit(g1, cut).geoms, key=lambda x: -x.centroid.y); hi, lo = pc[0], pc[1]
+    B = [(panel(Ft.lift(x.buffer(-.25)), gap=0., off=-.6, t=2.6, hem=13., r=2.), m) for x, m in ((hi, 'lens_orange'), (lo, 'lens_red'))]; mid = Ft.c + A(62, -26, -4); inl = Ft.lift(g1.buffer(-6)) - Ft.n * 12; B += [(cup(inl, [(.25, .35), (.7, .75), (1., 1.)], mid, 40., t=2.2, ins=1.), 'plastic_white'), (seal(Ft.lift(gt.buffer(-4.2)), 5.4, 7., off=-3.4, closed=True), 'rubber')]; part('shl.taillamp', 'Tail lamp, {S}', B, LAM, lr=True, src='P', note=SHAPE, pg=796)
+    # lamp strip on the boot lid
+    pt, pb, pr, tgl = c['pt'], c['pb'], c['pr'], c['tgl']; ie = L['in_end']; ie = ie if ie[0][2] > ie[-1][2] else ie[::-1]; y1, y2 = ie[0][1], ie[-1][1]; Fb = Flat(np.vstack([pt, pb])); lid = Fb.poly(np.vstack([pt, tgl, pb[::-1], pr[(pr[:, 1] < pb[0][1])][::-1] if 0 else [[pb[0][0], 0, pb[0][2]]]])); rec = Fb.poly(np.vstack([c['rec'], [[c['rec'][-1][0], -30, c['rec'][-1][2]], [c['rec'][0][0], -30, c['rec'][0][2]]]])).buffer(-7); e2 = Fb.d(ie); e2 = np.vstack([e2[0] + A(0, 60), e2, e2[-1] - A(0, 60)]); sg = 1 if (Fb.d(np.array([[-3460, 600, 500.]]))[0] - e2[4])[0] > 0 else -1; outr = Polygon(np.vstack([e2, e2[-1] + A(sg * 600, 0), e2[0] + A(sg * 600, 0)])).buffer(0)
+    lampr = big(rec & outr); hole = Fb.poly(np.vstack([pr, [[pr[-1][0], -40, pr[-1][2]], [pr[0][0], -40, pr[0][2]]]])).buffer(5); gar = big(rec - outr.buffer(1.) - hole); s2 = Fb.d(L['in_split']); cut2 = LineString(np.vstack([s2[0] - unit(s2[3] - s2[0]) * 80, s2, s2[-1] + unit(s2[-1] - s2[-4]) * 80])); pc = sorted(ssplit(lampr, cut2).geoms, key=lambda x: -x.centroid.y); rv = rnd(Fb.poly(L['rev_lens']), 6)
+    B = [(panel(Fb.lift(pc[0].buffer(-.25)), gap=0., off=-1.4, t=2.6, hem=9., r=2., holes=[(Fb.lift(rv.buffer(.5)), 4., 0.)]), 'lens_orange'), (panel(Fb.lift(pc[1].buffer(-.25)), gap=0., off=-1.4, t=2.6, hem=9., r=2.), 'lens_red'), (panel(Fb.lift(rv), gap=0., off=-1., t=2.6, hem=8., r=0.), 'lens_clear'), (panel(Fb.lift(lampr.buffer(-3)), gap=0., off=-13., t=1.2, hem=1.2, r=0.), 'plastic_white')]; part('shl.inlamp', 'Boot lid lamp with reversing light, {S}', B, LAM, lr=True, mot='boot', src='P', note=SHAPE, pg=797)
+    gl = Fb.lift(gar); gx = gl[gl[:, 1] > .8]; i = int(np.argmax(np.linalg.norm(np.diff(np.vstack([gx, gx[:1]]), axis=0), axis=1))); gx = np.roll(gx, -i - 1, 0); gx = np.vstack([[gx[0][0], 0, gx[0][2]], gx, [gx[-1][0], 0, gx[-1][2]]]); part('shl.garnish', 'Boot lid centre garnish', [(panel(gx, gap=0., off=-1.4, t=2.6, hem=9., r=2., half=True), 'lens_smoke')], REA, mot='boot', **P_)
+    k = K.on(np.array([[-3475, -211, 570.]]) * [1, -1, 1])[0]; Fk = onskin(k); part('shl.bootlock', 'Boot lock cylinder', (tub(26, 13, 6, (0, 0, -3), c=1.2) + cyl(13, 5, (0, 0, -4)) - box(1.6, 8, 4, (0, 0, 1))).xf(mirror('y') @ Fk), REA, 'steel_black', mot='boot', src='P')
+
+
+def grille(c):
+    K = skin(); L = K.L; gl, hf = c['q']['gopen']; hf = hf if abs(hf[0][1]) < abs(hf[-1][1]) else hf[::-1]; z0, zt = gl[0][2], hf[0][2] - 7; n = 7; p = (zt - z0) / n; ys = np.linspace(0, 372, 32); B = []
+    op = np.vstack([np.c_[gl[:, 1], gl[:, 2]], np.c_[hf[::-1, 1], hf[::-1, 2] - 5]]); op = Polygon(np.vstack([op, op[::-1] * [-1, 1]])).buffer(0); op = big(op.buffer(-1.6)); clip = ext(np.array(op.exterior.coords)[:-1], 400, (400, 0, 0), 'x', x='y')
+    hz = lambda y: np.interp(y, hf[:, 1], hf[:, 2]); hx = [(-1.2, -1.5), (0, 0), (-1.2, 2.2), (-22, 12), (-24, 11), (-23, 8.8)]
+    for k in range(n): z = hz(ys) - 7 - (k + .62) * p; X = K.front(ys, z); ok = ~np.isnan(X[:, 0]); B.append(sect(mirr(X[ok] - A(5.5, 0, 0)), hx))
+    for y in (-255, -150, 150, 255): B.append(box(26, 2.4, 160, (K.front(np.array([abs(y)]), np.array([340.]))[0][0] - 27, y, 340)))
+    part('shl.grille', 'Radiator grille', U(B) & clip, FRO, 'plastic_black', **P_); F = onskin((735, 0, 345)); F[:3, 3] += F[:3, 2] * -3; part('shl.emblem_f', 'Front emblem', emblem(72, 58, F), TRI, 'steel_chrome', src='P')
+    B = []; se = rrect(26, 13, 4, -12, 0)[0]
+    for n_ in ('bar1', 'bar2'):
+        P = resample(L[n_], 24.); P = P if P[0][1] < P[-1][1] else P[::-1]; B.append(sect(mirr(P - A(2, 0, 6)), se))
+    lo = L['low_side']; w = Polygon(np.r_[c['q']['low'][:, 1:], c['q']['low'][::-1, 1:] * [-1, 1]]).buffer(0); cl = ext(np.array(big(w.buffer(-1.4)).exterior.coords)[:-1], 300, (600, 0, 0), 'x', x='y'); part('shl.lowgrille', 'Front bumper lower grille bars', U(B) & cl, FRO, 'body_paint', **P_)
+    W, H = 520., 110.; xz = 829.; Fp = np.eye(4); Fp[:3, :3] = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]]); Fp[:3, 3] = (xz, 0, 206); hold = ext([(-W / 2 - 4, -H / 2 - 4, 8), (W / 2 + 4, -H / 2 - 4, 8), (W / 2 + 4, H / 2 + 4, 8), (-W / 2 - 4, H / 2 + 4, 8)], 3, (0, 0, -3.2)).xf(Fp) + U([box(22, 40, 60, (xz - 13, y, 200)) for y in (-90, 90)]); pl = ext([(-W / 2, -H / 2, 7), (W / 2, -H / 2, 7), (W / 2, H / 2, 7), (-W / 2, H / 2, 7)], 1.2); part('shl.plate_f', 'Number plate 520 x 110 with holder', [(hold, 'plastic_black'), (pl.xf(Fp), 'plate_white'), (slab(word('mazda 323', 64, 9.5, slant=0), .5, Fp @ T(0, 0, 1.2)), 'plastic_black')], TRI, src='C')
+
+
+def glazing(c):
+    K = skin(); L = K.L; q = c['q']; cw = L['cowl']; cw = cw if abs(cw[0][1]) < 5 else cw[::-1]; ws = L['ws_side']; ws = ws if ws[0][2] < ws[-1][2] else ws[::-1]; wt = L['ws_top']; wt = wt if abs(wt[0][1]) < 5 else wt[::-1]
+    up = K.on(cw * [1, .97, 1] + A(-58, 0, 34)); sd = part_of(ws, up[-1], ws[-1]); up[-1] = sd[0]; up[0, 1] = 0; wl = chain(up, sd, wt[::-1])
+    part('shl.windscreen', 'Windscreen, laminated 5.4 mm', panel(wl, gap=5., hem=5.4, t=5.4, off=-3., r=26., half=True), GLA, 'glass_tint', **P_)
+    F = Flat(wl); gw = F.poly(np.vstack([wl, wl[::-1] * [1, -1, 1]])); hol = F.lift(big(gw.buffer(-34)).buffer(-22).buffer(22)); hh = hol[hol[:, 1] > 2]; i = int(np.argmax(np.linalg.norm(np.diff(np.vstack([hh, hh[:1]]), axis=0), axis=1))); hh = np.roll(hh, -i - 1, 0); hh = np.vstack([[hh[0][0], 0, hh[0][2]], hh, [hh[-1][0], 0, hh[-1][2]]])
+    part('shl.frit_f', 'Windscreen black border', panel(wl, gap=6., hem=.5, t=.5, fold=.12, off=-8.5, r=26., half=True, holes=[(hh, .5, 0.)]), GLA, 'plastic_black', **P_); part('shl.wsmould', 'Windscreen moulding', seal(chain(sd, wt[::-1]), 9., 5., off=-1., half=True, side=0.), TRI, 'rubber', **P_)
+    low = chain(cw, part_of(ws, cw[-1], up[-1]), up[::-1]); cg = panel(low, gap=2., off=-15., t=2.4, hem=9., r=8., half=True); part('shl.cowlgrille', 'Cowl grille', cg, TRI, 'plastic_black', src='P', note=SHAPE, pg=705)
+    rl = q['rear'] = chain(L['rg_top'], L['rg_side'], L['rg_bot']); part('shl.rearglass', 'Rear window, 4 mm', panel(rl, gap=5., hem=4., t=4., off=-3., r=30., half=True), GLA, 'glass_tint', **P_); F = Flat(rl); g = F.poly(np.vstack([rl, rl[::-1] * [1, -1, 1]])); hl = F.lift(rnd(big(g.buffer(-36)), 30)); hh = hl[hl[:, 1] > 2]; i = int(np.argmax(np.linalg.norm(np.diff(np.vstack([hh, hh[:1]]), axis=0), axis=1))); hh = np.roll(hh, -i - 1, 0); hh = np.vstack([[hh[0][0], 0, hh[0][2]], hh, [hh[-1][0], 0, hh[-1][2]]])
+    part('shl.frit_r', 'Rear window black border', panel(rl, gap=6., hem=.5, t=.5, fold=.12, off=-7.1, r=30., half=True, holes=[(hh, .5, 0.)]), GLA, 'plastic_black', **P_); part('shl.rgmould', 'Rear window moulding', seal(chain(L['rg_top'], L['rg_side'], L['rg_bot']), 9., 5., off=-1., half=True), TRI, 'rubber', **P_)
+    gi = big(g.buffer(-44)); x0, y0, x1, y1 = gi.bounds; H = []
+    for y in np.linspace(y0 + 22, y1 - 14, 13): ln = big(gi & LineString([(x0 - 5, y), (x1 + 5, y)])); a, b = np.array(ln.coords)[[0, -1]]; pts = np.linspace(a, b, 40); O = F.c + pts[:, :1] * F.u + pts[:, 1:] * F.v; m = np.where(O[:, 1:2] < 0, [1, -1, 1], [1, 1, 1]); X, N = K.cast((O + F.n * 400) * m, -F.n); ok = ~np.isnan(X[:, 0]); X, N = (X * m)[ok], (N * m)[ok]; X = X - N * 7.25; tt = np.gradient(X, axis=0); tt /= np.linalg.norm(tt, axis=1)[:, None]; bb = np.cross(N, tt); H.append(S(rings([X[i] + np.outer([-.5, .5, .5, -.5], bb[i]) + np.outer([-.12, -.12, .12, .12], N[i]) for i in range(len(X))])))
+    part('shl.heater', 'Rear window heating wires', U(H), GLA, 'copper', src='P')
+
+
+def trim(c):
+    K = skin(); L = K.L; q = c['q']; BL = 'plastic_black'
+    # mirrors
+    m = Cast((-790, 742, 628), (-600, 975, 800), 2.2); m.box(92, 196, 132, (-700, 862, 714), 34); m.ell(120, 214, 146, (-694, 862, 714), k=26); m.cap((-664, 784, 668), (-690, 830, 690), 58, 74, k=30); m.plane((-.985, .17, 0), 745 * .985 + 862 * .17 - 4, k=3); hs = m.mesh(tol=.12); Fm = frame((-.985, .17, 0), (0, 1, 0), (-746.5, 862, 714)); gl = ext([(-88, -56, 26), (88, -56, 26), (88, 56, 34), (-88, 56, 34)], 3, (0, 0, -1.2)).xf(Fm); hs = hs - ext([(-90, -58, 27), (90, -58, 27), (90, 58, 35), (-90, 58, 35)], 40, (0, 0, -5)).xf(Fm); part('shl.mirror', 'Outside mirror, {S}', [(hs, BL), (gl, 'mirror')], TRI, lr=True, mot='door1{s}', src='P', note='Size and place from two photographs, about ±10 mm.', pg=706)
+    # repeaters, nozzles, antenna, badges
+    F = onskin((-347, 822, 460), (1, 0, 0)); part('shl.repeater', 'Side repeater, {S}', [(rev([(0, 9), (9, 8.4), (16, 5.5), (19.5, 0), (18, -2), (0, -2)]).xf(F @ np.diag([.72, 1.35, 1, 1])), 'lens_orange')], LAM, lr=True, src='P')
+    nz = K.on(np.array([[-79, 146, 624.]]))[0]; F = onskin(nz, (1, 0, 0)); part('shl.nozzle', 'Washer nozzle, {S}', Cast((-14, -10, -4), (14, 10, 12), .8).box(22, 13, 9, (0, 0, 2), 4).mesh().xf(F) + cyl(5, 30, tuple(nz), (0, 0, -1)), TRI, BL, lr=True, mot='hood', src='P')
+    F = onskin((-1096, 556, 1055), (1, 0, 0)); part('shl.antenna', 'Pillar antenna, retracted', [(Cast((-16, -26, -4), (16, 26, 12), 1.).box(18, 40, 12, (0, 0, 1), 6).mesh().xf(F), BL), (pipe([(0, -6, 4), (0, -14, 22), (0, -40, 40)], 3.2, Rb=20).xf(F), 'steel_chrome')], TRI, src='P')
+    F = onskin((-3470, 0, 663)); F[:3, 3] += F[:3, 2] * -1; part('shl.emblem_r', 'Rear emblem', emblem(74, 58, F), TRI, 'steel_chrome', mot='boot', src='P'); FR = lambda p: onskin(p)
+    F = FR((-3466, 383, 396)); part('shl.badge323', 'Badge "323"', slab(word('323', 24, 5.2), 2.6, F @ T(0, 0, -.4)), TRI, 'steel_chrome', mot='boot', src='P'); F = mirror('y') @ FR((-3466, 372, 396)) @ np.diag([-1., 1, 1, 1]); part('shl.badgemz', 'Badge "mazda"', slab(word('mazda', 30, 4.2), 2.4, F @ T(0, 0, -.4)), TRI, 'steel_chrome', mot='boot', src='P')
+    # wipers, parked for a left-hand-drive car
+    cw = L['cowl']; cw = mirr(cw)
+    def wip(y0, y1, yb0, yb1):
+        at = lambda y, u, h: (lambda P, N: (P + N * h)[0] * (1 if y >= 0 else A(1, -1, 1)))(*[(lambda X: (X, K.nor(X)))(K.on(np.array([[np.interp(y, cw[:, 1], cw[:, 0]) - u * .86, abs(y), np.interp(y, cw[:, 1], cw[:, 2]) + u * .5]])))][0])
+        pv = at(y0, 34, -2); arm = pipe([at(y0, 34, 14), at(y0 + 60, 48, 17), at((y0 + y1) / 2, 64, 15), at(y1, 72, 14)], 9, Rb=60, n=10); bl = [at(y, 72 + 10 * (y - y1) / 400, 8.) for y in np.linspace(yb0, yb1, 16)]; bw = [at(y, 72 + 10 * (y - y1) / 400, 1.6) for y in np.linspace(yb0, yb1, 16)]; return arm + cyl(24, 20, tuple(at(y0, 34, 0)), tuple(unit(at(y0, 34, 14) - at(y0, 34, 0))), c=3), pipe(bl, 7, Rb=300, n=8), pipe(bw, 4.4, Rb=300, n=8), tuple(at(y0, 34, 21)), tuple(-unit(at(y0, 34, 14) - at(y0, 34, 0)))
+    for i, (n, a) in enumerate((('driver', (24, 320, 78, 588)), ('passenger', (-530, -258, -486, -36)))): X = wip(*a); part(f'shl.wiper_{n}', f'Wiper arm and blade, {n} side', [(X[0], 'steel_black'), (X[1], 'steel_black'), (X[2], 'rubber')], TRI, src='P', note='Parked position for a left-hand-drive car.'); bolt('N8b', X[3], X[4], (9.9, 13.7), TRI, n='Wiper arm nut')
+    # mud flaps
+    for id, n, x, y0, y1, zt, zb in (('f', 'Front', -352, 640, 812, 60, -150), ('r', 'Rear', -2990, 590, 770, 60, -165)):
+        w = y1 - y0; part(f'shl.mudflap_{id}', f'{n} mud flap, {{S}}', ext([(-w / 2, 0, 12), (w / 2, 0, 12), (w / 2 - 6, zb - zt, 26), (-w / 2 + 14, zb - zt, 26)], 4.5, (x, (y0 + y1) / 2, zt), (-1, 0, -.12), x='y'), TRI, 'rubber', lr=True, src='P', note='Accessory flaps as seen on European cars.')
 
 
 if __name__ == '__main__':

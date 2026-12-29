@@ -18,10 +18,16 @@ def cut(n, a=None, b=None, blend=120., h=10., s=0, pre=(), post=()):
     if len(post): Q = np.vstack([Q, np.asarray(post, float)])
     return rs(Q, h, s)
 def spl(*p, h=10.): return rs(np.array(p, float), h)
+# level lower edge of the front bumper: depth along the sight lines of the front photo is chosen so that the edge stays level
+from rays import NP as _NP, Ro as _Ro
+_c = _NP.cam[4]; _R = _Ro.from_rotvec(_c['c'][:3]).as_matrix(); _C4 = -_R.T @ _c['c'][3:] * 1000
+def level(P, z):
+    P = np.array(P, float); t = (z - _C4[2]) / (P[:, 2] - _C4[2]); Q = _C4 + (P - _C4) * t[:, None]; w = np.clip((640 - P[:, 1]) / 120, 0, 1)[:, None]; return P * (1 - w) + Q * w
+C['bump_bot'] = level(C['bump_bot'], -71.); BB0_ = level([[769, 0, -56]], -71.)[0]
 # ---- junctions
 J1, J2, J3, J4, J5 = A(530, 696, 386), A(-384, 700, 603), A(-1046, 531, 982), A(-2360, 492, 1009), A(-2912, 616, 702)
 J6, J7, J8 = A(-3432, 584, 605), A(-3453, 498, 390), A(-3461, 485, 358); SAIL, TIP = A(-493, 762, 560), A(-2527, 727, 680)
-BT0, HF0, CW0, WT0, RT0, RB0, PT0, TL0, RBB0, BB0 = A(736, 0, 241), A(703, 0, 366), A(-189, 0, 604), A(-1001, 0, 1000), A(-2322, 0, 1034), A(-3015, 0, 712), A(-3482, 0, 598), A(-3500, 0, 328), A(-3512, 0, 36), A(769, 0, -56)
+BT0, HF0, CW0, WT0, RT0, RB0, PT0, TL0, RBB0, BB0 = A(736, 0, 241), A(703, 0, 366), A(-189, 0, 604), A(-1001, 0, 1000), A(-2322, 0, 1034), A(-3015, 0, 712), A(-3482, 0, 598), A(-3500, 0, 328), A(-3512, 0, 36), BB0_*[1,0,1]
 AFa, AFb, ARa, ARb = A(385, 811, -38), A(-352, 800, -48), A(-2252, 789, -46), A(-3004, 742, -34); SLa, SLb = A(-340, 806, -8), A(-2261, 795, 6)
 N = {}
 def add(n, P, gap=1, crease=0., w=1.): N[n] = dict(p=np.round(np.asarray(P), 2).tolist(), gap=gap, crease=crease, w=w)
