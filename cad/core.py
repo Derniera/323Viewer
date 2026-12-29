@@ -176,6 +176,11 @@ class S:
     def __repr__(s): return f'S({s.m.num_tri()}t {np.round(s.bb().ravel(), 1).tolist()} {s.m.status()})'
 
 
+def main_part(s, f=.05):
+    """drops loose crumbs left by cuts: pieces smaller than f times the largest one"""
+    C = s.m.decompose(); v = max(c.volume() for c in C); K = [c for c in C if c.volume() > f * v]; return s if len(K) == len(C) else S(MF.batch_boolean(K, m3.OpType.Add), None, s.f)
+
+
 def U(*a):
     L = [x for y in a for x in (y if isinstance(y, (list, tuple)) else [y]) if x is not None]
     return S(MF.batch_boolean([x.m for x in L], m3.OpType.Add), ('U', [x.t for x in L]) if all(x.t for x in L) else None, [q for x in L for q in x.f])
@@ -555,7 +560,7 @@ def route(id, pts, D, a=2, b=2, frm=None, to=None):
     P = [[round(float(v), 2) for v in p] for p in pts]; RREQ[id] = dict(pts=P, D=D, a=a, b=b, F=PRE[-1].copy())
     if not ROUTES:
         f = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'reference', 'routes.json'); ROUTES.update(json.load(open(f)) if os.path.exists(f) else {}); ROUTES.setdefault('', 0)
-    r = ROUTES.get(id); return [tuple(p) for p in r['path']] if r and r['pts'] == P and not os.environ.get('RAWROUTES') else [tuple(p) for p in P]
+    r = ROUTES.get(id); return [tuple(p) for p in r['path']] if r and r['pts'] == P else [tuple(p) for p in P]
 
 
 class place:

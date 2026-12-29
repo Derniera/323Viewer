@@ -132,3 +132,47 @@
 - 5th STATUS: cad/pack.py -> viewer/data/*.js (gzip+base64; 20 MB, 1.75M unique / 2.37M scene tris, 716 parts, 570 bolts). Geometry fixes done. Viewer being written in Model/viewer/src (kin.js, materials.js, app.js, procedures.js, style.css) bundled with esbuild from Model/tools. Still render = accumulated dome light for AO/AA. Then: manual page images (webp) for referenced pages, STEP/STL export (cad/step.py), tests with headless Firefox, README.
 - FINAL STATUS (first release): viewer/index.html works offline (tested in headless Firefox on the Intel GPU: loads ~1.2 s, 36 fps whole car running, 43 fps engine). Steering re-solved with ground-projected angles: tie rod ball (-119.48, 656.18, 60), arm 120.3, tie rod 367 mm -> 39.8/33.0 deg in the viewer. Tyre sweep at full lock / +55 mm clear of all panels. 263+ STEP files (volume checked). README.md explains use, accuracy, rebuild.
 - Not verified on the real car: rear discs vs drums, ABS, A/C, clutch 200 vs 215 mm, gearbox F25M-R vs G25M-R, wheel size, distributor details, bolt lengths, all body panel shapes.
+
+## VERSION 2 (sedan body, drums, ABS, A/C)
+Everything above describes version 1; where it differs, this section counts.
+
+### Facts from the owner
+- Rear drum brakes, ABS and A/C are fitted. Gearbox code not read yet.
+- The 323 F has a longer nose than the sedan: use sedan references only for anything in the engine bay.
+
+### Engine position in the sedan (replaces "vehicle position (153, -128, 77)")
+- Camera of a sedan bay photo solved from the measured body lines (reference/bay/sedancam.py), engine placed in it (engsed*.py): crank axis (168, -137, 72), leaning back 10 deg. Uncertainty +-3 deg and +-30 mm along the car. Differential centre about 11 mm behind the wheel centres.
+
+### Outer body
+- reference/body: skin and panel lines measured from six photos of one BA/BH sedan (Wikimedia Commons, category Mazda 323 (BH)). Lines +-3 mm, free surface +-8 mm. DZ = 38 mm added for ride height.
+- m_shell.py = panels, lamps, glass, trim; m_shell2.py = what is behind them (bumper beams, hinges, locks, liners, door frames). Hinge points are estimated from the gaps.
+- Sill: the visible body ends at the rocker edge (three photos). Body sheet metal +-15 mm.
+
+### Rear drum brakes
+- Drum 200 mm, wear limit 201.5, 4x100, bore 55; shoes 192 x 35 x 4; wheel cylinder 19.05 (catalogue + manual p584-586). Backing plate bolts 46-66 Nm, drum screw 10-14, cable 19-25.
+- Rear strut: catalogue numbers in the source list; spring data as in version 1.
+
+### Corrections after the manual drawings
+- Thermostat housing stands out 31 mm from the gearbox end of the head (p98); the cover has one short bolt and one long bolt that also carries the oxygen sensor plug bracket.
+- Gearbox oil level plug is on the case, seen from the left wheel, ahead of the drive shaft (p395). Position +-30 mm.
+- Crossmember rear body bolts sit beside the bracket of the lower arm, not under it (p632).
+- No.3 mount bracket: four M12 bolts between the head bolts (x +-28 mm); real pattern not known, measure it.
+
+### Checks and tools (all in cad/)
+- route.py lays 51 hoses, pipes and cables with 2.5 mm clearance; keepouts() holds the space of steering shaft, springs and tyres.
+- trim.py cuts contact faces (reference/seats.json, learned by clash.py --seat) and the bolt holes (reference/drills.json, written by bolts.py --drill).
+- weld.py -> reference/weldnuts.json. Order after moving something: route.py, weld.py, bolts.py --drill, then bolts.py, clash.py, loose.py, poses.py.
+- poses.py needs the motion matrices of viewer/src/kin.js for the wanted positions as json; it is only for development.
+- State at release: 996 parts, 696 bolts and nuts + 116 weld nuts. bolts.py: nothing loose, no missing hole, nothing doubled. clash.py 20: 7 traces (cam lobes on lifters because lift is not applied at rest, rack teeth, splines). loose.py: all attached, all 114 line ends on something. poses.py, 46 positions: rubber parts and marks up to 0.9 mm.
+- Known and accepted: the bonnet stay brushes the reservoir hose (0.6 mm) when the bonnet starts to open.
+
+### Not verified on the car
+- Gearbox code, wheel type and covers, cam cover with 3 or 4 bolts along the front edge, front of 1994-96 or 1997, side protectors, high brake light, position of brackets and plugs marked as estimated, all bolt lengths.
+
+### Sources of version 2
+- Body: https://commons.wikimedia.org/wiki/Category:Mazda_323_(BH), sizes https://cararac.com/dimensions/mazda/323.html, https://cararac.com/spec/mazda/323/saloon-1994/
+- Radiator: https://cararac.com/radiators/mazda/323.html, https://www.autodoc.co.uk/nrf/2390297
+- Drum brakes: https://spareto.com/products/abe-brake-drum/c63007abe, https://spareto.com/products/ashika-brake-drum/56-03-300c, https://spareto.com/products/autofren-seinsa-accessory-kit-brake-shoes/d3972a
+- Dampers: https://spareto.com/products/trw-shock-absorber/jgm1027sr, https://spareto.com/products/kyb-shock-absorber/333184, https://spareto.com/products/monroe-shock-absorber/e4350, https://www.autodoc.co.uk/monroe/7436340, https://www.autodoc.co.uk/stark/7759889
+- Tie rod ends: https://www.autodoc.co.uk/ctr/13200984, https://www.autodoc.co.uk/kyb/19340640, https://www.pkwteile.de/moog/2043475, https://www.autodoc.de/fag/14461090, https://spareto.com/products/maxgear-tie-rod-end/69-0128, https://spareto.co.uk/products/monroe-tie-rod-axle-joint/l50207
+- Engine bay photos: drive2.ru (a.d-cd.net/UgAAAgCF2eA-1920.jpg, a.d-cd.net/fe34e46s-960.jpg, a.d-cd.net/c2e78a5s-480.jpg), drive.ru (a1.drive-data.ru/238c7acs-960.jpg, 178d4a1s-1920.jpg), cdn.izap24.ru 177152251

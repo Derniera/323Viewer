@@ -195,9 +195,9 @@ def main():
         for p in q['parts']:
             I = dict(p['info']); mass = sum(abs(geo[k][7]) / 1000 * RHO.get(re.match(r'[a-z]+', mats[geo[k][6]]).group(), 4) for k in G[(m, p['geo'])]); I = {a: b for a, b in I.items() if b not in (None, '') and a not in ('mach', 'cyl')}; I = {a: ([b] if a == 'pg' and isinstance(b, int) else b) for a, b in I.items()}
             parts.append(dict(id=p['id'], n=' '.join(p['name'].split()), s=p['sys'], g=G[(m, p['geo'])], m=[round(float(x), 5) for x in np.asarray(p['at'])[:3].T.ravel()], mot=p['mot'] or 'body', kg=round(mass / 1000, 3), vs=SEEN[len(parts)], **({'flex': p['flex']['b']} if p.get('flex') else {}), **{a: b for a, b in I.items() if a != 'hinge'}))
-    bolts = []
+    import bolts as chk; HOLD = iter(chk.holds()); bolts = []
     for m, q in D.items():
-        for b in q['bolts']: bolts.append([specs.index(b['spec']), [round(float(x), 4) for x in np.asarray(b['at'])[:3].T.ravel()], b['tq'], b['sys'], b['mot'] or 'body', ' '.join((b['n'] or 'Bolt').split()), b['pg']])
+        for b in q['bolts']: bolts.append([specs.index(b['spec']), [round(float(x), 4) for x in np.asarray(b['at'])[:3].T.ravel()], b['tq'], b['sys'], b['mot'] or 'body', ' '.join((b['n'] or 'Bolt').split()), b['pg'], *next(HOLD)])
     import kinconst; KIN = kinconst.const(D)
     M = dict(dirs=np.round(dirs(), 4).ravel().tolist(), mats=mats, geo=geo, parts=parts, specs=[dict(k=s, g=SP[s], **fasteners.info(s)) for s in specs], bolts=bolts, kin=KIN, dims={k: list(v) for k, v in DIM.items()}, built=time.strftime('%Y-%m-%d'), ver=version())
     for f in os.listdir(OUT): os.remove(os.path.join(OUT, f)) if f.endswith('.js') and f != 'extras.js' else None

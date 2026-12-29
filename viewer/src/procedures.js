@@ -94,7 +94,7 @@ export const PROCS = [
     { x: 'Remove the upper brackets and lift the radiator out of its lower rubbers.', rm: ['cool.radiator', 'cool.tank_u', 'cool.tank_l', 'cool.sides', 'cool.drain', 'cool.cap', 'cool.bracket*'], b: ['radiator bracket bolt'], pg: 97, tip: 'Core size 670 × 349 × 22 mm.' }] },
   { t: 'Thermostat', tools: '12 mm', v: [75, 22], hide: [...bay, 'bod.bay', 'int.hose', 'int.air*', 'int.maf', 'int.filter', 'int.resonance', 'ele.battery', 'ele.tray', 'ele.clamp', 'ele.cable*'], steps: [
     { x: 'Drain some coolant and pull the upper hose off the cover below the distributor.', rm: ['cool.hose_u'], pg: 98 },
-    { x: 'Undo the two bolts and take out cover, gasket and thermostat.', rm: ['cool.thermocover', 'cool.thermostat', 'cool.thermogasket'], b: ['thermostat cover bolt'], pg: [98, 99], tip: 'It opens at 83.5–89.5 °C. Fit the new one with the jiggle pin at the top.' }] },
+    { x: 'Undo the two bolts and take out cover, gasket and thermostat. The long bolt also holds the bracket of the oxygen sensor plug.', rm: ['cool.thermocover', 'cool.thermostat', 'cool.thermogasket', 'exh.o2bracket'], b: ['thermostat cover bolt'], pg: [98, 99], tip: 'It opens at 83.5–89.5 °C. Fit the new one with the jiggle pin at the top.' }] },
   { t: 'Exhaust, front to rear', tools: '17, 14, 12 mm', v: [60, -30], hide: ['bod.floor', 'bod.rear', 'bod.sill*', 'bod.splash*', 'whl.*'], steps: [
     { x: 'Main silencer: undo the two flange bolts and unhook the rubber hangers.', rm: ['exh.main', 'exh.main_in', 'exh.baffle*', 'exh.gasket3', 'exh.hanger3', 'exh.hanger4', 'exh.hanger2'], b: ['main silencer flange'], pg: 260 },
     { x: 'Centre pipe with presilencer: undo the spring joint behind the catalyst.', rm: ['exh.centre', 'exh.centre_in', 'exh.ring2', 'exh.springs2', 'exh.hanger1'], b: ['ball joint bolt, rear'], pg: 260 },
@@ -112,6 +112,10 @@ export const PROCS = [
   { t: 'Oil and filter', tools: '19 mm, filter wrench', v: [205, -14], hide: ['bod.floor', 'bod.rear', 'bod.sill*', 'bod.splash*', 'bod.bay'], steps: [
     { x: 'With the engine warm, undo the drain plug at the rear of the pan.', b: ['oil drain plug'], hl: ['eng.oilpan'], pg: 87, tip: 'New washer, 30–41 Nm.' },
     { x: 'Unscrew the filter behind the engine, above the right drive shaft.', rm: ['eng.oilfilter', 'eng.oilfilterseal'], pg: 87, tip: 'Oil the new gasket and tighten to 14–17 Nm. Fill 3.8 litres with filter change.' }] },
+  { t: 'Gearbox oil', tools: '24 mm, funnel with hose', v: [112, -16], hide: ['whl.*', 'bod.splash*', 'bod.wheelhouse*', 'bod.member.left', 'farm.*', 'fsus.*', 'fbrk.*', 'fsta.*', 'ste.t*', 'abs.*'], steps: [
+    { x: 'Stand the car level. Undo the oil level plug on the gearbox case, on the side of the left wheel. The oil should stand near the lower edge of the hole.', b: ['gearbox oil level'], hl: ['gbx.case'], pg: 395, tip: 'Position in the model estimated from the manual drawing (±30 mm).' },
+    { x: 'To change the oil, undo the drain plug at the bottom and let it run out. Fit it with a new washer.', b: ['gearbox drain plug'], hl: ['gbx.bell'], pg: 395 },
+    { x: 'Fill through the level plug hole until the oil reaches its lower edge, 2.68 l. Fit the plug with a new washer.', b: ['gearbox oil level'], hl: ['gbx.case'], pg: 395, tip: 'API GL-4 or GL-5, SAE 75W-90. Check that the gear lever finds every gear and look for leaks.' }] },
   { t: 'Spark plugs, leads, distributor cap', tools: '16 mm plug socket, screwdriver', v: [40, 42], hide: bay, steps: [
     { x: 'Pull the leads off at the rubber boots, one at a time.', rm: ['ign.lead*', 'ign.boot*'], pg: 375 },
     { x: 'Unscrew the plugs. Gap 1.0–1.1 mm.', rm: ['ign.plug*'], pg: 375, tip: '15–22 Nm. Firing order 1-3-4-2, cylinder 1 is at the belt side.' },

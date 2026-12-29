@@ -1,6 +1,7 @@
 """finds parts and hose or cable ends that touch nothing:   loose.py [largest gap in mm, default 1.2]
 1) every part must be joined to the car body through a chain of parts with gaps below the limit
-2) both ends of every hose, pipe and cable must sit on or in another part"""
+2) both ends of every hose, pipe and cable must sit on or in another part
+--pieces: every separate piece of a part counts on its own, so nothing can float inside a part either"""
 import sys, json, time, numpy as np, manifold3d as m3, asm, trim
 from concurrent.futures import ProcessPoolExecutor
 GAP = float(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1][0].isdigit() else 1.2; P = []
@@ -14,6 +15,15 @@ def prep():
         for k, b in enumerate(q['bolts']):  # a bolt joins what lies along it
             import fasteners; i = fasteners.info(b['spec']); L = max(6., float(i.get('length') or 6)); x = b['at'][:3, 3]; d = b['at'][:3, 2]; r = max(3., float(i.get('head') or 8) / 2); c = m3.Manifold.cylinder(L + 6, r, r, 12).translate((0, 0, -4)).transform(b['at'][:3, :4]); me = c.to_mesh(); v = np.asarray(me.vert_properties)[:, :3]
             P.append((f'bolt {b["n"]}', [(v.astype(np.float32), np.asarray(me.tri_verts))], np.eye(4), v.min(0), v.max(0)))
+
+
+def split(i):
+    """separate pieces of a part (None when it is one piece)"""
+    C = [c for m in man(i) for c in m.decompose() if c.volume() > 2]
+    if len(C) < 2: return None
+    o = []
+    for c in C: me = c.to_mesh(); v = np.asarray(me.vert_properties)[:, :3].astype(np.float32); o.append((v, np.asarray(me.tri_verts).astype(np.uint32), round(c.volume())))
+    return o
 
 
 MC = {}
@@ -61,7 +71,12 @@ def ends(job):
 
 
 if __name__ == '__main__':
-    t0 = time.time(); prep(); n = len(P); lo = np.array([p[3] for p in P]) - GAP; hi = np.array([p[4] for p in P]) + GAP; J = []
+    t0 = time.time(); prep()
+    if '--pieces' in sys.argv:
+        with ProcessPoolExecutor(7) as ex: R = list(ex.map(split, range(len(P)), chunksize=8))
+        Q = [(P[i], r) for i, r in enumerate(R)]; P.clear()
+        for p, r in Q: P.extend([p] if r is None else [(f'{p[0]}#{k + 1} ({w} mm³)', [(v, t)], np.eye(4), v.min(0), v.max(0)) for k, (v, t, w) in enumerate(r)])
+    n = len(P); lo = np.array([p[3] for p in P]) - GAP; hi = np.array([p[4] for p in P]) + GAP; J = []
     for i in range(n): c = np.where((lo[i] <= hi).all(1) & (hi[i] >= lo).all(1))[0]; c = c[c > i]; J.append((i, c.tolist()))
     if '--ends' in sys.argv: J = []
     with ProcessPoolExecutor(7) as ex: E = dict(ex.map(near, sorted(J, key=lambda j: -len(j[1])), chunksize=8))

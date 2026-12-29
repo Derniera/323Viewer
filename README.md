@@ -1,4 +1,4 @@
-# Mazda 323 S 1.8 16V (BA, BP-ZE, 84 kW), mechanical 3D model
+# Mazda 323 S 1.8 16V (BA sedan, BP-ZE, 84 kW), 3D model
 
 **Open `viewer/index.html`** with a double click (Firefox, Chrome or Edge). It works offline. Keep the folder complete.
 
@@ -6,10 +6,11 @@
 
 | Button | Use |
 |---|---|
-| Views at the top | Whole car, engine bay, engine, engine internals, gearbox, axles, exhaust, cooling, underbody |
-| Click a part | Name, size, weight, bolts on it with thread, spanner and torque, manual page, notes field |
+| Views at the top | Whole car, engine bay, chassis, engine, internals, gearbox, axles, exhaust, cooling, underbody |
+| Outer body, Frame | Solid, see-through or off. `Open` moves bonnet, boot, doors and fuel lid. Paint colours are at the top |
+| Click a part | Name, size, weight, the bolts on it with thread, spanner and torque, manual page, notes field |
 | Parts / Bolts | Search all parts, search all bolts, colour bolts by spanner size |
-| Repairs | 24 step-by-step guides in the order of your service manual |
+| Repairs | 29 step-by-step guides in the order of your service manual |
 | Explode, Section | Pull the car apart, or cut through it in three directions |
 | Measure | Click two holes, edges or faces. Holes snap to their centre and show the diameter |
 | Drive | Run the engine slowly, select gears, press the clutch, steer, compress the suspension |
@@ -25,15 +26,18 @@ Every part shows where its size comes from.
 |---|---|---|
 | Factory manual / Mazda data / Catalogue | Published number | Directly |
 | Derived | Calculated from known numbers (e.g. steering arm from rack stroke and steering angles) | Usually within a few mm |
-| Measured from photos | Scaled from square-on photos of the real part | About 0.5 mm for gaskets, 1 to 5 mm for castings |
+| Measured from photos | Scaled from square-on photos of the real part, or from solved camera positions | About 0.5 mm for gaskets, 1 to 5 mm for castings, 3 mm for body gaps, 8 mm for the free body surface |
 | Estimated | Right place, right kind of shape | **Measure on the car before you make a part** |
 
 Things to know:
 
+- The equipment follows your car: rear drum brakes, ABS, air conditioning, left-hand drive. The gearbox is modelled as F25M-R until you have read the code on it.
 - Your manual is the US 1996 Protege edition. Engine internals are not in it; they come from Mazda data for the same BP engine in the MX-5 1.8.
 - Torques are from the manual. Thread sizes follow from the torque class and Mazda practice, bolt lengths are estimated. Check your bolt before you buy one.
-- The body panels are boundaries placed around the known mounting points. They were shaped so that nothing touches at full steering lock and full suspension travel.
-- Worth checking on your car, because versions differ: rear discs or drums, ABS, air conditioning, wheel size, gearbox code (F25M-R assumed), clutch size (200 mm for the BA 1.8 16V in European catalogues, 215 mm in an Australian one).
+- Every bolt sits on something and screws into something, but the exact position of bracket bolts on block, gearbox and body is estimated unless the part says otherwise.
+- The outer body was measured from photos of a sedan (length within 1 mm, width within 11 mm of the catalogue). The sheet metal behind it is a boundary around the known mounting points, about ±15 mm.
+- The engine sits 10° leaned back, within about ±3° and ±30 mm. This decides how much room you have to the radiator and the firewall, so measure there first.
+- Clutch size differs between catalogues: 200 mm for the European BA 1.8 16V, 215 mm in an Australian one.
 
 ## Designing your own part
 
@@ -43,13 +47,34 @@ Things to know:
 
 STEP files are in `export/step/`. Castings and pressings have no STEP file, only STL.
 
+## Versions
+
+The folder is a git repository. Each release has a tag, with your changes in between.
+
+    git tag                       # v1.0  v2.0
+    git log --oneline             # what changed
+    git switch -c my-change       # try something without touching the release
+    git switch --detach v1.0      # go back to an old version, then ./rebuild.sh
+
+Rebuilt files (`build`, `viewer/data`, `export`), the Python packages and the scanned manual pages are not in git. In a fresh copy run `./setup.sh` once, then `./rebuild.sh`.
+
 ## Changing the model
 
 Dimensions are in `cad/dims.py`, mounting points in `cad/layout.py`, the parts in `cad/m_*.py`.
 
-    ./rebuild.sh         # new geometry and viewer data, under a minute
-    ./rebuild.sh step    # also the STEP files, about two minutes
+    ./rebuild.sh         # new geometry and viewer data, about three minutes
+    ./rebuild.sh step    # also the STEP files, about two minutes more
 
-The hidden folder `.venv` (0.9 GB) and `build` are only needed for rebuilding.
+After you move something, run these from `cad/` with `../.venv/bin/python`:
 
-`cad/clash.py` lists parts that run into each other. Sources and working notes are in `reference/NOTES.md`, the searchable text of the manual in `reference/manual_text/`.
+| Tool | What it does |
+|---|---|
+| `route.py [name ...]` | Lays hoses, pipes and cables again so they clear everything |
+| `weld.py` | Puts weld nuts behind sheet metal where a bolt needs one |
+| `bolts.py --drill` | Cuts bolt holes and spot faces into the parts |
+| `bolts.py` | Lists bolts that sit loose, screw into nothing or run into something |
+| `clash.py` | Lists parts that run into each other |
+| `loose.py` | Lists parts that are attached to nothing and line ends that go nowhere |
+| `poses.py` | The same as `clash.py` for steering, suspension, engine and opening panels in motion |
+
+Sources and working notes are in `reference/NOTES.md`, how the body was measured in `reference/body/README.md`, the searchable text of the manual in `reference/manual_text/`.

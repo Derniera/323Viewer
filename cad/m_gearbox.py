@@ -45,7 +45,7 @@ def housings():
     w = Cast(lo, hi, h); w.box(420, 11, 400, (0, Y(121.9), 0), 3); w2 = Cast(lo, hi, h); w2.cyl(240, 24, (0, Y(104), 0), 'y', r=2); w.D = np.maximum(w.D, w2.D); v.cutby(w, 2)
     for P, D in ((IN, 74), (OU, 86)): 
         t = Cast(lo, hi, h); t.cyl(D, 22, ax_at(P, 117 if P == IN else 100), 'y', r=2); v.cutby(t, 3); t = Cast(lo, hi, h); t.cyl(D + 6, 30, ax_at(P, 304.6), 'y', r=2); v.cutby(t, 3)
-    v.box(300, 3, 300, (0, Y(334), 0), 0) if False else None
+    w3 = Cast(lo, hi, h); w3.box(300, 11, 300, (-20, Y(321.5), -30), 3); v.cutby(w3, 2)  # end wall that carries the bearings
     c.cutby(v); b = c.mesh(tol=.24).cut('-y', -YR).cut('y', Y(327))
     X = [cyl(66, 300, ax_at(IN, 90), 'y', lab='input shaft bore') & box(400, 60, 400, (0, Y(126), 0)), cyl(28, 60, ax_at(IN, 95), 'y'), cyl(62, 24, ax_at(IN, 304), 'y', lab='bearing seat 62'), cyl(72, 21, ax_at(OU, 98), 'y', lab='bearing seat 72'), cyl(72, 24, ax_at(OU, 304), 'y', lab='bearing seat 72'), cyl(80, 26, ax_at(DF, 28), 'y', lab='diff bearing 80'), cyl(80, 26, ax_at(DF, 148), 'y', lab='diff bearing 80'), cyl(56, 60, ax_at(DF, -2), 'y', lab='seal seat 56'), cyl(56, 60, ax_at(DF, 160), 'y', lab='seal seat 56')]
     X += [cyl(12.6, 60, (x, YR - 1, z), 'y', lab='M12 to engine') for x, z in BOLT_H] + [cyl(10.6, 60, (x, YR - 1, z), 'y', lab='M10 to engine') for x, z in BOLT_L] + [cyl(26, 60, (x, Y(17), z), 'y') for x, z in BOLT_H] + [cyl(22, 60, (x, Y(17), z), 'y') for x, z in BOLT_L]

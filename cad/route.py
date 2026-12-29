@@ -95,7 +95,7 @@ def keepouts():
 
 
 def main(only):
-    t0 = time.time(); os.environ['RAWROUTES'] = '0'; D = asm.load(asm.MODS); R = {}
+    t0 = time.time(); D = asm.load(asm.MODS); R = {}
     old = json.load(open(OUT)) if os.path.exists(OUT) else {}
     for q in D.values(): R.update(q['routes'])
     ids = set(R); isr = lambda p: p['id'] in ids or p['geo'] in ids or p['id'][:-2] in ids; T = []

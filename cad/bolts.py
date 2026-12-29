@@ -9,7 +9,7 @@ bolts.py --drill   finds every place where a shank or a head goes into a part an
 import sys, re, json, time, numpy as np, manifold3d as m3, asm, fasteners, trim
 from concurrent.futures import ProcessPoolExecutor
 P, B, MC = [], [], {}
-SKIP = ('.hose', '.pipe', '.wire', 'cable', '.lead', '.line_', '.belt', 'timingbelt', 'fuel.filler', '.breather', 'heater', '.duct', 'cool.thermostat', 'whl.')  # never drilled: these have to be moved
+SKIP = ('.hose', '.pipe', 'rackpipe', '.wire', 'cable', '.lead', '.line_', '.belt', 'timingbelt', 'fuel.filler', '.breather', 'heater', '.duct', 'cool.thermostat', 'whl.')  # never drilled: these have to be moved
 
 
 def prep(drill=True):
@@ -40,6 +40,7 @@ def one(k):
         for j in near:
             for s in man(j):
                 c = hd ^ s; v = c.volume()
+                if kind == 'FN' and 'pipe' in P[j][0]: continue  # the pipe ends in its flare nut
                 if v > (12 if kind != 'WD' else .2 * hd.volume()) and thick(c) > .6: o.append(('head', v, P[j][0]))
     if L > 4 and kind != 'CP':
         r = (d - 1.3 * float(re.search(r'× ([\d.]+)', i['thread']).group(1))) / 2 - .35 if '×' in (i.get('thread') or '') else d / 2 - .4; core = at(m3.Manifold.cylinder(L - .8, r, r, 16).translate((0, 0, .4)))
@@ -66,7 +67,7 @@ def drill(a):
     k, nuts = a; b = B[k]; i = fasteners.info(b['spec']); kind = re.match('[A-Z]+', b['spec']).group(); F = b['at']; x, u = F[:3, 3], F[:3, 2]; L = float(i.get('length') or 0); q = re.search(r'\d+(\.\d+)?', i.get('thread') or ''); d = float(q.group()) if q else 3.; h = float(i.get('head') or 1.6 * d); o = []
     if kind in ('CP', 'WA'): return o
     p = float(re.search(r'× ([\d.]+)', i['thread']).group(1)) if '×' in (i.get('thread') or '') else 1.; lo, hi = np.minimum(x - u * d, x + u * L) - h, np.maximum(x - u * d, x + u * L) + h
-    near = [j for j in range(len(P)) if (P[j][3] < hi).all() and (P[j][4] > lo).all() and (not any(s in P[j][0] for s in SKIP) or 'cableplate' in P[j][0])]; m = solid(b); at = lambda s: s.transform(F[:3, :4]); hd = at(m.trim_by_plane((0, 0, -1), .03)); hv = hd.volume(); hb = m.trim_by_plane((0, 0, -1), .03).bounding_box()
+    near = [j for j in range(len(P)) if (P[j][3] < hi).all() and (P[j][4] > lo).all() and not any(s in P[j][0] for s in SKIP)]; m = solid(b); at = lambda s: s.transform(F[:3, :4]); hd = at(m.trim_by_plane((0, 0, -1), .03)); hv = hd.volume(); hb = m.trim_by_plane((0, 0, -1), .03).bounding_box()
     if kind not in ('ST', 'WD') and hv > 0:
         for j in near:
             for nb, s in enumerate(man(j)):
@@ -91,6 +92,42 @@ def drill(a):
     return o
 
 
+def hold(a):
+    """which parts a fastener belongs to -> ([under the head], [threaded into], [passed through]) as part numbers"""
+    k, nuts = a; b = B[k]; i = fasteners.info(b['spec']); kind = re.match('[A-Z]+', b['spec']).group(); F = b['at']; x, u = F[:3, 3], F[:3, 2]; L = float(i.get('length') or 0); q = re.search(r'\d+(\.\d+)?', i.get('thread') or ''); d = float(q.group()) if q else 3.; h = float(i.get('head') or 1.6 * d)
+    lo, hi = np.minimum(x - u * d, x + u * L) - h, np.maximum(x - u * d, x + u * L) + h; near = [j for j in range(len(P)) if (P[j][3] < hi).all() and (P[j][4] > lo).all()]; at = lambda s: s.transform(F[:3, :4]); seat = []; W = []
+    if kind != 'ST': r = d * .75 if kind == 'WD' else h * .51; ring = at(m3.Manifold.cylinder(.6, r, r, 24)); g = sorted((min(ring.min_gap(s, 20) for s in man(j)), j) for j in near); seat = [j for v, j in g if v < .7] or [j for v, j in g[:1] if v < 6]
+    if L > 4:
+        wall = at(m3.Manifold.cylinder(L, d / 2 + 1.3, d / 2 + 1.3, 20) - m3.Manifold.cylinder(L + 2, d / 2 - .5, d / 2 - .5, 20).translate((0, 0, -1)))
+        for j in near:
+            r = [q for s in man(j) for q in pieces(wall ^ s, x, u)]
+            if r: W.append((min(q[0] for q in r), max(q[1] for q in r), j))
+    if not W: return seat, [], []
+    if kind == 'ST': n0 = np.mean(nuts) if nuts else 0.; tap = max(W, key=lambda q: abs((q[0] + q[1]) / 2 - n0))[2]
+    else: tap = None if nuts else max(W, key=lambda q: q[1])[2]
+    return [j for j in seat if j != tap or len(seat) == 1], [] if tap is None else [tap], sorted({q[2] for q in W} - set(seat) - {tap})
+
+
+def holds():
+    """hold() for all bolts in the order of the model; stored in build/ until something changes"""
+    prep(); f = asm.os.path.join(asm.B, 'holds.json'); import hashlib; g = hashlib.md5(open(__file__, 'rb').read())
+    for p in P: g.update(p[0].encode() + b''.join(v.tobytes()[::97] for v, _ in p[1]) + p[2].tobytes())
+    for b in B: g.update(b['spec'].encode() + b['at'].tobytes())
+    g = g.hexdigest(); o = json.load(open(f)) if asm.os.path.exists(f) else {}
+    if o.get('key') != g:
+        nut = nuts_()
+        with ProcessPoolExecutor(7) as ex: o = dict(key=g, h=list(ex.map(hold, [(k, nut(k)) for k in range(len(B))], chunksize=8)))
+        json.dump(o, open(f, 'w'))
+    return o['h']
+
+
+def nuts_():
+    X = np.array([b['at'][:3, 3] for b in B]); U = np.array([b['at'][:3, 2] for b in B]); LN = [float(fasteners.info(b['spec']).get('length') or 0) for b in B]; N = [k for k in range(len(B)) if re.match('(N|WD)', B[k]['spec'])]
+    def nut(k):  # nuts and weld nuts on this shank
+        w = X[N] - X[k]; s = w @ U[k]; r = np.linalg.norm(w - s[:, None] * U[k], axis=1); return [float(a) for a, b in zip(s, r) if -4 < a < LN[k] + 14 and b < 3]
+    return nut
+
+
 def write(ex, nut):
     R = {}; N = 0
     for r in ex.map(drill, [(k, nut(k)) for k in range(len(B))], chunksize=8):
@@ -105,9 +142,8 @@ def pair(a):
 
 
 if __name__ == '__main__':
-    t0 = time.time(); DR_ = '--drill' in sys.argv; prep(not DR_); only = [a.lower() for a in sys.argv[1:] if a != '--drill']; K = [k for k in range(len(B)) if not only or any(a in B[k]['n'].lower() for a in only)]; X = np.array([b['at'][:3, 3] for b in B]); U = np.array([b['at'][:3, 2] for b in B]); LN = np.array([float(fasteners.info(b['spec']).get('length') or 0) for b in B]); NUT = [k for k in range(len(B)) if re.match('(N|WD)', B[k]['spec'])]
-    def nut(k):  # nuts and weld nuts on this shank
-        w = X[NUT] - X[k]; s = w @ U[k]; r = np.linalg.norm(w - s[:, None] * U[k], axis=1); return [float(a) for a, b in zip(s, r) if -4 < a < LN[k] + 14 and b < 3]
+    t0 = time.time(); DR_ = '--drill' in sys.argv; prep(not DR_); only = [a.lower() for a in sys.argv[1:] if a != '--drill']; K = [k for k in range(len(B)) if not only or any(a in B[k]['n'].lower() for a in only)]; X = np.array([b['at'][:3, 3] for b in B]); U = np.array([b['at'][:3, 2] for b in B]); LN = np.array([float(fasteners.info(b['spec']).get('length') or 0) for b in B])
+    nut = nuts_()
     if DR_:
         with ProcessPoolExecutor(7) as ex: write(ex, nut)
         print(round(time.time() - t0, 1), 's'); sys.exit()

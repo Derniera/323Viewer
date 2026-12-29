@@ -67,7 +67,7 @@ def build():
     lever = pipe([(lx + 8, ly + 20, 416), (lx + 26, ly + 34, 416), (lx + 38, ly + 34, 413)], 7, Rb=8) + box(20, 18, 4, (lx + 42, ly + 34, 412), r=5)
     part('shl.hoodlock', 'Bonnet lock', [(pl + body - [cyl(7, 20, (lx + a, ly + b, 400), 'z', lab='M6') for a, b in ((-22, -40), (-22, 40), (22, -40))], 'steel_zinc'), (hook + lever + cyl(8, 30, (lx + 8, ly - 15, 419), 'y'), 'steel')], FRO, mot='body', pg=[652, 653], **E_)
     bolt('FB6x16', [(lx - 22, ly - 40, 410.9), (lx - 22, ly + 40, 410.9)], '-z', (7.9, 10.7), FRO, n='Bonnet lock bolt', pg=652); bolt('N6', (lx + 22, ly - 40, 410.9), '-z', (7.9, 10.7), FRO, n='Bonnet lock nut', pg=652)
-    zs_ = zu(lx, ly) + 1.; part('shl.hoodstriker', 'Bonnet striker', pipe([(lx - 2, ly - 25, zs_ - 2), (lx - 2, ly - 20, 426), (lx - 2, ly + 20, 426), (lx - 2, ly + 25, zs_ - 2)], 7.6, Rb=9) + box(76, 40, 2.4, (lx, ly, zs_ - 2.2), r=8), FRO, 'steel_zinc', mot='hood', pg=[650], **E_)
+    zs_ = zu(lx, ly) + 1.; part('shl.hoodstriker', 'Bonnet striker', pipe([(lx - 2, ly - 25, zs_ - 5), (lx - 2, ly - 20, 426), (lx - 2, ly + 20, 426), (lx - 2, ly + 25, zs_ - 5)], 7.6, Rb=9) + box(76, 66, 3., (lx, ly, zs_ - 5.), r=8), FRO, 'steel_zinc', mot='hood', pg=[650], **E_)
     # stay: rests across the radiator panel, stands up when the bonnet is open
     th = math.radians(OPEN['hood']); P0 = A(410., 556., 414.2); ry = 700.; hk = A(382., 552., 0); hk[2] = zu(382., 552.) - 9; d = hk - A(hx, 0, hz); up = A(hx + d[0] * math.cos(th) - d[2] * math.sin(th), hk[1], hz + d[0] * math.sin(th) + d[2] * math.cos(th)); ln = float(np.linalg.norm(up - P0)); e0 = unit(A(520., 566. - ln, 421.) - P0); e1 = unit(up - P0); ax_ = unit(np.cross(e0, e1)); ang = math.degrees(math.acos(np.clip(e0 @ e1, -1, 1)))
     side_ = unit(np.cross(e0, A(0, 0, 1))); part('shl.hoodstay', 'Bonnet stay', pipe([tuple(P0 - side_ * 0), tuple(P0 + e0 * (ln - 16)), tuple(P0 + e0 * (ln - 7) + A(0, 0, 8))], 7, Rb=9) + sph(11, tuple(P0)), FRO, 'steel_zinc', mot='stay', hinge=dict(stay=[P0.tolist(), ax_.tolist(), ang, 'hood'], hood=[list(PIV['hood']), [0, -1, 0], OPEN['hood'], 'hood'], boot=[list(PIV['boot']), [0, 1, 0], OPEN['boot'], 'boot'], **{f'door{k}{n}': [[PIV[f'door{k}'][0], sg * PIV[f'door{k}'][1], 300.], [0, 0, -sg], OPEN[f'door{k}'], 'doorF' if k == 1 else 'doorR'] for k in (1, 2) for n, sg in (('L', 1), ('R', -1))}, fuellid=fuel_hinge(L)), pg=[650], **E_)
@@ -84,12 +84,12 @@ def build():
     def pillar(xf_, dep, th_, zz, t=1.6):
         o, i = [], []
         for k, z in enumerate(zz):
-            x0, x1 = xf_(z); y0, y1 = side(x0, z) - dep, side(x1, z) - dep; ps = lambda e, dz: np.array([(x0 + e, y0 - e, z + dz), (x1 - e, y1 - e, z + dz), (x1 - e, y1 - th_ + e, z + dz), (x0 + e, y0 - th_ + e, z + dz)]); o.append(ps(0, 0)); i.append(ps(t, -1. if k == 0 else 1. if k == len(zz) - 1 else 0))
+            x0, x1 = xf_(z); y0, y1 = side(x0, z) - dep, side(x1, z) - dep; g_ = 1. if x1 > x0 else -1.; ps = lambda e, dz: np.array([(x0 + g_ * e, y0 - e, z + dz), (x1 - g_ * e, y1 - e, z + dz), (x1 - g_ * e, y1 - th_ + e, z + dz), (x0 + g_ * e, y0 - th_ + e, z + dz)]); o.append(ps(0, 0)); i.append(ps(t, -1. if k == 0 else 1. if k == len(zz) - 1 else 0))
         return lofted(o) - lofted(i)
     gb = L['b_gap']; gb = gb[np.argsort(gb[:, 2])]; xg = lambda z: float(np.interp(z, gb[:, 2], gb[:, 0])); gr = L['rq_gap']; gr = gr[np.argsort(gr[:, 2])]; xr = lambda z: float(np.interp(z, gr[:, 2], gr[:, 0]))
-    pa = pillar(lambda z: (-428., -500.), 72., 50., (46, 110, 175, 240, 320, 400, 470, 540, 600, 640)); part('shl.pillar_a', 'Hinge pillar, {S}', pa & us4, SB_, 'paint_body', mot='body', lr=True, **E_)
-    pb_ = pillar(lambda z: (xg(z) + 22., xg(z) - 52.), 58., 52., (46, 110, 175, 253, 358, 430, 464, 520, 564, 620, 654)); part('shl.pillar_b', 'Centre pillar, lower part, {S}', pb_ & us4, SB_, 'paint_body', mot='body', lr=True, **E_)
-    pc = pillar(lambda z: (xr(z) - 8., xr(z) - 62.), 44., 64., (316, 338, 356, 385, 420, 450, 481, 520, 560, 598, 650, 700)); part('shl.pillar_c', 'Rear door frame, {S}', (pc + box(34, 22, 46, (-2502, 706, 446), r=4)) & us4, SB_, 'paint_body', mot='body', lr=True, **E_)
+    pa = pillar(lambda z: (-428. if z < 530 else -448., -500.), 72., 50., (46, 110, 175, 240, 320, 400, 470, 540, 600, 640)); part('shl.pillar_a', 'Hinge pillar, {S}', pa & us4, SB_, 'paint_body', mot='body', lr=True, **E_)
+    pb_ = pillar(lambda z: (xg(z) + 20.5, xg(z) - 52.), 58., 52., (46, 110, 175, 253, 358, 430, 464, 520, 564, 620, 654)); part('shl.pillar_b', 'Centre pillar, lower part, {S}', pb_ & us4, SB_, 'paint_body', mot='body', lr=True, **E_)
+    pc = pillar(lambda z: (xr(z) - 8., xr(z) - 62.), 44., 64., (316, 338, 356, 385, 420, 450, 481, 520, 560, 598, 650, 700)); part('shl.pillar_c', 'Rear door frame, {S}', (pc + box(34, 44, 72, (-2508, 717, 413), r=4)) & us4, SB_, 'paint_body', mot='body', lr=True, **E_)
     for k, xt in ((1, -531.), (2, -1611.)):
         px, py, _ = PIV[f'door{k}']; xm = px + 46 if k == 1 else px + 42; dp = 72. if k == 1 else 58.
         for w, z, nm in (('u', 436., 'upper'), ('l', 175., 'lower')):
@@ -119,7 +119,7 @@ def build_rear(K, L, q, us4):
     # shield behind the rear wheel
     ar = L['arch_r']; ar = ar if ar[0][0] > ar[-1][0] else ar[::-1]; pr = big(Polygon(np.vstack([ar[:, [0, 2]], [(ar[-1][0], -140), (ar[0][0], -140)]])).buffer(-2.8))
     def fs(c): c.cyl(738, 420, (-2605, 545, 8), 'y', r=20); c.ext(np.asarray(pr.exterior.coords)[:-1], 250, (0, 900, 0), '-y', x='x', r=8, k=26)
-    part('shl.splash_r', 'Rear splash shield, {S}', cavity((-3060, 540, -30), (-2860, 880, 220), 6., fs, 1.7, U([box(400, 900, 200, (-2960, 700, -96)), box(400, 300, 600, (-2960, 408, 100)), box(400, 900, 400, (-2960, 700, 372))]), us4, tol=.4), STR, 'plastic_black', mot='body', lr=True, pg=[685], **E_)
+    part('shl.splash_r', 'Rear splash shield, {S}', main_part(cavity((-3060, 540, -30), (-2860, 880, 220), 6., fs, 1.7, U([box(400, 900, 200, (-2960, 700, -96)), box(400, 300, 600, (-2960, 408, 100)), box(400, 900, 400, (-2960, 700, 372))]), us4, tol=.4), .2), STR, 'plastic_black', mot='body', lr=True, pg=[685], **E_)
     # ---------------------------------------------------------------- boot lid: goose-neck hinges, balance springs, lock, seal
     px, _, pz = PIV['boot']; ya = 512.; zu = lambda x, y=ya: float(K.top(np.array([x]), np.array([y]))[0, 2]) - 14.8
     path = [(px, ya, pz), (px - 22, ya, pz - 66), (px - 78, ya, 478), (-2998, ya, 470), (-3034, ya, 560), (-3034, ya, zu(-3034) - 9), (-3172, ya, zu(-3172) - 9)]

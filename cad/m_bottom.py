@@ -77,7 +77,7 @@ def pin_ph(i): return 0 if i in (0, 3) else 180
 
 def crank():
     r = d.stroke / 2; L = []; wt = 22.2; mw = 24.
-    for k, y in enumerate(MB): L.append(cyl(d.main_j, mw + .4, (0, y - mw / 2 - .2, 0), 'y', lab='main journal'))
+    for k, y in enumerate(MB): L.append(cyl(d.main_j, mw + 2.8, (0, y - mw / 2 - 1.4, 0), 'y', lab='main journal'))
     for i, y in enumerate(CY):
         s = 1 if pin_ph(i) == 0 else -1; L.append(cyl(d.pin_j, mw - 1.9 + .4, (0, y - (mw - 1.9) / 2 - .2, s * r), 'y', lab='crankpin'))
         for sd in (-1, 1):
@@ -173,8 +173,8 @@ def trochoid(n, e, D): t = np.linspace(0, 2 * pi, n * 16, endpoint=False); r = D
 
 
 def flywheel():
-    f = rev([(0, 0), (41, 0), (41, 3), (118, 3), (136, 4), (136, 16), (134, 28), (112, 28), (104, 25), (66, 25), (60, 12), (41, 10), (0, 10)], lab='flywheel')
-    g = gear(110, 2.5, 11, a='z') - cyl(272, 30, (0, 0, -5)); X = [cyl(35, 40, (0, 0, -5), lab='pilot bearing 35')] + [cyl(12.4, 30, (29.5 * cosd(a), 29.5 * sind(a), -5), lab='flywheel bolt hole') for a in range(0, 360, 60)]
+    f = rev([(0, 0), (41, 0), (41, 3), (118, 3), (130, 4), (130, 15.1), (134, 15.1), (134, 28), (112, 28), (104, 25), (66, 25), (60, 12), (41, 10), (0, 10)], lab='flywheel')
+    g = gear(110, 2.5, 11, a='z') - cyl(260, 30, (0, 0, -5)); X = [cyl(35, 40, (0, 0, -5), lab='pilot bearing 35')] + [cyl(12.4, 30, (29.5 * cosd(a), 29.5 * sind(a), -5), lab='flywheel bolt hole') for a in range(0, 360, 60)]
     X += [cyl(6.8, 20, (121 * cosd(a), 121 * sind(a), 29), '-z', lab='M8x1.25 clutch cover') for a in range(30, 390, 60)] + [cyl(8, 14, (121 * cosd(a), 121 * sind(a), 29), '-z') for a in (0, 120, 240)] + [cyl(9, 30, (92 * cosd(a), 92 * sind(a), -2)) for a in (15, 195)]
     return f - X, g
 

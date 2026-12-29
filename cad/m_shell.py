@@ -56,7 +56,7 @@ def fender_flange(L):
     from m_body import strip, FLG
     h = L['hood_gap']; h = h[np.argsort(h[:, 0])]; f = np.array(FLG, float)[::-1]; o = []
     for x in np.linspace(-334, 364, 22):
-        yh, zh = np.interp(x, h[:, 0], h[:, 1]), np.interp(x, h[:, 0], h[:, 2]); yr, zr = np.interp(x, f[:, 0], f[:, 1]), np.interp(x, f[:, 0], f[:, 2]); s = strip([(yh + 3.2, zh - 5), (yh + 3.2, zh - 17), (yr + 8, zr + 2.2), (yr - 15, zr + 2.2)], .9); o.append(np.c_[np.full(len(s), x), s])
+        yh, zh = np.interp(x, h[:, 0], h[:, 1]), np.interp(x, h[:, 0], h[:, 2]); yr, zr = np.interp(x, f[:, 0], f[:, 1]), np.interp(x, f[:, 0], f[:, 2]); s = strip([(yh + 3.2, zh - 2.6), (yh + 3.2, zh - 17), (yr + 8, zr + 2.2), (yr - 15, zr + 2.2)], .9); o.append(np.c_[np.full(len(s), x), s])
     b = S(rings(o)); b = b if b.m.volume() > 0 else S(rings([p[::-1] for p in o])); return b - [cyl(7, 30, (x, np.interp(x, f[:, 0], f[:, 1]) - 5, np.interp(x, f[:, 0], f[:, 2]) - 12), 'z', lab='M6') for x in LY.FENX]
 
 
@@ -94,7 +94,8 @@ def build():
     for k, m, nm in ((1, 'd1', 'Front door'), (2, 'd2', 'Rear door')):
         F, g, w, sail = W[k]; wl = F.lift(w); fr = panel(q[f'f{k}'], gap=2., r=7., off=-5., hem=16., holes=[(wl, 10., 0.)]); hd = L['h_front' if k == 1 else 'h_rear']; FH = Flat(hd); hp = rnd(FH.poly(hd), 14); hl = FH.lift(hp)
         lower = panel(q[m], gap=2.05, r=6., hem=14., holes=[(hl, 9., 0.)])
-        part(f'shl.door{k}', f'{nm}, {{S}}', [(lower, BP), (fr, BP)], DOO, lr=True, mot=f'door{k}{{s}}', **P_)
+        bl_ = np.asarray(L['belt'], float); xf_ = np.asarray(q[f'f{k}'])[:, 0]; bl_ = bl_[(bl_[:, 0] < xf_.max() - 34) & (bl_[:, 0] > xf_.min() + 34)]; jo = plain(seal(bl_, 11., 2., off=-9.))  # joins the window frame to the door
+        part(f'shl.door{k}', f'{nm}, {{S}}', [(lower, BP), (fr, BP), (jo, BP)], DOO, lr=True, mot=f'door{k}{{s}}', **P_)
         part(f'shl.glass{k}', f'{nm} glass, {{S}}', panel(F.lift(w.buffer(8)), gap=0., hem=3.4, t=3.4, off=-15., r=0.), GLA, 'glass_tint', lr=True, mot=f'door{k}{{s}}', **P_)
         part(f'shl.run{k}', f'{nm} glass run channel, {{S}}', seal(F.lift(w.buffer(-1.)), 8., 8., off=-9., closed=True, step=17.), DOO, 'rubber', lr=True, mot=f'door{k}{{s}}', **P_)
         bp = part_of(L['belt'], [-690, 772, 612] if k == 1 else q['bu'][0] + A(-6, 0, 0), q['bu'][0] + A(8, 0, 0) if k == 1 else L['belt'][-1] + A(22, 0, 0)); part(f'shl.belt{k}', f'{nm} belt line moulding, {{S}}', seal(bp, 13., 8., off=-1.2, side=5. if bp[0][0] > bp[-1][0] else -5.), DOO, 'rubber', lr=True, mot=f'door{k}{{s}}', **P_)
@@ -202,7 +203,7 @@ def glazing(c):
 def trim(c):
     K = skin(); L = K.L; q = c['q']; BL = 'plastic_black'
     # mirrors
-    m = Cast((-790, 742, 628), (-600, 975, 800), 2.2); m.box(92, 196, 132, (-700, 862, 714), 34); m.ell(120, 214, 146, (-694, 862, 714), k=26); m.cap((-664, 784, 668), (-690, 830, 690), 58, 74, k=30); m.plane((-.985, .17, 0), 745 * .985 + 862 * .17 - 4, k=3); hs = m.mesh(tol=.12); Fm = frame((-.985, .17, 0), (0, 1, 0), (-746.5, 862, 714)); gl = ext([(-88, -56, 26), (88, -56, 26), (88, 56, 34), (-88, 56, 34)], 3, (0, 0, -1.2)).xf(Fm); hs = hs - ext([(-90, -58, 27), (90, -58, 27), (90, 58, 35), (-90, 58, 35)], 40, (0, 0, -5)).xf(Fm); part('shl.mirror', 'Outside mirror, {S}', [(hs, BL), (gl, 'mirror')], TRI, lr=True, mot='door1{s}', src='P', note='Size and place from two photographs, about ±10 mm.', pg=706)
+    m = Cast((-790, 742, 628), (-600, 975, 800), 2.2); m.box(92, 196, 132, (-700, 862, 714), 34); m.ell(120, 214, 146, (-694, 862, 714), k=26); m.cap((-664, 784, 668), (-690, 830, 690), 58, 74, k=30); m.plane((-.985, .17, 0), 745 * .985 + 862 * .17 - 4, k=3); hs = m.mesh(tol=.12); Fm = frame((-.985, .17, 0), (0, 1, 0), (-746.5, 862, 714)); gl = ext([(-88, -56, 26), (88, -56, 26), (88, 56, 34), (-88, 56, 34)], 3, (0, 0, -1.2)).xf(Fm); hs = hs - ext([(-90, -58, 27), (90, -58, 27), (90, 58, 35), (-90, 58, 35)], 40, (0, 0, -5)).xf(Fm); part('shl.mirror', 'Outside mirror, {S}', [(hs + cyl(70, 4.9, (0, 0, -6)).xf(Fm), BL), (gl, 'mirror')], TRI, lr=True, mot='door1{s}', src='P', note='Size and place from two photographs, about ±10 mm.', pg=706)
     # repeaters, nozzles, antenna, badges
     F = onskin((-347, 822, 460), (1, 0, 0)); part('shl.repeater', 'Side repeater, {S}', [(rev([(0, 9), (9, 8.4), (16, 5.5), (19.5, 0), (18, -2), (0, -2)]).xf(F @ np.diag([.72, 1.35, 1, 1])), 'lens_orange')], LAM, lr=True, src='P')
     nz = K.on(np.array([[-79, 146, 624.]]))[0]; F = onskin(nz, (1, 0, 0)); part('shl.nozzle', 'Washer nozzle, {S}', Cast((-14, -10, -4), (14, 10, 12), .8).box(22, 13, 9, (0, 0, 2), 4).mesh().xf(F) + cyl(5, 30, tuple(nz), (0, 0, -1)), TRI, BL, lr=True, mot='hood', src='P')
@@ -213,7 +214,7 @@ def trim(c):
     cw = L['cowl']; cw = mirr(cw)
     def wip(y0, y1, yb0, yb1):
         at = lambda y, u, h: (lambda P, N: (P + N * h)[0] * (1 if y >= 0 else A(1, -1, 1)))(*[(lambda X: (X, K.nor(X)))(K.on(np.array([[np.interp(y, cw[:, 1], cw[:, 0]) - u * .86, abs(y), np.interp(y, cw[:, 1], cw[:, 2]) + u * .5]])))][0])
-        pv = at(y0, 34, -2); arm = pipe([at(y0, 34, 14), at(y0 + 60, 48, 17), at((y0 + y1) / 2, 64, 15), at(y1, 72, 14)], 9, Rb=60, n=10); bl = [at(y, 72 + 10 * (y - y1) / 400, 8.) for y in np.linspace(yb0, yb1, 16)]; bw = [at(y, 72 + 10 * (y - y1) / 400, 1.6) for y in np.linspace(yb0, yb1, 16)]; return arm + cyl(24, 20, tuple(at(y0, 34, 0)), tuple(unit(at(y0, 34, 14) - at(y0, 34, 0))), c=3), pipe(bl, 7, Rb=300, n=8), pipe(bw, 4.4, Rb=300, n=8), tuple(at(y0, 34, 21)), tuple(-unit(at(y0, 34, 14) - at(y0, 34, 0)))
+        pv = at(y0, 34, -2); arm = pipe([at(y0, 34, 14), at(y0 + 60, 48, 17), at((y0 + y1) / 2, 64, 15), at(y1, 72, 14)], 9, Rb=60, n=10); bl = [at(y, 72 + 10 * (y - y1) / 400, 8.) for y in np.linspace(yb0, yb1, 16)]; bw = [at(y, 72 + 10 * (y - y1) / 400, 3.) for y in np.linspace(yb0, yb1, 16)]; return arm + cyl(24, 20, tuple(at(y0, 34, 0)), tuple(unit(at(y0, 34, 14) - at(y0, 34, 0))), c=3), pipe(bl, 7, Rb=300, n=8), pipe(bw, 5.4, Rb=300, n=8), tuple(at(y0, 34, 21)), tuple(-unit(at(y0, 34, 14) - at(y0, 34, 0)))
     for i, (n, a) in enumerate((('driver', (24, 320, 78, 588)), ('passenger', (-530, -258, -486, -36)))): X = wip(*a); part(f'shl.wiper_{n}', f'Wiper arm and blade, {n} side', [(X[0], 'steel_black'), (X[1], 'steel_black'), (X[2], 'rubber')], TRI, src='P', note='Parked position for a left-hand-drive car.'); bolt('N8b', X[3], X[4], (9.9, 13.7), TRI, n='Wiper arm nut'); wd = unit(A(*X[4])); part(f'shl.wipershaft_{n}', f'Wiper shaft and bearing, {n} side', [(cyl(8, 112, tuple(A(*X[3]) - wd * 6), tuple(wd)), 'steel'), (tub(20, 8.4, 74, tuple(A(*X[3]) + wd * 34), tuple(wd)) + tub(40, 8.4, 3, tuple(A(*X[3]) + wd * 66), tuple(wd)), 'alu_cast')], TRI, mot='body', src='E', pg=[705])
     # mud flaps
     for id, n, x, y0, y1, zt, zb in (('f', 'Front', -353, 648, 800, 60, -115), ('r', 'Rear', -2985, 600, 752, 62, -72)):
