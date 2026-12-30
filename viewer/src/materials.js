@@ -28,7 +28,7 @@ export function detailTexture() { // tileable value noise: R fine height, G medi
 }
 
 export const ENV = { room: null };
-export const GLASS = { plastic_clear: .72, glass_tint: .6, glass_clear: .12, lens_clear: .2, lens_flute: .3, lens_orange: .8, lens_red: .84, lens_smoke: .92 }; // how much light the material itself blocks
+export const GLASS = { plastic_clear: .72, glass_tint: .6, glass_clear: .12, lens_clear: .2, lens_flute: .3, lens_orange: .9, lens_red: .84, lens_smoke: .92 }; // how much light the material itself blocks
 { // picture curve: the Khronos "neutral" one, but dark parts stay readable while paint keeps its colour (TOE 1 would be the original, which shows everything below 2 % as black)
   const c = T.ShaderChunk, k = 'tonemapping_pars_fragment', a = 'vec3 CustomToneMapping( vec3 color ) { return color; }'; if (c[k].includes(a)) c[k] = c[k].replace(a, `
 #ifndef TOE

@@ -86,9 +86,11 @@ AOS = {}
 
 def aow(job):
     """occlusion of one body in the assembled car (0..127)"""
-    k, F, seed = job; sc = AOS['vis'][1] if k in AOS['inner'] else AOS['sc']; P, N = AOS['pn'][k]; soft = k in AOS['fine']; w = P @ F[:3, :3].T + F[:3, 3]; n = N @ F[:3, :3].T; rng = np.random.default_rng(seed); o = np.zeros(len(w)); R_ = 64 if soft else 28; O = (w + n * .35).astype(np.float32)
+    k, F, seed = job; sc = AOS['vis'][1] if k in AOS['inner'] else AOS['sc']; P, N = AOS['pn'][k]; soft = k in AOS['fine']; w = P @ F[:3, :3].T + F[:3, 3]; n = N @ F[:3, :3].T; rng = np.random.default_rng(seed); o = np.zeros(len(w)); R_ = 64 if soft else 28; O = (w + n * .35).astype(np.float32); far = (w + n * 7.).astype(np.float32); o2 = np.zeros(len(w))
     for i in range(R_):
         d = rng.normal(size=w.shape); d /= np.linalg.norm(d, axis=1)[:, None]; d = n * 1.02 + d; d /= np.linalg.norm(d, axis=1)[:, None]; q = sc.run(O, d.astype(np.float32), output=1); t = q['tfar']; o += np.where(q['primID'] >= 0, np.clip(1 - t / 260., 0, 1) ** 1.2, 0)
+        if soft: q = sc.run(far, d.astype(np.float32), output=1); o2 += np.where(q['primID'] >= 0, np.clip(1 - q['tfar'] / 260., 0, 1) ** 1.2, 0)
+    if soft: o = np.minimum(o, o2)  # what lies directly on an outer panel (seals, mouldings) casts no wide shadow on it
     if soft: o = smooth_(o, P, N, AOS['tt'][k])
     return k, np.clip((1 - .92 * o / R_) * 127, 6, 127).astype(np.int8)
 
