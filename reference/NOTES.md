@@ -139,6 +139,7 @@ Everything above describes version 1; where it differs, this section counts.
 ### Facts from the owner
 - Rear drum brakes, ABS and A/C are fitted. Gearbox code not read yet.
 - The 323 F has a longer nose than the sedan: use sedan references only for anything in the engine bay.
+- The 1.8 has the VICS intake; the first release had the intake of the 1.5 (see below).
 
 ### Engine position in the sedan (replaces "vehicle position (153, -128, 77)")
 - Camera of a sedan bay photo solved from the measured body lines (reference/bay/sedancam.py), engine placed in it (engsed*.py): crank axis (168, -137, 72), leaning back 10 deg. Uncertainty +-3 deg and +-30 mm along the car. Differential centre about 11 mm behind the wheel centres.
@@ -147,6 +148,24 @@ Everything above describes version 1; where it differs, this section counts.
 - reference/body: skin and panel lines measured from six photos of one BA/BH sedan (Wikimedia Commons, category Mazda 323 (BH)). Lines +-3 mm, free surface +-8 mm. DZ = 38 mm added for ride height.
 - m_shell.py = panels, lamps, glass, trim; m_shell2.py = what is behind them (bumper beams, hinges, locks, liners, door frames). Hinge points are estimated from the gaps.
 - Sill: the visible body ends at the rocker edge (three photos). Body sheet metal +-15 mm.
+
+### 1.8 intake and other parts that only the 1.8 has (m_intake.py, m_head.py, m_manifold.py)
+- How to tell the engines apart in photos. 1.8 (BP): four curved runners over a lower manifold, actuator and black vacuum chamber at the belt end, "DOHC 16-VALVE" on the rear ridge, four cover bolts along the front edge, mask-shaped heat shield with four bolts. 1.5 (Z5): smooth plenum, three cover bolts along the front edge. Many photos sold as 1.8 show the 1.5.
+- Cameras of the photos were solved from known points of the engine (reference/vics/cam.py: cover bolts, plug axes, block faces), sizes read with at least two views where possible. Result about +-8 mm.
+- Parts and torques from p241: chamber, manifold, throttle body 19-25 Nm, stay 38-51, screws of the idle valve 2.9-4.0, solenoid bracket and vacuum chamber clip 7.9-10.7.
+- Function: PCM terminal 4K below 1.0 V below 4900 rpm (solenoid on, vacuum on the actuator, rod in, shutters closed), battery voltage above (p276). Actuator moves at 4.0 kPa, fully in at 25.3 kPa (p242). Vacuum chamber: no flow from port A, flow from port B (p243).
+- Coolant hoses of the idle valve: one from the steel heater return pipe, one from the head next to the heater outlet (photos 165 and 174 of the list below).
+- EGR: one 1997 engine has the valve, two others a blanking plate. The model has the plate, the second vacuum nipple of the chamber is capped.
+- Coolant temperature sensor: gearbox end of the head, between distributor and heater outlet (overview p269), 16-23 Nm.
+
+### Engine position, second opinion
+- The engine put into three 1.8 photos of the F prefers 14 +-3 deg and a crank axis near (185, -150, 85). The drive shaft lengths (left 372.4, right 429.9, joint shaft 339.6) ask for y = -128. Kept at (168, -137, 72) and 10 deg, inside the stated uncertainty.
+
+### Strut towers, firewall, wiper
+- Strut tower: opening 108 mm, rubber dome rises through it, studs at (68, 23), (-34, -64), (-64, 33) from the middle (x forward, y outwards), +-5 mm, from two photos. Sheet between mount and tower: p622.
+- Wiper motor: middle of the gear housing (-143, 449, 528), motor axis towards (-140, 305, 551), from a 1.8 photo with solved camera, +-15 mm. Three legs, 6.9-9.8 Nm (p818-820). Link and crank: p823, lengths follow from the wiper shafts. Wiper arm nuts 16-19 Nm (p821).
+- The A/C liquid pipe dips below the wiper motor (same photo).
+- Engine wiring (m_wire.py): plugs on the sensors, course estimated. The US crankshaft sensor, EGR parts, neutral switch and power steering switch of the manual are not modelled.
 
 ### Rear drum brakes
 - Drum 200 mm, wear limit 201.5, 4x100, bore 55; shoes 192 x 35 x 4; wheel cylinder 19.05 (catalogue + manual p584-586). Backing plate bolts 46-66 Nm, drum screw 10-14, cable 19-25.
@@ -159,15 +178,16 @@ Everything above describes version 1; where it differs, this section counts.
 - No.3 mount bracket: four M12 bolts between the head bolts (x +-28 mm); real pattern not known, measure it.
 
 ### Checks and tools (all in cad/)
-- route.py lays 51 hoses, pipes and cables with 2.5 mm clearance; keepouts() holds the space of steering shaft, springs and tyres.
+- route.py lays 88 hoses, pipes and cables with 2.5 mm clearance; keepouts() holds the space of steering shaft, springs and tyres.
 - trim.py cuts contact faces (reference/seats.json, learned by clash.py --seat) and the bolt holes (reference/drills.json, written by bolts.py --drill).
 - weld.py -> reference/weldnuts.json. Order after moving something: route.py, weld.py, bolts.py --drill, then bolts.py, clash.py, loose.py, poses.py.
-- poses.py needs the motion matrices of viewer/src/kin.js for the wanted positions as json; it is only for development.
-- State at release: 996 parts, 696 bolts and nuts + 116 weld nuts. bolts.py: nothing loose, no missing hole, nothing doubled. clash.py 20: 7 traces (cam lobes on lifters because lift is not applied at rest, rack teeth, splines). loose.py: all attached, all 114 line ends on something. poses.py, 46 positions: rubber parts and marks up to 0.9 mm.
+- poses.py reads reference/poses.json: the motion matrices of viewer/src/kin.js for 66 positions. After a change of kin.js or of a pivot they have to be computed again in a browser (new Kin(constants), set k.s, k.update()).
+- ends.py lists pipe ends and stubs that touch nothing. It found the missing hoses of regulator, idle valve and washer.
+- State at release: 1040 parts, 723 bolts and nuts + 120 weld nuts. bolts.py: nothing loose, no missing hole, nothing doubled. clash.py 20: 3 traces (cam lobes on lifters because lift is not applied at rest, rack teeth). loose.py --pieces: all 3053 pieces attached, 185 of 186 line ends on something, the filler neck ends 2.3 mm in front of its cup. poses.py, 66 positions: rubber parts and marks up to 0.9 mm.
 - Known and accepted: the bonnet stay brushes the reservoir hose (0.6 mm) when the bonnet starts to open.
 
 ### Not verified on the car
-- Gearbox code, wheel type and covers, cam cover with 3 or 4 bolts along the front edge, front of 1994-96 or 1997, side protectors, high brake light, position of brackets and plugs marked as estimated, all bolt lengths.
+- Gearbox code, EGR valve or blanking plate, wheel type and covers, front of 1994-96 or 1997, side protectors, high brake light, position of brackets and plugs marked as estimated, all bolt lengths.
 
 ### Sources of version 2
 - Body: https://commons.wikimedia.org/wiki/Category:Mazda_323_(BH), sizes https://cararac.com/dimensions/mazda/323.html, https://cararac.com/spec/mazda/323/saloon-1994/
@@ -176,3 +196,5 @@ Everything above describes version 1; where it differs, this section counts.
 - Dampers: https://spareto.com/products/trw-shock-absorber/jgm1027sr, https://spareto.com/products/kyb-shock-absorber/333184, https://spareto.com/products/monroe-shock-absorber/e4350, https://www.autodoc.co.uk/monroe/7436340, https://www.autodoc.co.uk/stark/7759889
 - Tie rod ends: https://www.autodoc.co.uk/ctr/13200984, https://www.autodoc.co.uk/kyb/19340640, https://www.pkwteile.de/moog/2043475, https://www.autodoc.de/fag/14461090, https://spareto.com/products/maxgear-tie-rod-end/69-0128, https://spareto.co.uk/products/monroe-tie-rod-axle-joint/l50207
 - Engine bay photos: drive2.ru (a.d-cd.net/UgAAAgCF2eA-1920.jpg, a.d-cd.net/fe34e46s-960.jpg, a.d-cd.net/c2e78a5s-480.jpg), drive.ru (a1.drive-data.ru/238c7acs-960.jpg, 178d4a1s-1920.jpg), cdn.izap24.ru 177152251
+- 1.8 VICS engines, used for measuring: 164 https://rms5.kufar.by/v1/list_thumbs_2x/adim1/3df2e398-9330-4a6b-b5cb-70eb1c45e67a.jpg, 165 https://finnautoparts.ru/files/photos/ANSEN7MZXY8KGG4COKKKKS0KG_P4CJs08Ct6.jpg, 166 https://cdn.izap24.ru/images/prodacts/sourse/177152/177152251_dvigatel-mazda-323f-ba-1-8-16v-94-98-na-zapchasti.jpg, 174 https://a.allegroimg.com/original/11e7d3/3fb7650a4353b84890bbd2d2a55a/SILNIK-MAZDA-323-F-1-8DOHC-16V-OE-BA8P-BA, bay 62 https://cdn.izap24.ru/images/prodacts/sourse/263453/263453429_dvigatel-benzinovyiy-mazda-323f-ba-1-8-16v-vr.jpg, bay 8 (engine bay with wiper motor) https://vvm-auto.ru/images/VVM-AUTO/OPIT_EKSPLYATACI/MAZDA/Mazda-323-BA/Mazda-323-BA-5.jpg, 5 https://i.ebayimg.com/images/g/kKQAAOSw1jZlXPJC/s-l500.jpg, 45 https://img.bibinet.ru/photos/parts/38593-38634-7947-1_c1280x0.jpeg, 3 https://a.d-cd.net/KSAAAgAnqeA-1920.jpg
+- BP block and head cover: https://i.ebayimg.com/images/g/hPMAAOSw-M5c-WIw/s-l1600.jpg, https://i.ebayimg.com/images/g/h0kAAOSwWDBkXAp-/s-l1600.jpg

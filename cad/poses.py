@@ -1,5 +1,5 @@
-"""collision check in moving positions:  poses.py matrices.json [min_mm3] [id-prefix,...] [pose-prefix,...]
-matrices.json: {pose name: {motion: [16 numbers, column major]}} as computed by viewer/src/kin.js"""
+"""collision check in moving positions:  poses.py [matrices.json] [min_mm3] [id-prefix,...] [pose-prefix,...]
+matrices.json: {pose name: {motion: [16 numbers, column major]}} as computed by viewer/src/kin.js, default reference/poses.json"""
 import sys, json, time, numpy as np, manifold3d as m3, asm, trim
 from concurrent.futures import ProcessPoolExecutor
 P = []; J = {}
@@ -82,7 +82,7 @@ def one(job):
 
 
 if __name__ == '__main__':
-    t0 = time.time(); J.update(json.load(open(sys.argv[1]))); TH = float(sys.argv[2]) if len(sys.argv) > 2 else 40.; sel = [k for k in sys.argv[3].split(',') if k] if len(sys.argv) > 3 else None; only = tuple(sys.argv[4].split(',')) if len(sys.argv) > 4 else ('',); names = [n for n in J if n != 'rest' and n.startswith(only)]; prep(); R = []; LO0 = np.array([p['w'].min(0) for p in P]); HI0 = np.array([p['w'].max(0) for p in P])
+    t0 = time.time(); sys.argv.insert(1, asm.H + '/../reference/poses.json') if len(sys.argv) < 2 or not sys.argv[1].endswith('.json') else None; J.update(json.load(open(sys.argv[1]))); TH = float(sys.argv[2]) if len(sys.argv) > 2 else 40.; sel = [k for k in sys.argv[3].split(',') if k] if len(sys.argv) > 3 else None; only = tuple(sys.argv[4].split(',')) if len(sys.argv) > 4 else ('',); names = [n for n in J if n != 'rest' and n.startswith(only)]; prep(); R = []; LO0 = np.array([p['w'].min(0) for p in P]); HI0 = np.array([p['w'].max(0) for p in P])
     with ProcessPoolExecutor(7) as ex:
         for r in ex.map(one, [(n, TH, sel) for n in names]): R += r
     B = {}

@@ -10,10 +10,10 @@
 | Outer body, Frame | Solid, see-through or off. `Open` moves bonnet, boot, doors and fuel lid. Paint colours are at the top |
 | Click a part | Name, size, weight, the bolts on it with thread, spanner and torque, manual page, notes field |
 | Parts / Bolts | Search all parts, search all bolts, colour bolts by spanner size |
-| Repairs | 29 step-by-step guides in the order of your service manual |
+| Repairs | 32 step-by-step guides, based on your service manual |
 | Explode, Section | Pull the car apart, or cut through it in three directions |
 | Measure | Click two holes, edges or faces. Holes snap to their centre and show the diameter |
-| Drive | Run the engine slowly, select gears, press the clutch, steer, compress the suspension |
+| Drive | Run the engine slowly, open the intake shutters, select gears, press the clutch, steer, compress the suspension |
 | My part | Load an STL you designed and place it in the car to see whether it fits |
 
 Keys: `F` fit, `I` isolate, `X` see through the rest, `H` hide, `M` measure, `Space` run or stop, `Esc` back.
@@ -32,6 +32,9 @@ Every part shows where its size comes from.
 Things to know:
 
 - The equipment follows your car: rear drum brakes, ABS, air conditioning, left-hand drive. The gearbox is modelled as F25M-R until you have read the code on it.
+- The intake is the 1.8 one with VICS (four curved runners, shutters, vacuum actuator). It was measured in photos of real 1.8 engines, about ±8 mm. Many web photos labelled 1.8 show the 1.5.
+- Where the EGR valve would sit, the model has a blanking plate. Photos show both versions, so look at yours (manual p. 241).
+- The engine wiring is simplified: the plugs sit on the right sensors, the course of the cables is estimated. Wiring of lamps, fans, horns and ABS is not in the model.
 - Your manual is the US 1996 Protege edition. Engine internals are not in it; they come from Mazda data for the same BP engine in the MX-5 1.8.
 - Torques are from the manual. Thread sizes follow from the torque class and Mazda practice, bolt lengths are estimated. Check your bolt before you buy one.
 - Every bolt sits on something and screws into something, but the exact position of bracket bolts on block, gearbox and body is estimated unless the part says otherwise.
@@ -74,7 +77,8 @@ After you move something, run these from `cad/` with `../.venv/bin/python`:
 | `bolts.py --drill` | Cuts bolt holes and spot faces into the parts |
 | `bolts.py` | Lists bolts that sit loose, screw into nothing or run into something |
 | `clash.py` | Lists parts that run into each other |
-| `loose.py` | Lists parts that are attached to nothing and line ends that go nowhere |
-| `poses.py` | The same as `clash.py` for steering, suspension, engine and opening panels in motion |
+| `loose.py --pieces` | Lists parts that are attached to nothing and line ends that go nowhere |
+| `ends.py 3.5 60` | Lists pipe ends and nipples with nothing on them. Bearings, bushes and studs show up too |
+| `poses.py` | The same as `clash.py` in 66 positions of steering, suspension, engine and opening panels |
 
 Sources and working notes are in `reference/NOTES.md`, how the body was measured in `reference/body/README.md`, the searchable text of the manual in `reference/manual_text/`.
