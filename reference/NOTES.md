@@ -237,3 +237,15 @@ Owner's report on 2.1: the front bumper is wrong. Eight private photos of the ca
 - Known and accepted: the doors brush the pillar by 0.5 mm when fully open; the pillars are only a boundary (+-15 mm).
 - Tools: tools/own_front.py and tools/rescale.py need the photos and their camera file, which are not in git.
 - Sizes checked at https://www.auto-data.net/en/mazda-323-s-v-ba-1.8i-16v-114hp-11162 (width 1710) and https://cararac.com/history/mazda/323/323-sedan.html (4335 to 4340 x 1695 to 1710).
+
+## VERSION 2.3 (phone)
+Owner's request: usable on an Android phone, not the PC layout shrunk down. Owner's decision: full model first, no thinner meshes ("quite strong phone").
+- One program for both. `PH` in app.js decides at the start: small touch screen or window under 620 px (`#phone` and `#pc` in the address force it). phone.js has the fingers, sheets and buttons; model, light and tools stay in app.js, which lends them (`phone({...})`). Functions that touch the PC panels return early when `ui` is set.
+- The middle of the picture follows the part of the screen that is not covered (`C.ox`, `C.oy`, `shift()`), so nothing important hides behind a sheet. The studio light adds its sub-pixel steps to the same shift.
+- Framing (`tight`): nearest camera place from which points on the real shape fit into the free part of the screen. Upright phones look at the car more from its narrow side (`CAM`), 42 degrees field of view instead of 30.
+- phone.py packs the numbers of pack.py without any loss (differences, one plane per byte, corners in the same place once): 29 instead of 38 MB. Checked in the browser: all 1264 bodies equal bit by bit (places, normals, shading, triangles). `phone.py light`: 1.8 instead of 3.8 million triangles, looks nearly the same.
+- viewer/phone never contains manual pages (copyright). Over Wi-Fi the viewer folder itself is served, with them.
+- Files from the internet are kept in IndexedDB under the checksum of the data (`MZ_VER`), old ones are thrown away.
+- Both versions: resolution goes up again when the screen's beat is kept (before, one hiccup lowered it for good on 60 Hz screens); packed bytes are freed after loading; search trees for clicking are made for all bodies while nothing moves (first click 48 instead of 365 ms); a guide step no longer marks bolts of the same name on the other side of the car (brake hose, front fender).
+- Android takes the graphics memory away now and then: the page then loads itself again and returns to the same view, part or guide step (`save`, `restore`). The back gesture closes or shrinks the sheet (CloseWatcher), it never ends a guide.
+- Tested in Chrome 159 with touch events at 412 x 800, 360 x 640, 860 x 380, dark and light: all 143 guide steps, 1040 part cards, 294 bolt cards, random touches. Not tested on a real phone here.
