@@ -59,7 +59,7 @@ The folder is a git repository. Each release has a tag, with your changes in bet
     git switch -c my-change       # try something without touching the release
     git switch --detach v1.0      # go back to an old version, then ./rebuild.sh
 
-Rebuilt files (`build`, `viewer/data`, `export`), the Python packages and the scanned manual pages are not in git. In a fresh copy run `./setup.sh` once, then `./rebuild.sh`.
+Rebuilt files (`build`, `viewer/data`, `export`), the Python packages and the scanned manual pages are not in git. In a fresh copy run `./setup.sh` once (needs internet and `uv` or Python 3.12), then `./rebuild.sh` (about six minutes the first time). For the manual pages the PDF has to lie in a folder `Manuals` next to the model folder.
 
 ## Changing the model
 

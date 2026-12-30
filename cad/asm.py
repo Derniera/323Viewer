@@ -1,7 +1,7 @@
 """assemble modules for preview:  asm.py out.png 'views' mod1 mod2 ...   (each module cached as pickle of meshes)"""
 import sys, os, time, json, pickle, hashlib, importlib, numpy as np
 from concurrent.futures import ProcessPoolExecutor
-H = os.path.dirname(os.path.abspath(__file__)); B = os.path.join(H, '..', 'build')
+H = os.path.dirname(os.path.abspath(__file__)); B = os.path.join(H, '..', 'build'); os.makedirs(B, exist_ok=True)
 DEP = dict(m_head=['m_bottom'], m_timing=['m_bottom', 'm_head'], m_intake=['m_bottom', 'm_head'], m_manifold=['m_bottom', 'm_head', 'm_intake'], m_gearbox=['m_bottom'], m_wire=['m_cooling', 'm_body'])
 ENG = ['m_bottom', 'm_head', 'm_timing', 'm_intake', 'm_manifold', 'm_gearbox']  # modules drawn in the engine frame
 MODS = ENG + ['m_front', 'm_steer', 'm_rear', 'm_exhaust', 'm_cooling', 'm_body', 'm_misc', 'm_wire', 'm_shell', 'm_shell2']

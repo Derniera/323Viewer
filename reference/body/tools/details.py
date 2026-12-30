@@ -24,5 +24,5 @@ def main():
         X = P(a[0], a[1], step=3.); O[n] = np.round(X, 1).tolist(); s = f'{n:9s} n{len(X):3d} {np.round(X[0]).astype(int).tolist()} {np.round(X[len(X) // 2]).astype(int).tolist()} {np.round(X[-1]).astype(int).tolist()}'
         if len(a) > 2: Y = P(a[2], a[3], step=3.); s += f' | photo {a[2]}: centre {np.round((X.min(0) + X.max(0)) / 2).astype(int).tolist()} vs {np.round((Y.min(0) + Y.max(0)) / 2).astype(int).tolist()} size {np.round(np.ptp(X, 0)).astype(int).tolist()} vs {np.round(np.ptp(Y, 0)).astype(int).tolist()}'; O[n + '_b'] = np.round(Y, 1).tolist()
         print(s)
-    json.dump(O, open('/home/Derniera/Mazda/Model/reference/body/details.json', 'w'), separators=(',', ':'))
+    json.dump(O, open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', 'details.json'), 'w'), separators=(',', ':'))
 if __name__ == '__main__': main()

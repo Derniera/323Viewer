@@ -22,6 +22,7 @@ def page(n):
 
 if __name__ == '__main__':
     os.makedirs(O, exist_ok=True); L = need() if '--extras' not in sys.argv else []
+    if L and not os.path.exists(PDF): print('No manual found at', os.path.normpath(PDF), '- the viewer works without its pages.'); L = [n for n in L if os.path.exists(os.path.join(O, f'p{n:04d}.webp'))]
     with ThreadPoolExecutor(4) as ex: s = sum(ex.map(page, L))
     P = sorted(int(os.path.basename(f)[1:5]) for f in glob.glob(os.path.join(O, 'p*.webp'))); S = sorted(os.path.basename(f)[:-5] for f in glob.glob(os.path.join(H, '..', 'export', 'step', '*.step')))
     open(os.path.join(V, 'data', 'extras.js'), 'w').write('window.MZ_EXTRAS=' + json.dumps(dict(step=S, pages=P)) + '\n'); print(len(L), 'pages', round(s / 1e6, 1), 'MB;', len(S), 'STEP files listed')
