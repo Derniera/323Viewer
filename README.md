@@ -8,6 +8,7 @@
 |---|---|
 | Views at the top | Whole car, engine bay, chassis, engine, internals, gearbox, axles, exhaust, cooling, underbody |
 | Outer body, Frame | Solid, see-through or off. `Open` moves bonnet, boot, doors and fuel lid. Paint colours are at the top |
+| Light | `bright`: always the same light, moving or not, and it reaches into hidden places. `studio`: works out soft shadows when you stop, for a nicer picture. Your choice is remembered |
 | Click a part | Name, size, weight, the bolts on it with thread, spanner and torque, manual page, notes field |
 | Parts / Bolts | Search all parts, search all bolts, colour bolts by spanner size |
 | Repairs | 32 step-by-step guides, based on your service manual |
@@ -16,7 +17,7 @@
 | Drive | Run the engine slowly, open the intake shutters, select gears, press the clutch, steer, compress the suspension |
 | My part | Load an STL you designed and place it in the car to see whether it fits |
 
-Keys: `F` fit, `I` isolate, `X` see through the rest, `H` hide, `M` measure, `Space` run or stop, `Esc` back.
+Keys: `F` fit, `I` isolate, `X` see through the rest, `H` hide, `M` measure, `L` light, `Space` run or stop, `Esc` back.
 
 ## How far to trust the sizes
 
@@ -54,7 +55,7 @@ STEP files are in `export/step/`. Castings and pressings have no STEP file, only
 
 The folder is a git repository. Each release has a tag, with your changes in between.
 
-    git tag                       # v1.0  v2.0
+    git tag                       # v1.0  v2.0  v2.1
     git log --oneline             # what changed
     git switch -c my-change       # try something without touching the release
     git switch --detach v1.0      # go back to an old version, then ./rebuild.sh
@@ -63,7 +64,7 @@ Rebuilt files (`build`, `viewer/data`, `export`), the Python packages and the sc
 
 ## Changing the model
 
-Dimensions are in `cad/dims.py`, mounting points in `cad/layout.py`, the parts in `cad/m_*.py`.
+Dimensions are in `cad/dims.py`, mounting points in `cad/layout.py`, the parts in `cad/m_*.py`. The strength of both lights is set in `LIGHT` in `viewer/src/materials.js`.
 
     ./rebuild.sh         # new geometry and viewer data, about three minutes
     ./rebuild.sh step    # also the STEP files, about two minutes more
