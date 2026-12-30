@@ -70,19 +70,22 @@ def wiper():
     bolt('FB6x20', [tuple((F @ A(x, z, fz - 14.7 - q, 1))[:3]) for x, z, q in lg], tuple(n), (6.9, 9.8), SP_, 'body', n='Wiper motor bolt', pg=818)
     # crank, two rods and the levers on the wiper shafts
     cz = fz + 30; C0 = (F @ A(0, 0, cz, 1))[:3]; P0 = (F @ A(*(pin[:2]), cz, 1))[:3]; lev = []; Q = []
-    for w0, w1 in WPS: w = unit(w0 - w1); l = unit(A(-.95, 0, .3) - w * float(A(-.95, 0, .3) @ w)); q0 = w0 - w * 4.6; q1 = q0 + l * 46; lev.append(ext(slot(62, 16, ang=0)[0], 3.4, tuple((q0 + q1) / 2 - w * 1.7), tuple(w), x=tuple(l)) - cyl(8.05, 20, tuple(q0 - w * 10), tuple(w)) - cyl(9.05, 20, tuple(q1 - w * 10), tuple(w))); Q.append((q1, w))
+    for w0, w1 in shafts(): w = unit(w0 - w1); l = unit(A(-.95, 0, .3) - w * float(A(-.95, 0, .3) @ w)); q0 = w0 - w * 4.6; q1 = q0 + l * 46; lev.append(ext(slot(62, 16, ang=0)[0], 3.4, tuple((q0 + q1) / 2 - w * 1.7), tuple(w), x=tuple(l)) - cyl(8.05, 20, tuple(q0 - w * 10), tuple(w)) - cyl(9.05, 20, tuple(q1 - w * 10), tuple(w))); Q.append((q1, w))
     def rod(p, wp, q, wq): u = unit(q - p); return pipe([tuple(p + u * 7), tuple(q - u * 7)], 9) + U([cyl(19, 9, tuple(a - w * 4.5), tuple(w), c=1) for a, w in ((p, wp), (q, wq))]) - [cyl(9.05, 40, tuple(a - w * 20), tuple(w)) for a, w in ((p, wp), (q, wq))]
     a1, w1_ = Q[0]; a2, w2_ = Q[1]; r1 = P0 + n * 7.6; r2 = a1 - w1_ * 6.4; s1 = a1 - w1_ * 16; s2 = a2 - w2_ * 6.4
     part('ele.wipercrank', 'Wiper motor crank', [(ext(slot(62, 18, ang=0)[0], 4, tuple((C0 + P0) / 2 - n * 2), tuple(n), x=tuple(unit(P0 - C0))) + shaft.xf(F) + cyl(9, 16, tuple(P0), tuple(n), c=1), 'steel_zinc')], SP_, mot='body', src='M/E', pg=[818, 823])
     part('ele.wiperlink', 'Wiper link', [(rod(r1, n, r2, w1_) + rod(s1, w1_, s2, w2_), 'paint_black'), (U(lev) + cyl(9, 26, tuple(a1 + w1_ * 1.7), tuple(-w1_), c=1) + cyl(9, 16, tuple(a2 + w2_ * 1.7), tuple(-w2_), c=1), 'steel_zinc')], SP_, mot='body', src='M/E', pg=[823], note='Shown in the parked position. Shape simplified.')
 
 
-WPS = [(p + w * 119, p) for p, w in ((A(-213.4, 23.97, 673.2), unit(A(-.3466, .0023, -.938))), (A(-249., -532.07, 675.91), unit(A(-.3327, .1398, -.9326))))]  # wiper shafts: lower end, seat of the arm nut (m_shell)
+def shafts():
+    """wiper shafts, passenger side first (the crank rod goes there, manual p. 823): lower end, seat of the arm nut"""
+    from shellgeo import wiper_shaft
+    return [(p + w * 96, p) for p, w in (tuple(A(*x) for x in wiper_shaft(n)) for n in ('passenger', 'driver'))]
 
 
 def washer():
     """washer hose: pump, right apron, bonnet hinge, nozzles"""
-    N = [A(-78.5, s * 146, 609.) for s in (-1, 1)]; ps = A(440, -543, 154)
+    N = [A(-62, s * 147.5, 606.) for s in (-1, 1)]; ps = A(440, -543, 154)
     h = route('ele.washhose', [tuple(ps - A(0, 0, 6)), tuple(ps + A(0, 0, 18)), (464, -556, 216), (482, -568, 252), (462, -558, 312), (438, -572, 356), (392, -616, 414), (290, -648, 448), (170, -646, 492), (100, -640, 526), (50, -634, 546), (-80, -632, 556), (-138, -630, 566), (-160, -622, 588), (-160, -590, 604), (-142, -500, 606), (-112, -390, 606), (-90, -190, 602), tuple(N[0] - A(0, 0, 16)), tuple(N[0] + A(0, 0, 8))], 8, 2, 2)
     Hh = np.array(h); cl = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Hh, axis=0), axis=1))]; at = lambda *p: float(cl[np.linalg.norm(Hh - A(*p), axis=1).argmin()] / cl[-1])
     part('ele.washhose', 'Windscreen washer hose', pipe(h, 8, 4.9, sp=True), SP_, 'rubber', mot='body', flex=('hood', [tuple(p) for p in h], (at(-130, -630, 565), at(-130, -450, 606))), src='M/E', pg=[817, 826], note='From the pump along the right side to the bonnet.')

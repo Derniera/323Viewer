@@ -61,7 +61,7 @@ def geom(job):
     P = key / 65535 * ext + lo; N = corner_normals(P, f.astype(np.int64), np.cos(np.radians(46 if tree is None else 34)))
     if cn is not None:
         c_ = cn[g_]; l = np.linalg.norm(c_, axis=2); k_ = l > .5; c_ = c_ / np.maximum(l, 1e-6)[..., None]; x = P[f]; fn = np.cross(x[:, 1] - x[:, 0], x[:, 2] - x[:, 0]); fn /= np.maximum(np.linalg.norm(fn, axis=1), 1e-12)[:, None]; dt = lambda q: (q * fn[:, None]).sum(2)
-        m_ = c_ * [1, -1, 1]; sw = (dt(c_) < .3) & (dt(m_) > dt(c_)); c_ = np.where(sw[..., None], m_, c_); k_ &= dt(c_) > .5; N[k_] = c_[k_]  # panels built as a mirror image keep their normals mirrored too
+        m_ = c_ * [1, -1, 1]; w_ = np.linalg.norm(np.cross(x[:, 1] - x[:, 0], x[:, 2] - x[:, 0]), axis=1)[:, None] * k_; c_ = m_ if (dt(m_) * w_).sum() > (dt(c_) * w_).sum() else c_; k_ &= dt(c_) > .5; N[k_] = c_[k_]  # right-hand panels are mirror images: their normals have to be mirrored too, decided for the whole panel
     q_ = 4095 if fine else 127; qn = np.clip(np.round(N.reshape(-1, 3) * q_), -q_, q_).astype(np.int64); vi = f.ravel(); c = np.c_[vi, qn]; B_ = 2 * q_ + 2; h = ((c[:, 0] * B_ + c[:, 1] + q_) * B_ + c[:, 2] + q_) * B_ + c[:, 3] + q_; _, first, idx = np.unique(h, return_index=True, return_inverse=True); idx = idx.ravel()
     # reorder vertices by first use (better cache behaviour and compression)
     o = np.full(len(first), -1, np.int64); u, fu = np.unique(idx, return_index=True); order = u[np.argsort(fu)]; o[order] = np.arange(len(order)); idx = o[idx]; first = first[order]
@@ -86,10 +86,23 @@ AOS = {}
 
 def aow(job):
     """occlusion of one body in the assembled car (0..127)"""
-    k, F, seed = job; sc = AOS['vis'][1] if k in AOS['inner'] else AOS['sc']; P, N = AOS['pn'][k]; w = P @ F[:3, :3].T + F[:3, 3]; n = N @ F[:3, :3].T; rng = np.random.default_rng(seed); o = np.zeros(len(w)); R_ = 28; O = (w + n * .35).astype(np.float32)
+    k, F, seed = job; sc = AOS['vis'][1] if k in AOS['inner'] else AOS['sc']; P, N = AOS['pn'][k]; soft = k in AOS['fine']; w = P @ F[:3, :3].T + F[:3, 3]; n = N @ F[:3, :3].T; rng = np.random.default_rng(seed); o = np.zeros(len(w)); R_ = 64 if soft else 28; O = (w + n * .35).astype(np.float32)
     for i in range(R_):
         d = rng.normal(size=w.shape); d /= np.linalg.norm(d, axis=1)[:, None]; d = n * 1.02 + d; d /= np.linalg.norm(d, axis=1)[:, None]; q = sc.run(O, d.astype(np.float32), output=1); t = q['tfar']; o += np.where(q['primID'] >= 0, np.clip(1 - t / 260., 0, 1) ** 1.2, 0)
+    if soft: o = smooth_(o, P, N, AOS['tt'][k])
     return k, np.clip((1 - .92 * o / R_) * 127, 6, 127).astype(np.int8)
+
+
+def smooth_(o, P, N, T_, n=5):
+    """evens out the sampling noise on the large outer panels: average over neighbours that face the same way"""
+    u, i = np.unique(np.round(P * 100).astype(np.int64), axis=0, return_inverse=True); i = i.ravel(); e = np.vstack([T_[:, [0, 1]], T_[:, [1, 2]], T_[:, [2, 0]]]); e = np.vstack([e, e[:, ::-1]])
+    # copies of a vertex with nearly the same normal count as one
+    s = np.argsort(i, kind='stable'); a, b = s[:-1], s[1:]; q = (i[a] == i[b]) & ((N[a] * N[b]).sum(1) > .9); e = np.vstack([e, np.c_[a[q], b[q]], np.c_[b[q], a[q]]])
+    e = e[(N[e[:, 0]] * N[e[:, 1]]).sum(1) > .8]; w = 1 / (np.linalg.norm(P[e[:, 0]] - P[e[:, 1]], axis=1) + 2.); W = np.bincount(e[:, 0], w, len(o)); g = W > 0
+    # the folded edge of a panel lies under seals and in gaps: it must not pull dark spikes into the visible face
+    c = np.bincount(i); m = np.stack([np.bincount(i, N[:, k]) for k in range(3)], 1) / c[:, None]; edge = (np.linalg.norm(m, axis=1) < .97)[i]; q = w * ~edge[e[:, 1]]; Q = np.bincount(e[:, 0], q, len(o)); o = np.where(edge & (Q > 0), np.minimum(o, np.bincount(e[:, 0], q * o[e[:, 1]], len(o)) / np.maximum(Q, 1e-9)), o)
+    for _ in range(n): m = np.bincount(e[:, 0], w * o[e[:, 1]], len(o)); o = np.where(g, .35 * o + .65 * m / np.maximum(W, 1e-9), o)
+    return o
 
 
 MACH = dict(iron_paint='iron_mach', iron_cast='steel', iron_raw='iron_mach', alu_cast='alu_mach', iron_exh='steel_dark', alu_cover='alu_mach')
@@ -178,7 +191,7 @@ def main():
             VJ.append((pn_, [(k, p['at']) for k in G[(m, p['geo'])]])); pn_ += 1
         for b in q['bolts']:
             for k in SP[b['spec']]: first.setdefault(k, None); P = PN[k][0] @ b['at'][:3, :3].T + b['at'][:3, 3]; W.append(P[TT[k]])
-    W = np.vstack(W).astype(np.float32); TriangleMesh(sc, W); AOS.update(sc=sc, pn=PN, tt=TT, vis=[], inner=inner);
+    W = np.vstack(W).astype(np.float32); TriangleMesh(sc, W); AOS.update(sc=sc, pn=PN, tt=TT, vis=[], inner=inner, fine={k for k, r in enumerate(R) if r[8]});
     for s in range(4): sv = rs.EmbreeScene(); TriangleMesh(sv, np.vstack([x for l in range(s, 4) for x in VW[l]]).astype(np.float32)); sv.run(np.zeros((1, 3), np.float32), np.array([[0, 0, 1]], np.float32)); AOS['vis'].append(sv)
     sc.run(np.zeros((1, 3), np.float32), np.array([[0, 0, 1]], np.float32)); AO = {}
     import multiprocessing as mp; js = sorted([(k, F, k) for k, F in first.items() if F is not None], key=lambda j: -len(PN[j[0]][0]))

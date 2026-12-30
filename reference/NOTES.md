@@ -145,7 +145,7 @@ Everything above describes version 1; where it differs, this section counts.
 - Camera of a sedan bay photo solved from the measured body lines (reference/bay/sedancam.py), engine placed in it (engsed*.py): crank axis (168, -137, 72), leaning back 10 deg. Uncertainty +-3 deg and +-30 mm along the car. Differential centre about 11 mm behind the wheel centres.
 
 ### Outer body
-- reference/body: skin and panel lines measured from six photos of one BA/BH sedan (Wikimedia Commons, category Mazda 323 (BH)). Lines +-3 mm, free surface +-8 mm. DZ = 38 mm added for ride height.
+- reference/body: skin and panel lines measured from six photos of one BA/BH sedan (Wikimedia Commons, category Mazda 323 (BH)). Lines +-3 mm, free surface +-8 mm. DZ = 38 mm added for ride height (34 since v2.2, see there).
 - m_shell.py = panels, lamps, glass, trim; m_shell2.py = what is behind them (bumper beams, hinges, locks, liners, door frames). Hinge points are estimated from the gaps.
 - Sill: the visible body ends at the rocker edge (three photos). Body sheet metal +-15 mm.
 
@@ -187,7 +187,7 @@ Everything above describes version 1; where it differs, this section counts.
 - Known and accepted: the bonnet stay brushes the reservoir hose (0.6 mm) when the bonnet starts to open.
 
 ### Not verified on the car
-- Gearbox code, EGR valve or blanking plate, wheel type and covers, front of 1994-96 or 1997, side protectors, high brake light, position of brackets and plugs marked as estimated, all bolt lengths.
+- Gearbox code, EGR valve or blanking plate, high brake light, position of brackets and plugs marked as estimated, all bolt lengths.
 
 ### Sources of version 2
 - Body: https://commons.wikimedia.org/wiki/Category:Mazda_323_(BH), sizes https://cararac.com/dimensions/mazda/323.html, https://cararac.com/spec/mazda/323/saloon-1994/
@@ -207,3 +207,33 @@ Owner's report on 2.0: the light changed after the camera stopped, took seconds 
 - Picture curve: Khronos neutral, but its dark end is lifted for dark tones only (`TOE`), so paint keeps its colour.
 - Drawing: `unseen()` in still.js finds out exactly which parts can be seen from here, only those are drawn for the studio light (saves 0 to 30 % of the time per lamp; most of the shorter wait comes from finishing the fade after 24 to 40 lamps instead of 72). Measured settled after 1 to 2 s, version 2.0 needed 3 to 5.5 s on the same computer. Hidden parts still throw their shadow (wrapper around shadowMap.render in app.js); before, shadows of parts skipped during movement were missing until the camera stopped.
 - All materials must go through `patch` (use `plainMaterial` for new simple ones), otherwise they get the light twice in studio. Geometry needs an `ao` attribute.
+
+## VERSION 2.2 (front end, rear details, wheels and wipers after the owner's photos)
+Owner's report on 2.1: the front bumper is wrong. Eight private photos of the car (seven front, one rear) are the source. They show number plate, phone numbers and people: never put them or crops of them into git or online. The model keeps the neutral plate "mazda 323".
+- Scale. All 14 photos (6 of the first car, 8 of the owner's) solved together, median error 1.2 to 1.5 px. Rulers: wheelbase 2605, rims 389.4 mm (three views, ellipse fit 0.1 to 0.2 px), plates 520 mm. Rim alone gives a plate holder of 523 mm, plate alone gives a rim of 387 mm. Lesson: the point set of the very first solution (ph/cal.json) was 3 % too short at the front although every photo fitted within 1 px; only an object of known size showed it. The skin of v2.0/2.1 came from a later camera set and needed at most 7 mm (tools/rescale.py).
+- What was wrong in v2.1: middle of the front bumper (set by hand to match the catalogue length), gap above the bumper 24 mm off in the middle, grille opening edge 20 mm, indicator 20 mm too long and too low, blanks instead of fog lamps, 7 instead of 5 grille bars, wipers mirrored (the first car is right-hand drive).
+- Front bumper: cad/bumper.py. Section swept along the face line, cuts (fog lamp pocket, lower opening, indicator, towing eye on the right only, wheel arch) in an exact distance field, 2.1 mm grid, one half mirrored, vertex normals from the field. Reinforcement, foam, stays and lamp windows in m_shell2.py follow the new face by themselves.
+- Lines solved in 3D from the photos: gap above the bumper (11 traces, 0.4 to 2 px), grille opening, lower lamp edge (tools/own_front.py). They also fit the photos of the first car, which were not used for them.
+- Rear: black lower part of the bumper with a cut-out for the pipe, wide recess and holder for the 520 mm plate, lock moved to y -322, reversing lights, no emblem. Depth of the recess about 50 mm (+-10). Depth of the bumper face tested by left/right symmetry of the paint edge: right within 4 mm.
+- Tail pipe end (-3530, -378, 77), 64 mm: read from one photo, +-20 mm. The other measured car had it at (-3489, -340, 71), so this silencer is not the original one or sits differently.
+- Wheels: `alloy()` in m_front.py, face drawn from a photo straightened with the known rim circle. Width and offset assumed 5.5J ET45.
+- Wipers: `WIPER` in shellgeo.py, shafts at y 471 and 15, both blades point to the right side. Link order from manual p. 823 (crank, passenger side, driver side).
+- Antennas: left pillar (foot -1173, 553, 1054, 320 mm long), short one on the roof (+-40 mm).
+- Side protectors removed. A small badge on the right front fender is unreadable in the photos and left out.
+- Lower front cross member, side plates, front end of the engine mount member and splash shields raised by 26 mm (lower edge now z -84): in the low front photos only ground is visible below the bumper lip, the old position would have shown.
+- Rear travel in the viewer ends at +30 mm (kin.js): from there the tyre touches the edge of the rear bumper in the model. Wheel offset and tyre width are assumed, so the real clearance may be larger.
+- Bonnet striker: the plate was level while the bonnet slopes 28 degrees there, its front edge came through the sheet. clash.py did not see it: DEPTH .7 hides everything that pierces sheet metal thinner than that. For the outer body also run `DEPTH=.22 ../.venv/bin/python clash.py 3 90 shl.`
+- Indicator lens, collar and reflector are drawn flat and bent onto the bumper face (`on_bumper` in m_shell.py). Taking them from the skin gave wavy edges, the skin is too coarse there.
+- Headlamp gap: the upper bumper flange is level and deeper there (`_lampzone` in bumper.py) and a rubber seal closes the view into the engine bay (`shl.lampseal`). The photos show a closed dark line; the seal itself is an assumption.
+- Headlamp reflector is a parabola down to a 46 mm bulb hole (was a flat 96 mm disc). Ribs of the glass are drawn by the shader (`gRib` in materials.js), about 5.7 mm wide.
+- Reflections on the bumper: the section field is interpolated with cubics in all directions, normals are taken at the nearest point of the exact surface, the lamp pocket gets a finer mesh (`_split`). Each of these was visible as ragged highlights before.
+- through.py (new check): outer panels that a hinge, bolt or bracket cuts open up to the paint. It found the plate of the fuel lid hinge and the tips of the bonnet hinge bolts (now FB8x12, 20 was too long for the space in the model; real length unknown). clash.py cannot see these, because trim rules and drilling remove the overlap first.
+- Right-hand outer panels are mirror images. Their stored normals were mirrored triangle by triangle and stayed wrong where the surface faces up (dark ragged patch at the rear pillar, already in v2.0 and v2.1). Now decided for the whole panel (pack.py).
+- Rear strut: a bracket plate reached into the damper tube, the piston went through it (m_rear.py). Brake hose fitting at the front caliper moved 1.2 mm so that the hose clears the bolt head. Doors open to 50 degrees.
+- Shading: long thin triangles show as streaks. The bumper mesh is refined to short edges, the outer panels get 64 instead of 28 rays per point and are smoothed (`smooth_` in pack.py).
+- Paint #a29e95 with metalness .5: matched by eye with photos in cool and in warm light, not a paint code. Amber #cb6004.
+- asm.py: modules that look at the skin (`SKIN`) are rebuilt when the skin changes; before, m_body and m_wire kept old shapes.
+- State at release: 1040 parts, 841 bolts and nuts including 118 weld nuts. bolts.py: every fastener seated and screwed into something. clash.py 12: 3 known traces (cam lobes on lifters, rack teeth); finer check of the outer body: slivers up to 0.6 mm. loose.py --pieces: all 3062 pieces attached, 185 of 186 line ends on something (filler neck 2.0 mm in front of its cup). through.py: only badges, washer nozzles and aerial go through the paint. poses.py, 66 positions: marks up to 0.9 mm (door edges at their hinges when fully open, ball joint, rubber).
+- Known and accepted: the doors brush the pillar by 0.5 mm when fully open; the pillars are only a boundary (+-15 mm).
+- Tools: tools/own_front.py and tools/rescale.py need the photos and their camera file, which are not in git.
+- Sizes checked at https://www.auto-data.net/en/mazda-323-s-v-ba-1.8i-16v-114hp-11162 (width 1710) and https://cararac.com/history/mazda/323/323-sedan.html (4335 to 4340 x 1695 to 1710).
