@@ -87,10 +87,11 @@ export function makeMaterial(name) {
 }
 export function cloneMaterial(m) { const c = m.clone(); c.shadowSide = T.DoubleSide; const q = m.userData.p.value; patch(c, q.y, q.z, q.x, q.w); return c; }
 export const plainMaterial = (o) => { const m = new T.MeshStandardMaterial(o); m.name = 'plain'; return patch(m, 0, 0, .05, 0); }; // coloured bolts and your own part: same light as the rest
-export const ghostMaterial = (col = '#6f8797', k = 1) => new T.ShaderMaterial({
-  transparent: true, depthWrite: false, side: T.FrontSide, uniforms: { c: { value: new T.Color(col) }, k: { value: k }, uLin: U.uLin },
+export const ghostMaterial = (col = '#6f8797', k = 1, face = .035) => // face: how much a surface seen straight on covers, k: strength of the outlines
+  new T.ShaderMaterial({
+  transparent: true, depthWrite: false, side: T.FrontSide, uniforms: { c: { value: new T.Color(col) }, k: { value: k }, a0: { value: face }, uLin: U.uLin },
   vertexShader: 'varying vec3 n; varying vec3 v; void main(){ vec4 p = vec4(position,1.); vec3 q = normal;\n#ifdef USE_INSTANCING\n p = instanceMatrix*p; q = mat3(instanceMatrix)*q;\n#endif\n p = modelViewMatrix*p; n = normalMatrix*q; v = -p.xyz; gl_Position = projectionMatrix*p; }',
-  fragmentShader: 'varying vec3 n; varying vec3 v; uniform vec3 c; uniform float k, uLin; void main(){ float f = 1.-abs(dot(normalize(n),normalize(v))); float a = (.035+.42*f*f*f)*k; gl_FragColor = vec4(mix(c, pow(c, vec3(2.2))/1.3, uLin)*a, a); }', premultipliedAlpha: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor
+  fragmentShader: 'varying vec3 n; varying vec3 v; uniform vec3 c; uniform float k, a0, uLin; void main(){ float f = 1.-abs(dot(normalize(n),normalize(v))); float a = (a0+.42*f*f*f)*k; gl_FragColor = vec4(mix(c, pow(c, vec3(2.2))/1.3, uLin)*a, a); }', premultipliedAlpha: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor
 });
 // ---- studio light: one radiance function used for reflections and for the accumulated dome light
 export const SKY = `float sky(vec3 d){ float u = d.z; float L = mix(.34, .95, smoothstep(-.15,.9,u)); L = mix(L, .30, smoothstep(.02,-.25,u)); vec3 a = normalize(vec3(.55,.35,.75)), b = normalize(vec3(-.6,.55,.45)); L += 2.1*smoothstep(.86,.95,dot(d,a)) + 1.0*smoothstep(.9,.97,dot(d,b)); L += .8*smoothstep(.985,1.,u); return L; }`;

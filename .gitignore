@@ -2,6 +2,7 @@
 build/
 viewer/data/
 viewer/app.js
+viewer/phone/
 export/
 __pycache__/
 

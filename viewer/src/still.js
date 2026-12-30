@@ -20,20 +20,20 @@ export class Still {
   }
   size(w, h) { if (this.w === w && this.h === h) return; this.w = w; this.h = h; const f = () => new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, depthBuffer: false }); [this.A, this.B, this.C].forEach(t => t && t.dispose()); this.A = f(); this.B = f(); this.C = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, depthBuffer: true }); this.n = 0; }
   lamps(n) { this.max = n; Object.assign(this, lamps(n)); this.n = 0; }
-  reset() { this.n = 0; this.ready = 40; }
+  reset() { this.n = 0; this.ready = this.max > 60 ? 40 : 24; }
   grab() { const { r } = this, z = r.getDrawingBufferSize(new T.Vector2()); if (!this.L || this.L.image.width !== z.x || this.L.image.height !== z.y) { this.L && this.L.dispose(); this.L = new T.FramebufferTexture(z.x, z.y); } r.copyFramebufferToTexture(this.L); } // call right after the bright picture was drawn
   unseen(L, camera) { // the meshes of L that do not cover a single pixel from here
     const { r } = this, z = r.getDrawingBufferSize(new T.Vector2()); if (!this.I || this.I.width !== z.x || this.I.height !== z.y) { this.I && this.I.dispose(); this.I = new T.WebGLRenderTarget(z.x, z.y, { minFilter: T.NearestFilter, magFilter: T.NearestFilter }); }
     const s = this.ids || (this.ids = new T.Scene()), S = L.filter(m => m.visible && !m.material.transparent); s.overrideMaterial = ID; s.matrixWorldAutoUpdate = false; s.children = S; S.forEach((m, i) => { m.userData.tag = i + 1; m.onBeforeRender = tag; }); r.setRenderTarget(this.I); r.setClearColor(0, 0); r.clear(); r.render(s, camera); s.children = [];
     const px = new Uint32Array(z.x * z.y), hit = new Uint8Array(S.length + 1); r.readRenderTargetPixels(this.I, 0, 0, z.x, z.y, new Uint8Array(px.buffer)); r.setRenderTarget(null); for (const v of px) hit[v & 0xffffff] = 1; return S.filter((m, i) => !hit[i + 1]);
   }
-  step(camera, c, rad) { // one more sample; returns false when finished
+  step(camera, c, rad, shift) { // one more sample; returns false when finished
     if (this.n >= this.max) return false; const { r } = this, i = this.n, d = this.dirs[i], sz = r.getDrawingBufferSize(new T.Vector2()); this.size(sz.x, sz.y); const h = (b, i) => { let f = 1, x = 0; i++; while (i > 0) { f /= b; x += f * (i % b); i = Math.floor(i / b); } return x; };
-    const now = performance.now(); if (!i) this.t0 = now; else if (i === 5) this.ready = Math.round(Math.min(40, Math.max(24, 1600 / ((now - this.t0) / 5)))); /* on a slow computer the fade ends earlier */
-    camera.setViewOffset(sz.x, sz.y, h(2, i) - .5, h(3, i) - .5, sz.x, sz.y); const D = this.dome; D.visible = true; D.intensity = this.power * LIGHT.still.dome; D.position.copy(c).addScaledVector(d, rad * 2.2); D.target.position.copy(c); D.target.updateMatrixWorld();
+    const now = performance.now(); if (!i) this.t0 = now; else if (i === 5) this.ready = Math.round(Math.min(this.max > 60 ? 40 : 24, Math.max(this.max > 60 ? 24 : 14, 1600 / ((now - this.t0) / 5)))); /* on a slow computer the fade ends earlier */
+    const px = r.domElement.clientWidth / sz.x; shift((h(2, i) - .5) * px, (h(3, i) - .5) * px); const D = this.dome; D.visible = true; D.intensity = this.power * LIGHT.still.dome; D.position.copy(c).addScaledVector(d, rad * 2.2); D.target.position.copy(c); D.target.updateMatrixWorld();
     const kv = this.key.visible, fo = this.floor.opacity; this.key.visible = false; this.floor.opacity = fo * LIGHT.still.floor * Math.max(0, d.z) * this.up; /* a low lamp hardly lights the floor */ setLight(LIGHT.still); D.shadow.needsUpdate = true; D.shadow.autoUpdate = true; r.setRenderTarget(this.C); r.setClearColor(0, 0); r.clear(); r.render(this.scene, camera);
     this.mix.m.uniforms.a.value = this.A.texture; this.mix.m.uniforms.b.value = this.C.texture; this.mix.m.uniforms.k.value = 1 / (i + 1); r.setRenderTarget(this.B); r.render(this.mix.s, this.cam);[this.A, this.B] = [this.B, this.A]; r.setRenderTarget(null); this.n++;
-    D.visible = false; this.key.visible = kv; this.floor.opacity = fo; setLight(LIGHT.live); camera.clearViewOffset(); return true;
+    D.visible = false; this.key.visible = kv; this.floor.opacity = fo; setLight(LIGHT.live); shift(); return true;
   }
   present() { const q = this.show.m.uniforms, x = Math.min(1, Math.max(0, (this.n - 4) / (this.ready - 4))); q.a.value = this.A.texture; q.l.value = this.L; q.w.value = x * x * (3 - 2 * x); this.r.setClearColor(0, 0); this.r.clear(); this.r.render(this.show.s, this.cam); }
 }

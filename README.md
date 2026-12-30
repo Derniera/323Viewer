@@ -19,6 +19,28 @@
 
 Keys: `F` fit, `I` isolate, `X` see through the rest, `H` hide, `M` measure, `L` light, `Space` run or stop, `Esc` back.
 
+## On the phone
+
+The same model with all its details, but another interface: the car fills the screen, and everything else comes up from the bottom edge (from the right when the phone lies on its side). It appears by itself on a small touch screen or in a window narrower than 620 pixels.
+
+| Finger | Does |
+|---|---|
+| One finger | Turn |
+| Two fingers | Move and zoom |
+| Tap | What is this part or bolt? Next to a small bolt is close enough |
+| Double tap | Zoom in there. Keep the second tap down and slide to zoom with one hand |
+| Press and hold | Hide the part to see behind it. `Undo` brings it back |
+
+A part or bolt chosen from the list is shown even when it sits behind others: the rest turns to glass. Repair guides keep the screen on, and after a break the page comes back to the same step. To measure, move the model under the cross and press `Set point`, or tap the spot.
+
+Ways to open it:
+
+1. **From the internet:** put the folder `viewer/phone` on a web server. The first start loads 29 MB, later ones take the model from the phone's memory.
+2. **At home over Wi-Fi, with the pages of the service manual:** run `python3 -m http.server 8323 --directory viewer` here and open `http://<address of this PC>:8323` on the phone. Everyone in the same network can open it while this runs. Stop it with Ctrl+C.
+3. **Without any network:** copy the single file `viewer/phone/mazda323.html` (30 MB) to the phone and open it with Chrome.
+
+Left out on the phone: `My part` and saving STL or STEP files. Notes stay on the device where you write them. The scanned manual pages are only in way 2; elsewhere you see the page number.
+
 ## How far to trust the sizes
 
 Every part shows where its size comes from.
@@ -56,12 +78,12 @@ STEP files are in `export/step/`. Castings and pressings have no STEP file, only
 
 The folder is a git repository. Each release has a tag, with your changes in between.
 
-    git tag                       # v1.0  v2.0  v2.1  v2.2
+    git tag                       # v1.0  v2.0  v2.1  v2.2  v2.3
     git log --oneline             # what changed
     git switch -c my-change       # try something without touching the release
     git switch --detach v1.0      # go back to an old version, then ./rebuild.sh
 
-Rebuilt files (`build`, `viewer/data`, `export`), the Python packages and the scanned manual pages are not in git. In a fresh copy run `./setup.sh` once (needs internet and `uv` or Python 3.12), then `./rebuild.sh` (about six minutes the first time). For the manual pages the PDF has to lie in a folder `Manuals` next to the model folder.
+Rebuilt files (`build`, `viewer/data`, `viewer/phone`, `export`), the Python packages and the scanned manual pages are not in git. In a fresh copy run `./setup.sh` once (needs internet and `uv` or Python 3.12), then `./rebuild.sh` (about six minutes the first time). For the manual pages the PDF has to lie in a folder `Manuals` next to the model folder.
 
 ## Changing the model
 
@@ -69,6 +91,8 @@ Dimensions are in `cad/dims.py`, mounting points in `cad/layout.py`, the parts i
 
     ./rebuild.sh         # new geometry and viewer data, about three minutes
     ./rebuild.sh step    # also the STEP files, about two minutes more
+
+The phone interface is in `viewer/src/phone.js` and `viewer/phone.css`, its files are packed by `cad/phone.py`. `phone.py light` makes a version with half the triangles for a weak phone (needs `pip install meshoptimizer` and a C++ compiler). `tools/thumbs.py` renders the small pictures of the views again.
 
 After you move something, run these from `cad/` with `../.venv/bin/python`:
 
