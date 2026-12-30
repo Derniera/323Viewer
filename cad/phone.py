@@ -63,10 +63,10 @@ def main(light=False):
     with ThreadPoolExecutor(6) as ex: R = list(ex.map(one, range(len(G))))
     bins = {}
     for k, (g, (nv, ni, nn, b)) in enumerate(zip(G, R)): x = bins.setdefault(g[0], bytearray()); g[1:5] = [len(x), nv, ni, nn]; g.append(int(k in flex)); x += b
-    M['enc'] = 1; M['light'] = int(light); shutil.rmtree(O, ignore_errors=True); os.makedirs(os.path.join(O, 'data')); pk = lambda n, raw: f'MZ("{n}","{base64.b64encode(gzip.compress(raw, 9)).decode()}")\n'
+    M['enc'] = 1; M['light'] = int(light); shutil.rmtree(O, ignore_errors=True); os.makedirs(os.path.join(O, 'data')); pk = lambda n, raw: f'MZ("{n}","{base64.b64encode(gzip.compress(raw, 9, mtime=0)).decode()}")\n'
     with ThreadPoolExecutor(6) as ex: J = dict(ex.map(lambda q: (q[0], pk(*q)), [('meta', json.dumps(M, separators=(',', ':'), ensure_ascii=False).encode()), *((m, bytes(b)) for m, b in bins.items())]))
-    size = sum(map(len, J.values())); ver = hashlib.sha256(''.join(J.values()).encode()).hexdigest()[:12]
-    J['index'] = f'MZ_VER="{ver}";MZ_FILES=' + json.dumps([[m, len(J[m])] for m in bins]) + '\n'; J['extras'] = 'window.MZ_EXTRAS={"step":[],"pages":[]}\n'  # the pages of the service manual stay on the PC
+    size = sum(map(len, J.values())); ver = {n: hashlib.sha256(s.encode()).hexdigest()[:12] for n, s in J.items()}  # a phone keeps every file until its checksum changes
+    J['index'] = 'MZ_VER=' + json.dumps(ver) + ';MZ_FILES=' + json.dumps([[m, len(J[m])] for m in bins]) + '\n'; J['extras'] = 'window.MZ_EXTRAS={"step":[],"pages":[]}\n'  # the pages of the service manual stay on the PC
     for n, s in J.items(): open(os.path.join(O, 'data', n + '.js'), 'w').write(s)
     page(J); tri = sum(int(u) * g[3] // 3 for u, g in zip(use, G)); print(f'phone{" light" if light else ""}: {tri / 1e6:.2f} million triangles, {sum(g[2] for g in G) / 1e6:.2f} million corners, {size / 1e6:.1f} MB, {time.time() - t0:.0f} s')
 
