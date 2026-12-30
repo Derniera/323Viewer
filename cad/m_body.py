@@ -66,12 +66,12 @@ def front(us):
     Q = np.array(L.PANEL); P = np.array([(x, y, z - 3) for y, x, z in np.vstack([Q[:0:-1] * [-1, 1, 1], Q])]); P = resample_(P, 41); px = lambda y: float(np.interp(abs(y), Q[:, 0], Q[:, 1])); pz = lambda y: float(np.interp(abs(y), Q[:, 0], Q[:, 2]))
     up = sweep(strip([(-43, -16), (-43, -1), (-39, 3), (38, 3), (43, -2), (43, -42)], 2.)[:, ::-1], P, up=(0, 0, 1))
     up = up - [cyl(d, 80, (px(y), y, 340), 'z', lab=n) for y, d, n in ((131, 9, 'M8'), (-131, 9, 'M8'), (300, 9, ''), (-300, 9, ''), (600, 26, 'bump stop'), (-600, 26, 'bump stop'))] - [cyl(6.8, 60, (px(y) + 20, y, pz(y) - 24), 'x', lab='M6') for y in BRKY] - [cyl(8.8, 60, (px(0) + 20, y, 378), 'x', lab='M8 lock') for y in (-34, 34)]
-    zb = L.RADZ - 60; lw = sheet([(548, -110), (548, zb, 8), (606, zb, 8), (606, -110, 8), (549.5, -110)], 940, 2., 8, a='-y', x='x', p=(0, 0, 0)) + sheet([(605, zb - 6), (616, zb - 6, 4), (616, zb + 26)], 940, 2, 4, a='-y', x='x')
-    lw = lw - [cyl(24, 30, (L.RADC, s * 296, zb - 15), 'z', lab='radiator pin') for s in (-1, 1)] - [cyl(12.8, 30, (577, L.MMY + s * 42, -125), 'z', lab='M12 mount member') for s in (-1, 1)] - [cyl(26, 30, (577, L.MMY + s * 42, zb - 15), 'z') for s in (-1, 1)]
+    zb = L.RADZ - 60; zl = -84.; lw = sheet([(548, zl), (548, zb, 8), (606, zb, 8), (606, zl, 8), (549.5, zl)], 940, 2., 8, a='-y', x='x', p=(0, 0, 0)) + sheet([(605, zb - 6), (616, zb - 6, 4), (616, zb + 26)], 940, 2, 4, a='-y', x='x')
+    lw = lw - [cyl(24, 30, (L.RADC, s * 296, zb - 15), 'z', lab='radiator pin') for s in (-1, 1)] - [cyl(12.8, 20, (577, L.MMY + s * 42, zl - 12), 'z', lab='M12 mount member') for s in (-1, 1)] - [cyl(26, 20, (577, L.MMY + s * 42, zb - 10), 'z') for s in (-1, 1)]  # lower edge: nothing hangs below this line in the owner's low front photo
     sd = []; xp = L.RAIL['x1']
     for s, yc in ((1, L.RAIL['yl']), (-1, L.RAIL['yr'])):
-        q = ext([(s * (abs(yc) - 40), 141), (s * (abs(yc) + 40), 141), (s * (abs(yc) + 40), 288), (s * (abs(yc) - 40), 288)] if s > 0 else [(s * (abs(yc) - 40), 288), (s * (abs(yc) + 40), 288), (s * (abs(yc) + 40), 141), (s * (abs(yc) - 40), 141)], 2., (xp + .5, 0, 0), 'x', x='y'); lg = box(2, 86, 262, (xp + 1.5, s * 428, 20)); hole = [cyl(74, 60, (xp - 30, yc, 214), 'x', lab='rail end'), cyl(34, 60, (xp - 30, s * 428, 60), 'x')]
-        sd.append((q + lg - hole) + box(34, 2, 250, (xp - 16, s * 386, 20)))
+        q = ext([(s * (abs(yc) - 40), 141), (s * (abs(yc) + 40), 141), (s * (abs(yc) + 40), 288), (s * (abs(yc) - 40), 288)] if s > 0 else [(s * (abs(yc) - 40), 288), (s * (abs(yc) + 40), 288), (s * (abs(yc) + 40), 141), (s * (abs(yc) - 40), 141)], 2., (xp + .5, 0, 0), 'x', x='y'); lg = box(2, 86, 211, (xp + 1.5, s * 428, 45.5)); hole = [cyl(74, 60, (xp - 30, yc, 214), 'x', lab='rail end'), cyl(34, 60, (xp - 30, s * 428, 60), 'x')]
+        sd.append((q + lg - hole) + box(34, 2, 205, (xp - 16, s * 386, 42.5)))
     st = sheet([(px(0) + 47, 384), (px(0) + 47, 407, 8), (640, 402, 40), (654, 300, 60), (654, zb - 8, 10), (616, zb - 8)], 26, 2.5, 8, a='-y', x='x', p=(0, 44, 0)) - [cyl(6.8, 40, (600, 44, zb - 25), 'z')]
     return up & us, lw & us, U(sd) & us, st & us
 

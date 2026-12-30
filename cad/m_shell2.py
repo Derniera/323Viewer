@@ -4,8 +4,8 @@ from m_shell import *
 from m_body import cavity, strip, boxrail, smooth, WHF, FLG
 SB_ = 'Outer body/Door frames'; BP = 'body_paint'
 E_ = dict(src='E', note='Place, fasteners and torque from the service manual (section S1); shape simplified and fitted between skin and body.')
-PIV = dict(hood=(-430., 0., 590.), boot=(-2790., 0., 656.), door1=(-510., 808., 300.), door2=(-1590., 810., 300.))  # hinge pins (left side); free swing tested against all neighbours
-OPEN = dict(hood=48., boot=66., door1=52., door2=52.)
+PIV = dict(hood=(-430., 0., 590.), boot=(-2790., 0., 656.), door1=(-510., 812., 300.), door2=(-1590., 814., 300.))  # hinge pins (left side); free swing tested against all neighbours
+OPEN = dict(hood=48., boot=66., door1=50., door2=50.)
 
 
 def ring_wall(P, N, M, d0, d1, t, closed=True):
@@ -26,7 +26,7 @@ def beam(front, z0, z1, ye, foam, dep, t, win, step=26., back=None):
     K = skin(); n = int(2 * ye / step) | 1; ys = np.linspace(-ye, ye, n); zs = np.linspace(z0, z1, 6); f = K.front if front else K.rear; g = 1. if front else -1.
     X = np.array([f(np.full(6, abs(y)), zs)[:, 0] for y in ys]) * g; xb = X.min(1) - 3.6 - foam; xb = xb if back is None else np.maximum(xb, back + 3.); bk = xb - dep if back is None else np.maximum(xb - dep, back)
     bm = lofted([np.c_[g * np.array([xb[i], xb[i], bk[i], bk[i], xb[i] - t, xb[i] - t, bk[i], bk[i]]), np.full(8, y), np.array([z0, z1, z1, z1 - t, z1 - t, z0 + t, z0 + t, z0])] for i, y in enumerate(ys)])
-    fm = lofted([np.c_[g * np.r_[X[i] - 3.6, xb[i] + .3, xb[i] + .3], np.full(8, y), np.r_[zs, z1 - 4, z0 + 4]] for i, y in enumerate(ys)]); return bm - win, fm - win, lambda y: g * float(np.interp(y, ys, xb))
+    fm = lofted([np.c_[g * np.r_[np.maximum(X[i] - 3.6, xb[i] + 1.6), xb[i] + .3, xb[i] + .3], np.full(8, y), np.r_[zs, z1 - 4, z0 + 4]] for i, y in enumerate(ys)]); return bm - win, fm - win, lambda y: g * float(np.interp(y, ys, xb))
 
 
 def fuel_hinge(L):
@@ -37,8 +37,8 @@ def fuel_hinge(L):
 def build():
     K = skin(); L = K.L; q, J = lines(); us4 = under_skin(4.6)
     # ---------------------------------------------------------------- front bumper
-    win = [box(400, 336, 80, (700, s * 534, 197), r=14, a='x', x='y') if False else ext(rrect(336, 80, 16, s * 534, 197)[0], 400, (560, 0, 0), 'x', x='y') for s in (-1, 1)]
-    bm, fm, xf = beam(True, 142., 252., 622., 34., 22., 1.8, win); bm = bm - [cyl(9, 30, (min(xf(s * (yc - 28)), xf(s * (yc + 28))) - 9.4, s * (yc + a), 240), 'z', lab='M8') for s, yc in ((1, LY.RAIL['yl']), (-1, -LY.RAIL['yr'])) for a in (1, 20)] - box(50, 90, 14, (666, 391, 143))
+    win = [ext(rrect(344, 62, 14, s * 552, 210)[0], 400, (560, 0, 0), 'x', x='y') for s in (-1, 1)]
+    bm, fm, xf = beam(True, 164.5, 252., 622., 34., 22., 1.8, win); fm = main_part(fm - [ext(rrect(348, 110, 14, s * 553, 210)[0], 400, (560, 0, 0), 'x', x='y') for s in (-1, 1)], .3); bm = bm - [cyl(9, 30, (min(xf(s * (yc - 28)), xf(s * (yc + 28))) - 9.4, s * (yc + a), 240), 'z', lab='M8') for s, yc in ((1, LY.RAIL['yl']), (-1, -LY.RAIL['yr'])) for a in (1, 20)] - box(50, 90, 14, (666, 391, 143))
     part('shl.beam_f', 'Front bumper reinforcement', bm, STR, 'paint_black', mot='body', pg=[683], **E_); part('shl.foam_f', 'Energy-absorbing foam, front bumper', fm, STR, 'foam', mot='body', pg=[683], **E_)
     for s, n, S_ in ((1, 'L', 'left'), (-1, 'R', 'right')):
         yc = LY.RAIL['yl'] if s > 0 else -LY.RAIL['yr']; x1 = min(xf(s * (yc - 28)), xf(s * (yc + 28))) - 1.; base = ext(rrect(100, 104, 12)[0], 2.8, (608.3, s * yc, 214), 'x', x='y') - [cyl(9, 20, (600, s * yc + a, 214 + b), 'x', lab='M8') for a in (-40, 40) for b in (-40, 40)]
@@ -58,8 +58,8 @@ def build():
     zu = lambda x, y=yh: float(K.top(np.array([x]), np.array([y]))[0, 2]) - 12.4
     xs = np.linspace(-352, -226, 7); fl = lofted([np.array([(x, yh - 15, zu(x, yh - 15)), (x, yh + 9, zu(x, yh + 9)), (x, yh + 9, zu(x, yh + 9) - 3), (x, yh - 15, zu(x, yh - 15) - 3)]) for x in xs])
     web = ext(prof([(hx - 13, hz - 13, 12), (hx + 16, hz - 13, 12), (-352, zu(-352) - 26, 10), (-226, zu(-226) - 15, 4), (-226, zu(-226) - 2), (-352, zu(-352) - 2), (hx - 13, hz + 14, 12)])[0], 3, (0, yh + 9, 0), '-y', x='x')
-    H = [(-326., yh - 3), (-252., yh - 3)]; part('shl.hinge_h', 'Bonnet hinge arm, {S}', (fl + web) - [cyl(8.2, 60, (hx, yh - 20, hz), 'y', lab='pin'), *[cyl(9, 60, (x, y, zu(x, y) - 40), 'z', lab='M8') for x, y in H]], FRO, 'steel_zinc', mot='hood', lr=True, pg=[650, 651], **E_)
-    bolt('FB8x20', [(x, y, zu(x, y) - 3) for x, y in H], 'z', (19, 23), FRO, 'hood', lr=True, n='Bonnet hinge bolt', pg=650)
+    H = [(-326., yh - 6), (-252., yh - 6)]; part('shl.hinge_h', 'Bonnet hinge arm, {S}', (fl + web) - [cyl(8.2, 60, (hx, yh - 20, hz), 'y', lab='pin'), *[cyl(9, 60, (x, y, zu(x, y) - 40), 'z', lab='M8') for x, y in H]], FRO, 'steel_zinc', mot='hood', lr=True, pg=[650, 651], **E_)
+    bolt('FB8x12', [(x, y, zu(x, y) - 3) for x, y in H], 'z', (19, 23), FRO, 'hood', lr=True, n='Bonnet hinge bolt', pg=650)  # a longer one would come through the bonnet
     zb = float(np.interp(370, [340, 366], [568.6, 568.6])); base = box(34, 40, 3, (hx + 4, yh + 13.6, hz - 1), r=8, a='y', x='x') + box(98, 24, 3, (-383, yh + 3.2, hz - 18.5), r=6) + box(40, 24, 3, (-352, yh + 3.2, hz - 18.5), r=6)
     part('shl.hinge_hb', 'Bonnet hinge base, {S}', base + rev([(0, -5), (7.5, -5), (7.5, -2.5), (4, -2.5), (4, 13.5), (0, 13.5)], (hx, yh + 0.0, hz), 'y', log=False) - [cyl(9, 30, (-366, yh + 4, hz - 35), 'z', lab='M8')], FRO, 'steel_zinc', mot='body', lr=True, pg=[650], **E_)
     bolt('FB8x20', (-366, yh + 4, hz - 17), '-z', (19, 23), FRO, lr=True, n='Bonnet hinge base bolt', pg=650)
@@ -67,7 +67,8 @@ def build():
     lever = pipe([(lx + 8, ly + 20, 416), (lx + 26, ly + 34, 416), (lx + 38, ly + 34, 413)], 7, Rb=8) + box(20, 18, 4, (lx + 42, ly + 34, 412), r=5)
     part('shl.hoodlock', 'Bonnet lock', [(pl + body - [cyl(7, 20, (lx + a, ly + b, 400), 'z', lab='M6') for a, b in ((-22, -40), (-22, 40), (22, -40))], 'steel_zinc'), (hook + lever + cyl(8, 30, (lx + 8, ly - 15, 419), 'y'), 'steel')], FRO, mot='body', pg=[652, 653], **E_)
     bolt('FB6x16', [(lx - 22, ly - 40, 410.9), (lx - 22, ly + 40, 410.9)], '-z', (7.9, 10.7), FRO, n='Bonnet lock bolt', pg=652); bolt('N6', (lx + 22, ly - 40, 410.9), '-z', (7.9, 10.7), FRO, n='Bonnet lock nut', pg=652)
-    zs_ = zu(lx, ly) + 1.; part('shl.hoodstriker', 'Bonnet striker', pipe([(lx - 2, ly - 25, zs_ - 5), (lx - 2, ly - 20, 426), (lx - 2, ly + 20, 426), (lx - 2, ly + 25, zs_ - 5)], 7.6, Rb=9) + box(76, 66, 3., (lx, ly, zs_ - 5.), r=8), FRO, 'steel_zinc', mot='hood', pg=[650], **E_)
+    zs_ = zu(lx, ly) - 1.8; sl = math.degrees(math.atan((zu(lx - 30, ly) - zu(lx + 30, ly)) / 60)); part('shl.hoodstriker', 'Bonnet striker', pipe([(lx - 2, ly - 25, zs_), (lx - 2, ly - 20, 426), (lx - 2, ly + 20, 426), (lx - 2, ly + 25, zs_)], 7.6, Rb=9) + box(76, 66, 3., (lx, ly, zs_), r=8).rot('y', sl, (lx, ly, zs_)), FRO,  # the plate follows the slope of the bonnet
+         'steel_zinc', mot='hood', pg=[650], **E_)
     # stay: rests across the radiator panel, stands up when the bonnet is open
     th = math.radians(OPEN['hood']); P0 = A(410., 556., 414.2); ry = 700.; hk = A(382., 552., 0); hk[2] = zu(382., 552.) - 9; d = hk - A(hx, 0, hz); up = A(hx + d[0] * math.cos(th) - d[2] * math.sin(th), hk[1], hz + d[0] * math.sin(th) + d[2] * math.cos(th)); ln = float(np.linalg.norm(up - P0)); e0 = unit(A(520., 566. - ln, 421.) - P0); e1 = unit(up - P0); ax_ = unit(np.cross(e0, e1)); ang = math.degrees(math.acos(np.clip(e0 @ e1, -1, 1)))
     side_ = unit(np.cross(e0, A(0, 0, 1))); part('shl.hoodstay', 'Bonnet stay', pipe([tuple(P0 - side_ * 0), tuple(P0 + e0 * (ln - 16)), tuple(P0 + e0 * (ln - 7) + A(0, 0, 8))], 7, Rb=9) + sph(11, tuple(P0)), FRO, 'steel_zinc', mot='stay', hinge=dict(stay=[P0.tolist(), ax_.tolist(), ang, 'hood'], hood=[list(PIV['hood']), [0, -1, 0], OPEN['hood'], 'hood'], boot=[list(PIV['boot']), [0, 1, 0], OPEN['boot'], 'boot'], **{f'door{k}{n}': [[PIV[f'door{k}'][0], sg * PIV[f'door{k}'][1], 300.], [0, 0, -sg], OPEN[f'door{k}'], 'doorF' if k == 1 else 'doorR'] for k in (1, 2) for n, sg in (('L', 1), ('R', -1))}, fuellid=fuel_hinge(L)), pg=[650], **E_)
@@ -75,7 +76,7 @@ def build():
     zt = 399.4; part('shl.hoodstop', 'Bonnet stop rubber, {S}', rev([(0, 0), (6, 0), (6, 6), (13, 6, 2), (13, zu(396, 438) - 4 - zt - 6, 5), (0, zu(396, 438) - 4 - zt - 6)], (396, 438, zt)), FRO, 'rubber', mot='body', lr=True, pg=[651], **E_)
     # grille brackets on the seal board, clips of the strip below the headlamp
     part('shl.grillebr', 'Radiator grille bracket, {S}', box(50, 22, 2.4, (646, 350, 400.6), r=4) - cyl(7, 20, (632, 350, 390)), FRO, 'steel_black', mot='body', lr=True, pg=[689], **E_); bolt('FB6x16', (632, 350, 401.9), '-z', None, FRO, lr=True, n='Radiator grille screw', pg=689)
-    mc = K.on(np.array([[655., 555., 300.], [560., 728., 303.]])); part('shl.mouldclip', 'Clips of the headlamp strip, {S}', U([box(26, 26, 40, tuple(p - n * 13), r=2, a=tuple(n)) if False else ext(rrect(30, 44, 3)[0], 14, tuple(p - n * 4.4), tuple(-n), x='y') for p, n in zip(mc, K.nor(mc))]), FRO, 'plastic_black', mot='body', lr=True, src='E')
+    mc = K.on(np.array([[655., 555., 300.], [560., 728., 303.]])); part('shl.mouldclip', 'Clips of the headlamp strip, {S}', U([box(26, 26, 40, tuple(p - n * 13), r=2, a=tuple(n)) if False else ext(rrect(30, 26, 3, 0, -11)[0], 14, tuple(p - n * 4.4), tuple(-n), x='y') for p, n in zip(mc, K.nor(mc))]), FRO, 'plastic_black', mot='body', lr=True, src='E')
     # ---------------------------------------------------------------- front fender bolts
     y_ = lambda x: float(np.interp(x, [f[0] for f in FLG][::-1], [f[1] for f in FLG][::-1])); z_ = lambda x: float(np.interp(x, [f[0] for f in FLG][::-1], [f[2] for f in FLG][::-1]))
     bolt('FB6x16', [(x, y_(x) - 5, z_(x) + 2.9) for x in LY.FENX], '-z', (6.9, 9.8), FRO, lr=True, n='Front fender bolt', pg=654)
@@ -110,7 +111,7 @@ def build():
 
 def build_rear(K, L, q, us4):
     # ---------------------------------------------------------------- rear bumper
-    ex = [box(120, 260, 200, (-3480, -300, 62))]; bm, fm, xr = beam(False, 176., 306., 560., 16., 20., 1.8, ex, back=3466.4)
+    ex = [box(120, 260, 200, (-3480, -300, 62))]; bm, fm, xr = beam(False, 176., 306., 560., 16., 20., 1.8, ex, back=3466.4); fm = fm - [cyl(24, 16, (-3462, s * 430 + a, 238 + b), '-x') for s in (-1, 1) for a in (-51, 51) for b in (-32, 32)]
     part('shl.beam_r', 'Rear bumper reinforcement', bm, STR, 'paint_black', mot='body', pg=[686], **E_); part('shl.foam_r', 'Energy-absorbing foam, rear bumper', fm, STR, 'foam', mot='body', pg=[686], **E_)
     for s, n, S_ in ((1, 'L', 'left'), (-1, 'R', 'right')):
         x1 = xr(s * 430) + 1.9; x0 = -3462.6; w = ext(rrect(120, 96, 10)[0], 2.6, (x0, s * 430, 238), '-x', x='y') + (ext(rrect(84, 66, 8)[0], x0 - x1, (x0, s * 430, 238), '-x', x='y') - ext(rrect(79, 61, 6)[0], 90, (x0 + 20, s * 430, 238), '-x', x='y'))
@@ -133,23 +134,21 @@ def build_rear(K, L, q, us4):
     b0 = np.array(b0); b0[[0, -1], 1] = 0; rib = lambda *p: K.up(np.array(p, float))[0]; hole = lambda *p: K.top(np.array([a for a, _ in p], float), np.array([b for _, b in p], float))
     hs = [hole((-3085, 0), (-3085, 200), (-3180, 210), (-3390, 60), (-3390, 0)), hole((-3080, 250), (-3064, 440), (-3196, 456), (-3352, 456), (-3380, 300), (-3380, 120), (-3216, 246))]
     part('shl.bootinner', 'Boot lid inner frame', panel(b0, gap=0., hem=7., off=-12.6, r=24., half=True, h=20., holes=[(hs[0], 4., 20.), (hs[1], 4., 22.)]), REA, BP, mot='boot', **E_)
-    lx = -3444.; lat = box(32, 64, 40, (lx, 0, 418), r=4) - ext(prof([(-7, -30), (7, -30), (7, 4, 6), (-7, 4, 6)])[0], 100, (lx, 50, 418), '-y', x='x'); rec_ = float(K.rear(np.array([0.]), np.array([425.]))[0, 0]) + 17.
-    part('shl.bootlatch', 'Boot lid lock', [(lat, 'steel_zinc'), (box(abs(lx - 16 - rec_) - 1.4, 60, 3, ((lx - 16 + rec_ + 1.4) / 2, 0, 436)), 'steel_zinc'), (cyl(8, 30, (lx - 15, 0, 399.6), 'x'), 'steel')], REA, mot='boot', pg=[678], **E_)
+    lx = -3444.; lat = box(32, 64, 32, (lx, 0, 414), r=4) - ext(prof([(-7, -30), (7, -30), (7, 4, 6), (-7, 4, 6)])[0], 100, (lx, 50, 414), '-y', x='x'); rec_ = float(K.rear(np.array([0.]), np.array([420.]))[0, 0]) + 1.2
+    part('shl.bootlatch', 'Boot lid lock', [(lat, 'steel_zinc'), (box(abs(lx - 16 - rec_) - 1.4, 60, 3, ((lx - 16 + rec_ + 1.4) / 2, 0, 420)), 'steel_zinc'), (cyl(8, 30, (lx - 15, 0, 399.6), 'x'), 'steel')], REA, mot='boot', pg=[678], **E_)
     part('shl.bootstriker', 'Boot lid striker', pipe([(lx, -20, 350), (lx, -20, 408), (lx, 20, 408), (lx, 20, 350)], 7.6, Rb=9) + box(84, 40, 2.6, (-3457.4, 0, 346), r=6, a='x', x='y') + box(16, 50, 3, (lx - 6, 0, 352)) - [cyl(7, 30, (-3470, a, 340), 'x', lab='M6') for a in (-32, 32)], REA, 'steel_zinc', mot='body', pg=[678, 679], **E_)
     bolt('FB6x16', [(-3456, a, 340) for a in (-32, 32)], '-x', (7.9, 10.7), REA, n='Boot lid striker bolt', pg=679)
     # rubber around the boot opening, on the edge of the body
     part('shl.bootlight', 'High-mount brake light', [(box(64, 230, 46, (-2902, 0, 703.9), r=14), 'plastic_black'), (box(210, 30, 4, (-2936, 0, 706), r=8, a='x', x='y'), 'lens_red')], LAM, mot='body', pg=[799], src='E', note='Only fitted to some cars; place from the manual.')
-    # number plate on its holder, in front of the recess
-    W, H = 520., 110.; Fp = np.eye(4); Fp[:3, :3] = np.array([[0, 0, -1], [-1, 0, 0], [0, 1, 0]]); xs = min(float(K.rear(np.array([y]), np.array([z]))[0, 0]) for y in (212., 262.) for z in (436., 548.)); Fp[:3, 3] = (xs - 4.6, 0, 492)
-    rr = lambda w, h, r: [(-w / 2, -h / 2, r), (w / 2, -h / 2, r), (w / 2, h / 2, r), (-w / 2, h / 2, r)]
-    part('shl.plate_r', 'Rear number plate 520 x 110 with holder', [(ext(rr(W + 8, H + 8, 8), 3, (0, 0, -3.2)).xf(Fp) + U([ext(rr(60, 40, 5), 17, (y, 0, -19.6)).xf(Fp) for y in (-130, 130)]), 'plastic_black'), (ext(rr(W, H, 7), 1.2).xf(Fp), 'plate_white'), (slab(word('mazda 323', 64, 9.5, slant=0), .5, Fp @ T(0, 0, 1.2)), 'plastic_black')], TRI, mot='boot', src='C', note='European plate in front of the narrower recess, as on European sedans.')
-    # ---------------------------------------------------------------- protector strips on the doors
-    zp = 278.; at = lambda y0, y1: K.side(np.linspace(y0, y1, 40), np.full(40, zp)); xg = lambda n: float(np.interp(zp, *[L[n][np.argsort(L[n][:, 2])][:, i] for i in (2, 0)]))
-    for k, a, b in ((1, xg('fd_gap') - 14, xg('b_gap') + 9), (2, xg('b_gap') - 9, xg('rq_gap') + 14)):
-        part(f'shl.protector{k}', f'Side protector No.{k}, {{S}}', seal(at(a, b), 30., 9., off=4.3, r=3.4, step=30.), TRI, 'plastic_black', mot=f'door{k}{{s}}', lr=True, pg=[691], src='P', note='Glued strip, height read from side photos. Not fitted to every car.')
+    # number plate in its holder, standing in the recess of the boot lid (size and height from the owner's photo)
+    W, H = 524., 134.; Fp = np.eye(4); Fp[:3, :3] = np.array([[0, 0, -1], [-1, 0, 0], [0, 1, 0]]); Fp[:3, 3] = (float(K.rear(np.array([0.]), np.array([510.]))[0, 0]) + 41.4, 0, 508.6)
+    rr = lambda w, h, r, y=0.: [(-w / 2, y - h / 2, r), (w / 2, y - h / 2, r), (w / 2, y + h / 2, r), (-w / 2, y + h / 2, r)]
+    hold = ext(rr(W, H, 7), 3, (0, 0, -7.4)).xf(Fp) + (ext(rr(W, H, 7), 4.6, (0, 0, -4.6)) - ext(rr(520.8, 110.8, 6, 8.6), 3., (0, 0, -4.7)) - ext(rr(516.4, 106.4, 5, 8.6), 9, (0, 0, -5.))).xf(Fp)
+    part('shl.plate_r', 'Rear number plate 520 x 110 with holder', [(hold, 'plastic_black'), (ext(rr(520, 110, 6, 8.6), 1.2, (0, 0, -3.)).xf(Fp), 'plate_white'), (slab(word('mazda 323', 64, 9.5, slant=0), .5, Fp @ T(0, 8.6, -1.8)), 'plastic_black')], TRI, mot='boot', **OWN)
     # ---------------------------------------------------------------- fuel lid: cup behind the opening, hinge
     fuel = rnd(Flat(L['fuel_door']).poly(L['fuel_door']), 14); FU = Flat(L['fuel_door']); P, N, M = loop_frame(FU.lift(fuel, 9.)); FD = A(*LY.FILL)
     depth = 46.; ring = ring_wall(P, N, -M, 22., depth, 1.2); inner = FU.lift(fuel.buffer(1.0), 9.); flo = panel(inner, gap=0., hem=1.8, t=1.2, off=-depth + 1.2, r=0.) - cyl(64, 120, tuple(FD - unit(A(*LY.FILLX)) * 60), tuple(unit(A(*LY.FILLX))))
     hp, hd, *_ = fuel_hinge(L); hp, hd = A(*hp), A(*hd); no = K.nor(K.on(hp[None]))[0]; Fh = frame(tuple(hd), tuple(-A(1, 0, 0)), tuple(hp)); up_ = float(no @ Fh[:3, 1]); sy = 1 if up_ > 0 else -1
-    part('shl.fuelhinge', 'Fuel lid hinge', (ext(np.array([(-4, -4), (4, -4), (10, 4.6), (36, 5.4), (36, 7.6), (4, 7.6), (-4, 2)][::sy]) * [1, sy], 30, (0, 0, -15)) - cyl(4.2, 60, (0, 0, -30))).xf(Fh), SID, 'steel_zinc', mot='fuellid', pg=[680], **E_); part('shl.fuelpin', 'Fuel lid hinge pin and bracket', (cyl(4, 44, (0, 0, -22)) + box(40, 3, 9, (-8, -8 * sy, -20)) + box(40, 3, 9, (-8, -8 * sy, 20)) + box(9, 12, 5, (0, -3 * sy, -19.4)) + box(9, 12, 5, (0, -3 * sy, 19.4))).xf(Fh), SID, 'steel_zinc', mot='body', pg=[680], **E_)
+    Fi_ = np.linalg.inv(Fh); hg = lambda x: min(float((Fi_ @ np.r_[K.on((Fh @ np.r_[x, 8. * sy, z, 1.])[:3][None])[0], 1.])[1]) * sy for z in (-14., 0., 14.)) - 1.25  # the arm lies against the inside of the lid
+    part('shl.fuelhinge', 'Fuel lid hinge', (ext(np.array([(-4, -4), (4, -4), (10, hg(10) - 2.4), (22, hg(22) - 2.2), (36, hg(36) - 2.2), (36, hg(36)), (22, hg(22)), (10, hg(10)), (4, hg(10) - .4), (-4, 2)][::sy]) * [1, sy], 30, (0, 0, -15)) - cyl(4.2, 60, (0, 0, -30))).xf(Fh), SID, 'steel_zinc', mot='fuellid', pg=[680], **E_); part('shl.fuelpin', 'Fuel lid hinge pin and bracket', (cyl(4, 44, (0, 0, -22)) + box(40, 3, 9, (-8, -8 * sy, -20)) + box(40, 3, 9, (-8, -8 * sy, 20)) + box(9, 12, 5, (0, -3 * sy, -19.4)) + box(9, 12, 5, (0, -3 * sy, 19.4))).xf(Fh), SID, 'steel_zinc', mot='body', pg=[680], **E_)
     part('shl.fillercup', 'Filler neck cup', plain(ring + flo), SID, BP, mot='body', pg=[680], **E_)

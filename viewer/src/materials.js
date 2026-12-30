@@ -10,7 +10,7 @@ const B = {
   plastic_black: ['#2c2d30', 0, .5, .22, .08, .08], plastic_grey: ['#333538', 0, .5, .2, .08, .08], plastic_white: ['#d9d8d2', 0, .45, .05, .05, .05], plastic_clear: ['#dcd6c2', 0, .32, 0, .04, .03], plastic_brown: ['#3a2519', 0, .4, .05, .06, .05], plastic_green: ['#2f6b4d', 0, .45, .05, .05, .05], plastic_blue: ['#24508c', 0, .45, .05, .05, .05], plastic_yellow: ['#d8a61a', 0, .45, .05, .05, .05],
   paint_black: ['#2f3134', .1, .36, .1, .06, .04], paint_body: ['#7d8a92', .25, .36, .04, .03, .02], paint_silver: ['#b4b8bc', .55, .36, .05, .04, .03], paint_blue: ['#1d3f7a', .2, .3, .03, .04, .04], paint_spring: ['#34373c', .1, .34, .05, .06, .05],
   gasket: ['#4b4740', 0, .85, .2, .2, .06], gasket_steel: ['#7f8285', .85, .42, .06, .15, .05], ceramic: ['#ece9e2', 0, .18, 0, .02, .02], ceramic_cat: ['#b9ab93', 0, .9, .2, .15, .05], pad_lining: ['#4d453f', .15, .9, .9, .5, .12], clutch_lining: ['#8a6a4b', .05, .85, .6, .4, .1], paper: ['#d9c99d', 0, .9, .1, .1, .05], foam_yellow: ['#b98f33', 0, .9, .4, .15, .1],
-  paint_under: ['#3a3d41', .05, .7, .35, .12, .05], paint_grey: ['#5f6265', .15, .5, .2, .08, .04], foam: ['#3b3c3e', 0, .95, .35, .1, .1], body_paint: ['#23408f', .35, .42, 0, .012, .4], glass_tint: ['#16201e', 0, .04, 0, 0, .02], glass_clear: ['#dfe6e6', 0, .04, 0, 0, .02], lens_clear: ['#e6eaec', 0, .06, 0, 0, .02], lens_flute: ['#e2e7ea', 0, .08, 0, 0, .02], lens_orange: ['#f07d08', 0, .12, 0, .02, .05], lens_red: ['#b00d12', 0, .1, 0, .02, .05], lens_smoke: ['#4a0b0e', 0, .1, 0, .02, .05], mirror: ['#dde3e6', 1, .03, 0, 0, .02], plate_white: ['#efefe9', 0, .38, 0, .01, .05],
+  paint_under: ['#3a3d41', .05, .7, .35, .12, .05], paint_grey: ['#5f6265', .15, .5, .2, .08, .04], foam: ['#3b3c3e', 0, .95, .35, .1, .1], body_paint: ['#a29e95', .5, .4, 0, .012, .4], glass_tint: ['#16201e', 0, .04, 0, 0, .02], glass_clear: ['#dfe6e6', 0, .04, 0, 0, .02], lens_clear: ['#e6eaec', 0, .06, 0, 0, .02], lens_flute: ['#e2e7ea', 0, .08, 0, 0, .02], lens_orange: ['#cb6004', 0, .12, 0, .02, .05], lens_red: ['#960b0f', 0, .1, 0, .02, .05], lens_smoke: ['#4a0b0e', 0, .1, 0, .02, .05], mirror: ['#dde3e6', 1, .03, 0, 0, .02], plate_white: ['#efefe9', 0, .38, 0, .01, .05],
   thread_z: ['#ad9a66', .9, .4, 0, .15, .05], thread_s: ['#8f9195', 1, .38, 0, .1, .05], thread_k: ['#35373a', .7, .45, 0, .1, .05], thread_r: ['#6d4a36', .4, .8, .3, .5, .06]
 };
 export const U = { uCapOn: { value: 0 }, uAO: { value: 1 }, uDif: { value: 1 }, uSpe: { value: 1 }, uLamp: { value: 0 }, uLin: { value: 0 }, uDet: { value: null } };
@@ -49,7 +49,7 @@ function patch(m, grain, mottle, scale, pitch) {
     Object.assign(s.uniforms, U, { uP: m.userData.p });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float ao; varying vec3 vOP; varying vec3 vON; varying float vAO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP = position; vON = normal; vAO = ao;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vOP; varying vec3 vON; varying float vAO; uniform vec4 uP; uniform float uCapOn, uAO, uDif, uSpe, uLamp; uniform sampler2D uDet;
+      varying vec3 vOP; varying vec3 vON; varying float vAO; uniform vec4 uP; uniform float uCapOn, uAO, uDif, uSpe, uLamp; uniform sampler2D uDet; float gRib = 0.;
       vec3 tri(float k){ vec3 w = pow(abs(vON), vec3(3.)); w /= w.x+w.y+w.z+1e-4; vec3 p = vOP*k; p += .45*sin(p.yzx*1.3) + .2*sin(p.zxy*2.9); return texture2D(uDet,p.yz).rgb*w.x + texture2D(uDet,p.zx).rgb*w.y + texture2D(uDet,p.xy).rgb*w.z; }
       vec3 bumpN(vec3 P, vec3 N, float h, float fd){ vec3 sx=dFdx(P), sy=dFdy(P); vec3 r1=cross(sy,N), r2=cross(N,sx); float det=dot(sx,r1)*fd; vec3 g=sign(det)*(dFdx(h)*r1+dFdy(h)*r2); return normalize(abs(det)*N-g); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -59,7 +59,7 @@ function patch(m, grain, mottle, scale, pitch) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { float px = length(fwidth(vOP)); float fade = clamp(1.6 - px*uP.x*26., 0., 1.); float H = (dtl.r*.55 + dtl.g*.45)*uP.y*.9*fade;
         if(uP.w > 0.){ float ph = vOP.z/uP.w + atan(vOP.y,vOP.x)/6.2831853; float t = abs(fract(ph)-.5)*2.; float f2 = clamp(1.5 - px/uP.w*3., 0., 1.); H += t*uP.w*.55*f2; diffuseColor.rgb *= mix(.78, .55+.45*t, f2); }
-        ${flute ? 'H += abs(sin(vOP.y*.55))*.9*clamp(1.4 - px*.5, 0., 1.);' : ''}${lens ? 'H += (abs(sin(vOP.y*.9)) + abs(sin(vOP.z*.9)))*.16*clamp(1.4 - px*.7, 0., 1.);' : ''}
+        ${flute ? 'float rb = 1. - abs(sin(vOP.y*.55)), rf = clamp(1.4 - px*.5, 0., 1.); gRib = mix(.16, rb*rb, rf); H += (1. - rb)*.9*rf;' : ''}${lens ? 'H += (abs(sin(vOP.y*.9)) + abs(sin(vOP.z*.9)))*.16*clamp(1.4 - px*.7, 0., 1.);' : ''}
         ${plain && !flute && !lens ? '' : 'normal = bumpN(-vViewPosition, normal, H, faceDirection);'} }`)
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
       { float a = mix(1., vAO, uAO), rs = smoothstep(.25, .62, material.roughness), c = saturate(dot(geometryNormal, geometryViewDir)), l = uLamp*mix(1., vAO, .35);
@@ -75,10 +75,10 @@ function patch(m, grain, mottle, scale, pitch) {
         #endif
       }`)
       .replace('#include <opaque_fragment>', `if(uCapOn > .5 && !gl_FrontFacing){ vec2 q = gl_FragCoord.xy; float st = step(.5, fract((q.x+q.y)/9.)); vec3 cc = mix(diffuse, vec3(.62,.2,.12), .55); outgoingLight = cc*(.55+.18*st)+.05; diffuseColor.a = 1.; }
-      ${glass ? 'else { float F = .03 + .97*pow(1. - min(1., abs(dot(normal, normalize(vViewPosition)))), 5.); float a2 = 1. - (1. - diffuseColor.a)*(1. - F); outgoingLight = (totalDiffuse*diffuseColor.a + totalSpecular)/a2 + totalEmissiveRadiance; diffuseColor.a = a2; }' : ''}
+      ${glass ? 'else { ' + (flute ? 'totalDiffuse *= 1. - .5*gRib; diffuseColor.a = mix(diffuseColor.a, .82, gRib); ' : '') + 'float F = .03 + .97*pow(1. - min(1., abs(dot(normal, normalize(vViewPosition)))), 5.); float a2 = 1. - (1. - diffuseColor.a)*(1. - F); outgoingLight = (totalDiffuse*diffuseColor.a + totalSpecular)/a2 + totalEmissiveRadiance; diffuseColor.a = a2; }' : ''}
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'mz5' + (glass ? 'g' : '') + (flute ? 'f' : '') + (lens ? 'l' : '') + (plain ? 'p' : ''); return m;
+  m.customProgramCacheKey = () => 'mz6' + (glass ? 'g' : '') + (flute ? 'f' : '') + (lens ? 'l' : '') + (plain ? 'p' : ''); return m;
 }
 export function makeMaterial(name) {
   const [n, p] = name.split(':'), b = B[n] || ['#888', .5, .5, .1, .1, .04]; const m = n === 'body_paint' ? new T.MeshPhysicalMaterial({ color: b[0], metalness: b[1], roughness: b[2], clearcoat: 1, clearcoatRoughness: .03, envMap: ENV.room }) : new T.MeshStandardMaterial({ color: b[0], metalness: b[1], roughness: b[2], envMap: /^(glass|lens|mirror|steel_chrome)/.test(n) ? ENV.room : null }); m.name = name;

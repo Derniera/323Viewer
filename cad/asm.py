@@ -2,17 +2,18 @@
 import sys, os, time, json, pickle, hashlib, importlib, numpy as np
 from concurrent.futures import ProcessPoolExecutor
 H = os.path.dirname(os.path.abspath(__file__)); B = os.path.join(H, '..', 'build'); os.makedirs(B, exist_ok=True)
-DEP = dict(m_head=['m_bottom'], m_timing=['m_bottom', 'm_head'], m_intake=['m_bottom', 'm_head'], m_manifold=['m_bottom', 'm_head', 'm_intake'], m_gearbox=['m_bottom'], m_wire=['m_cooling', 'm_body'])
+DEP = dict(m_head=['m_bottom'], m_timing=['m_bottom', 'm_head'], m_intake=['m_bottom', 'm_head'], m_manifold=['m_bottom', 'm_head', 'm_intake'], m_gearbox=['m_bottom'], m_wire=['m_cooling', 'm_body'], m_shell2=['m_shell', 'm_body'])
 ENG = ['m_bottom', 'm_head', 'm_timing', 'm_intake', 'm_manifold', 'm_gearbox']  # modules drawn in the engine frame
+SKIN = ('m_shell', 'm_shell2', 'm_body', 'm_wire')  # these look at the measured outer skin
 MODS = ENG + ['m_front', 'm_steer', 'm_rear', 'm_exhaust', 'm_cooling', 'm_body', 'm_misc', 'm_wire', 'm_shell', 'm_shell2']
 
 
 def key(m):
     h = hashlib.md5()
-    for f in ['core', 'dims', 'fasteners', 'layout', m] + (['shellgeo'] if m == 'm_shell' else []) + DEP.get(m, []) + (ENG if m in ('m_exhaust', 'm_cooling', 'm_misc', 'm_wire', 'm_body', 'm_steer', 'm_front') else []):
+    for f in ['core', 'dims', 'fasteners', 'layout', m] + (['shellgeo', 'bumper'] if m in SKIN else []) + DEP.get(m, []) + (ENG if m in ('m_exhaust', 'm_cooling', 'm_misc', 'm_wire', 'm_body', 'm_steer', 'm_front') else []):
         p = os.path.join(H, f + '.py')
         if os.path.exists(p): h.update(open(p, 'rb').read())
-    if m == 'm_shell': [h.update(open(os.path.join(H, '..', 'reference', 'body', f), 'rb').read()) for f in ('skin.npz', 'lines.json', 'details.json')]
+    if m in SKIN: [h.update(open(os.path.join(H, '..', 'reference', 'body', f), 'rb').read()) for f in ('skin.npz', 'lines.json', 'details.json')]
     return h.hexdigest()[:12]
 
 

@@ -3,7 +3,7 @@ folded edge (hem) along its border, inner face one sheet thickness below.  Verte
 import json, os
 from core import *
 from scipy.spatial import Delaunay, cKDTree
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'reference', 'body'); DZ = 38.  # photographed car sat 38 mm low
+D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'reference', 'body'); DZ = 34.  # photographed cars sat about 30 mm lower than the catalogue height
 
 
 @njit(cache=True)
@@ -161,11 +161,20 @@ def _even(P, closed, h=6.):
     return np.vstack(o)
 
 
+WIPER = dict(driver=(471., [(471, 30, -7), (400, 33, 3), (250, 45, 13), (60, 73, 15)], [(-160, 32), (60, 73), (285, 60)]), passenger=(15., [(15, 30, -7), (-70, 21, 0), (-190, 17, 5), (-330, 42, 12), (-486, 91, 15)], [(-655, 56), (-486, 91), (-292, 24)]))  # solved from three photos of the owner's (left-hand-drive) car: y of the shaft; arm: y, distance up the glass, height above it; blade: y, distance up the glass
+def glass_at(y, u, h):
+    """point on the windscreen: y, distance u above the edge of the bonnet gap, height h over the surface"""
+    K = skin(); c = K.L['cowl']; c = c[np.argsort(c[:, 1])]; f = lambda i: np.interp(abs(y), c[:, 1], c[:, i]); X = K.on(np.array([[f(0) - u * .86, abs(y), f(2) + u * .5]])); return (X + K.nor(X) * h)[0] * (1, 1 if y >= 0 else -1, 1)
+def wiper_shaft(who):
+    """seat of the arm nut and direction of the shaft into the cowl tray"""
+    y = WIPER[who][0]; a, b = glass_at(y, 30, 14), glass_at(y, 30, 0); return glass_at(y, 30, -2), (b - a) / np.linalg.norm(b - a)
+
+
 def panel(loop, gap=2., hem=11., t=.8, holes=(), half=False, h=14., tol=.12, hmax=60., fold=1.1, r=6., hole_gap=0., hole_hem=6., hole_r=0., off=0., dents=(), flat=False):
     """sheet-metal solid between closed 3D border lines on the skin.
     half: the border is an open line whose ends lie on the centre line -> full mirrored panel (holes may be open the same way)
     gap: half panel gap; hem: depth of the folded edge; r: corner radius; off: moves the whole face outwards
-    dents: [(closed or centre-open line, depth, wall width)] recesses pressed into the face"""
+    dents: [(closed or centre-open line, depth, wall width[, depth around it])] recesses pressed into the face; a deeper one inside another comes later in the list"""
     K = skin(); L = []; s3 = area2(K.q[K.F[0]]) > 0; nor0 = lambda P: K.vn[K.F[K.hit(P)[2]]].mean(1); isop = lambda p: half and abs(p[0][1]) < 3 and abs(p[-1][1]) < 3 and np.linalg.norm(np.asarray(p[0]) - p[-1]) > 12
     shut = lambda q, cl: q if cl else np.vstack([q, [[q[-1, 0], 0.], [q[0, 0], 0.]]])
     def prep(p, g, rad, sign, hh):
@@ -200,9 +209,10 @@ def panel(loop, gap=2., hem=11., t=.8, holes=(), half=False, h=14., tol=.12, hma
         return e
     E = [lay(b, fold) for b in B]; nf = [len(e) for e in E]; DP = [np.zeros(n) for n in nf]; X = np.vstack(E)  # outer face: border moved in by the fold radius
     DE = []; flatN = [np.zeros(len(X), bool)]
-    for line, dep, wall in dents:
+    for line, dep, wall, *b0 in dents:
+        b0 = b0[0] if b0 else 0.
         p, cl, qq = prep(line, 0., 5., 1, 9.); b = (*orient(p, cl, qq, True), 0.); poly = shut(K.plane(b[0]), cl)
-        for ins, f in ((0., 0.), (.22 * wall, .1), (.78 * wall, .9), (wall, 1.)): e = lay(b, ins); DE.append(e); DP.append(np.full(len(e), f * dep)); flatN.append(np.ones(len(e), bool))
+        for ins, f in ((0., 0.), (.22 * wall, .1), (.78 * wall, .9), (wall, 1.)): e = lay(b, ins); DE.append(e); DP.append(np.full(len(e), b0 + f * (dep - b0))); flatN.append(np.ones(len(e), bool))
         DE[-1] = DE[-1]; DE.append(('poly', shut(K.plane(lay(b, wall)), cl), dep, poly))
     polys = [d for d in DE if isinstance(d, tuple)]; X = np.vstack([X] + [d for d in DE if not isinstance(d, tuple)]); nfix = len(X)
     qe = [K.plane(e) for e in E]; PQ = [shut(q, b[3]) for q, b in zip(qe, B)]; po = PQ[0]

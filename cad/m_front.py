@@ -77,6 +77,22 @@ def wheel():
     w = rim + ds; w.f += [[1, 0, 0, 40, 0, 0, 1, 56, 6, 'wheel centre bore'], [0, 0, 0, -h, 0, 0, 1, 2 * R0, 139.7, 'rim 14 x 5.5J']]; return w
 
 
+def alloy(h=1.5):
+    """7-spoke alloy wheel 14 x 5 1/2 ET45 of the owner's car: face drawn from a photo straightened by the known rim circle; same local axes as wheel()"""
+    from skimage.measure import marching_cubes
+    B, R0, t = 139.7, 355.6 / 2, 4.; e = B / 2; pts = [(R0 + 17.3, -e - 9), (R0 + 17.3, -e - 1.5), (R0 + 6, -e), (R0 - 1, -e + 6), (R0 - 1, -e + 22), (R0 - 14, -e + 40), (R0 - 14, e - 52), (R0 - 1, e - 24), (R0 - 1, e - 6), (R0 + 6, e), (R0 + 17.3, e + 1.5), (R0 + 17.3, e + 9)]
+    P = fillet_path([(x, y, 0) for x, y in pts], 6)[:, :2]; dd = np.gradient(P, axis=0); n = np.c_[-dd[:, 1], dd[:, 0]] / np.hypot(*dd.T)[:, None]; I = P + n * t; rim = rev([tuple(q) for q in np.vstack([P, I[::-1]])], log=False)
+    X = np.arange(-193, 193 + h, h); Z = np.arange(40, 84, h); x, y, z = np.meshgrid(X, X, Z, indexing='ij'); r = np.hypot(x, y); st = 2 * pi / 7; a = np.arctan2(y, x) - pi / 4; a = (a + st / 2) % st - st / 2; u, v = r * np.cos(a), r * np.sin(a)
+    S1 = lambda q: (lambda c: c * c * (3 - 2 * c))(np.clip(q, 0, 1)); smin = lambda p, q, k: np.minimum(p, q) - np.maximum(k - np.abs(p - q), 0) ** 2 / (4 * k); smax = lambda p, q, k: -smin(-p, -q, k)
+    d = smin(r - 72., smax(np.abs(v) - (15.2 - .011 * (u - 80)), 20 - u, 2.), 46.); groove = 2.5 * (.5 + .5 * np.cos(2 * pi * (np.abs(v) - 4.9) / 9.8)) * S1((r - 72) / 16) * (np.abs(v) < 9.8)
+    top = 65. + 11. * np.sin(pi / 2 * np.clip((r - 74) / 92, 0, 1)) - groove; low = 45. + 13.5 * S1((r - 72) / 70); D = smax(d, smax(z - top, low - z, 1.5), 5.)
+    o = np.argsort(I[:, 1]); D = np.maximum(D, r - (np.interp(z, I[o, 1], I[o, 0]) + 1.6)); D = np.pad(D, 1, constant_values=30.); V, F, _, _ = marching_cubes(D, 0., allow_degenerate=False); f = S(mk((V - 1) * h + [X[0], X[0], Z[0]], F).simplify(.1))
+    f = f - cyl(56, 60, (0, 0, 20)) - rev([(0, 63.6), (27.5, 63.6), (27.5, 80), (0, 80)], log=False) - [cyl(13.4, 60, (50 * sind(q), 50 * cosd(q), 30), lab='wheel bolt hole, PCD 100') for q in range(45, 405, 90)] - [rev([(0, 57), (8.6, 57), (13.6, 62), (13.6, 90), (0, 90)], (50 * sind(q), 50 * cosd(q), 0), log=False) for q in range(45, 405, 90)] - [cyl(8.4, 30, (47 * sind(q), 47 * cosd(q), 54)) for q in range(0, 360, 90)]
+    w = main_part(rim + f, .02); w.f += [[1, 0, 0, 40, 0, 0, 1, 56, 6, 'wheel centre bore'], [0, 0, 0, -e, 0, 0, 1, 2 * R0, 139.7, 'rim 14 x 5.5J']]
+    cap = rev([(0, 73.2), (15, 73.2), (19, 71.6), (24.2, 66.8), (24.2, 57.4), (27.1, 57.4), (27.1, 68.2), (25.6, 69.8), (23.6, 69.4), (22.6, 70.6), (17.6, 74.4), (10, 75.5), (0, 75.9)], log=False); q = pi / 4 + st * 3.5; vd = A(math.cos(q), math.sin(q), 0); vs = vd * (R0 - 5.2) + A(0, 0, 56); ax_ = unit(-vd * .82 + A(0, 0, .57)); valve = rev([(0, -5), (6.2, -5), (6.2, 0), (7.6, 1.4), (7.2, 4), (5.2, 6), (4.6, 24), (2.7, 25), (2.7, 27), (4.1, 27), (4.1, 35), (3.4, 36), (0, 36)], tuple(vs), tuple(ax_), log=False) - rim
+    return w, cap, main_part(valve, .3)
+
+
 def tyre():
     """185/65 R14"""
     R0, Rt, hw = 355.6 / 2, 298.05, 94; q = [(R0 - .85, -62), (R0 + 14, -66), (R0 + 40, -hw + 6), (R0 + 66, -hw), (R0 + 98, -hw + 11), (Rt - 7, -72), (Rt - 1.5, -58), (Rt, -30), (Rt, 30), (Rt - 1.5, 58), (Rt - 7, 72), (R0 + 98, hw - 11), (R0 + 66, hw), (R0 + 40, hw - 6), (R0 + 14, 66), (R0 - .85, 62)]
@@ -209,12 +225,11 @@ def drive_shafts():
 
 
 def wheels():
-    w, t = wheel(), tyre(); P = dict(lr=False, pg=[613])
+    (w, cap, valve), t = alloy(), tyre(); P = dict(lr=False, pg=[613]); N_ = "7-spoke alloy wheel, 4 x 100, drawn from photos of your car. Width and offset are assumed to be those of the steel wheel (5.5J ET45); the real numbers are cast on the inside. Tighten nuts 89-127 Nm."
     for s, sg in (('L', 1), ('R', -1)):
         for a, x, m, n in (('F', 0., f'F{s}.wh', 'front'), ('R', -L.WB, f'R{s}.wh', 'rear')):
-            F = frame((0, sg, 0), 'z', (x, sg * L.HT, 0)); nm = 'left' if sg > 0 else 'right'; part(f'whl.rim.{a}{s}', f'Wheel 14x5.5J ET45, {n} {nm}', w, SWh, 'paint_silver', at=F, mot=m, src='M', dims=['et', 'pcd'], note='Steel wheel. Tighten nuts 89-127 Nm.', **P); part(f'whl.tyre.{a}{s}', f'Tyre 185/65 R14, {n} {nm}', t, SWh, 'rubber_tyre', at=F, mot=m, src='M', note='Pressure 220 kPa (2.2 bar) per manual; check the label on your car.', **P)
-            bolt('WN12', [(x + 50 * sind(q), sg * (L.HUBF + 3.4), 50 * cosd(q)) for q in range(45, 405, 90)], (0, -sg, 0), (89, 127), SWh, m, n=f'Wheel nut, {n} {nm}', pg=512)
-
+            F = frame((0, sg, 0), 'z', (x, sg * L.HT, 0)); nm = 'left' if sg > 0 else 'right'; part(f'whl.rim.{a}{s}', f'Alloy wheel 14 in, {n} {nm}', [(w, 'paint_silver'), (cap, 'paint_silver'), (valve, 'rubber')], SWh, at=F, mot=m, src='P', dims=['et', 'pcd'], note=N_, **P); part(f'whl.tyre.{a}{s}', f'Tyre 185/65 R14, {n} {nm}', t, SWh, 'rubber_tyre', at=F, mot=m, src='M', note='Pressure 220 kPa (2.2 bar) per manual; check the label on your car.', **P)
+            bolt('WN12', [(x + 50 * sind(q), sg * (L.HUBF + 12.), 50 * cosd(q)) for q in range(45, 405, 90)], (0, -sg, 0), (89, 127), SWh, m, n=f'Wheel nut, {n} {nm}', pg=512)
 
 if __name__ == '__main__':
     import sys, time; t = time.time(); build(); print(len(REG.parts), len(REG.bolts), round(time.time() - t, 1))
