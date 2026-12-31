@@ -203,7 +203,7 @@ def vac():
     H('vac.4', 'Vacuum hose, chamber to PRC solenoid', [C((-153, -47.5, 359)), C((-153, -64, 359)), *own('vac.blueA', 26, 26, 24), *[e_(*p) for p in bl], q(-17, -9, 12), q(-17, 5, 12)], a=2, b=2)
     part('vac.5', 'Vacuum hose, PRC solenoid to fuel pressure regulator', pipe(route('vac.5', [q(0, 9.5, 0), q(0, 25, 0), e_(94, -306, 412), e_(74, -308, 404), e_(58, -313, 408), *own('vac.reg', 0, 0, 10)[::-1][:-2], tuple(L_.v2e(75.4, -304.4, 432.7)), tuple(L_.v2e(80, -305.2, 429.3))], 8.6, a=2, b=2), 8.6, 6.2, sp=True), SV, 'rubber', mot='eng', src='M/P', pg=[241])
     vb = own('vac.blueB', 26, 24, 24)
-    H('vac.6', 'Second vacuum hose of the chamber', [C((-156, -47.5, 341)), C((-156, -64, 341)), *vb, e_(65, -283, 436.5), e_(49, -299, 431), e_(40, -311, 414), e_(48, -334, 378), q(-34, 0, -52), q(-11, 0, -52)], a=2, b=2)
+    H('vac.6', 'Second vacuum hose of the chamber', [C((-156, -47.5, 341)), C((-156, -64, 341)), *vb, e_(65, -283, 436.5), e_(49, -299, 431), e_(40, -309.5, 414), e_(48.5, -331.5, 378), q(-34, 0, -52), q(-11, 0, -52)], a=2, b=2)
     d0, d1_ = A(*e_(77, -270.5, 440)), A(*e_(50, -298, 431.5)); part('vac.damper', 'Damper in the second vacuum hose', tub(11, 7.8, float(np.linalg.norm(d1_ - d0)), tuple(d0), tuple(unit(d1_ - d0)), c=2), SV, 'plastic_grey', mot='eng', src='P', pg=[241], note='Seen on photos of your car between regulator and vacuum chamber.')
 
 
