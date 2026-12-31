@@ -60,8 +60,8 @@ export class Kin {
     const gi = s.gin * D2R, go = s.gout * D2R, gr = K.GR, sh = (d) => new Matrix4().makeTranslation(0, d, 0), wh = s.wheel * D2R, g = s.gear; G.gin = e(0, 0, gi); G.gout = e(...K.OU, go);
     for (const k of [1, 2]) G['g' + k] = e(...K.OU, -gi * gr[k][0] / gr[k][1]); for (const k of [3, 4, 5]) G['g' + k] = e(0, 0, -go * gr[k][1] / gr[k][0]);
     G.sl12 = G.gout.clone().premultiply(sh(g === 1 ? -5 : g === 2 ? 5 : 0)); G.sl34 = G.gin.clone().premultiply(sh(g === 3 ? -5 : g === 4 ? 5 : 0)); G.sl5 = G.gin.clone().premultiply(sh(g === 5 ? -5 : 0)); G.rev = e(...K.RI, -gi * 12 / 22).premultiply(sh(g < 0 ? -12 : 0)); G.diff = e(...K.DF, wh);
-    G.rlb = sh(-8 * s.clutch); G.fork = about(pE(...K.fork[0]), dE(...K.fork[1]), K.fork[2] * s.clutch); G.slv = sh(K.fork[3] * s.clutch); G.throttle = about(pE(...K.thr), dE(1, 0, 0), -s.throttle * 1.35);
-    { const v = s.vics * Math.PI / 2, d = dE(0, 0, 1).multiplyScalar(17 * (Math.sin(Math.PI / 4 - v) - Math.SQRT1_2)); G.vics = about(pE(K.vic[0], 0, K.vic[1]), dE(0, 1, 0), v); G.vicr = new Matrix4().makeTranslation(d.x, d.y, d.z); } // shutter valves and the rod of their actuator
+    G.rlb = sh(-8 * s.clutch); G.fork = about(pE(...K.fork[0]), dE(...K.fork[1]), K.fork[2] * s.clutch); G.slv = sh(K.fork[3] * s.clutch); G.throttle = about(pE(...K.thr), dE(...K.chx), -s.throttle * 1.35);
+    { const v = s.vics * Math.PI / 2, d = dE(...K.chz).multiplyScalar(17 * (Math.sin(Math.PI / 4 - v) - Math.SQRT1_2)); G.vics = about(pE(K.vic[0], 0, K.vic[1]), dE(0, 1, 0), v); G.vicr = new Matrix4().makeTranslation(d.x, d.y, d.z); } // shutter valves and the rod of their actuator
     // steering
     const rk = -s.steer * 69; // rack behind the axle: steering left pushes the rack to the right
     G.rack = sh(rk); G.pinion = about(V(K.pinion[0]), V(K.pinion[1]), -rk / K.pinion[2]); G.ishaft = about(V(K.ishaft[0]), V(K.ishaft[1]), -rk / K.pinion[2]);

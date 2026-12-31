@@ -169,19 +169,18 @@ def alternator():
     pb = Cast((x - 16, yp - 30, z - 90), (-90, yp + 124, z + 10), 1.6); pb.cyl(26, 34, (x, yp + 14, z - 70), 'y', r=2).cap((x, yp + 20, z - 70), (-108, yp + 70, 30), 20, 20, k=6).cap((x, yp + 44, z - 70), (-108, yp + 87, 30), 20, 20, k=6).box(12, 82, 27, (-109, yp + 78, 30), 4, k=6)
     part('eng.altbracket', 'Alternator lower bracket', pb.mesh(tol=.1).cut('x', -103.9) - [cyl(134, 200, (x, Y1 + 5, z), 'y'), cyl(28, 24, (x, yp - 23.4, z - 70), 'y'), cyl(28, 20, (x, yp + 41.4, z - 70), 'y')] - [cyl(10.4, 120, (x, yp - 40, z - 70), 'y', lab='pivot bolt M10')] - [cyl(10.4, 60, (-140, yy, 30), 'x', lab='M10') for yy in (yp + 46, yp + 111)], SA, 'iron_cast', mot='eng', src='E', pg=[373]); bolt('FB10x40', [(-115.2, yy, 30) for yy in (yp + 46, yp + 111)], 'x', (38, 51), SA, 'eng', n='Alternator bracket bolt', pg=83)
     bolt('SB10x100', (x, yp - 20.2, z - 70), 'y', (38, 51), SA, 'eng', n='Alternator pivot bolt A', pg=59)
-    ux = unit(A(37., 0, 32.)); uz = np.cross(ux, A(0, 1, 0)) * -1; ys = Y1 + 8; o = A(x, ys, z + 70); P_ = lambda a, b, y=0: tuple(o + ux * a + uz * b + A(0, y, 0)); Fs = frame('y', ux, o); sg = float(np.sign(Fs[:3, 1] @ uz))
-    sl = ext(region(prof([(-11, -11, 10), (30, -11, 6), (40, -27, 10), (62, -27, 10), (62, 11, 6), (-11, 11, 10)][::1])[0] * A(1, sg) if sg > 0 else prof([(-11, 11, 10), (-11, -11, 10), (62, -11, 6), (62, 27, 10), (40, 27, 10), (30, 11, 6)])[0], neg=[slot(38, 9, 11, 0)[0], circ(9, 51, -16 * sg)]), 5, (0, 0, 0), 'z').xf(Fs) + box(5, 17, 20, (0, 0, 0)).xf(frame('y', ux, P_(39, 7, -7))) - cyl(8.4, 30, P_(25, 9, -7), tuple(ux)); part('eng.altstay', 'Alternator adjusting stay', sl, SA, 'steel_zinc', mot='eng', src='E', pg=[373]); bolt('FB8x45', P_(0, 0, -14.2), 'y', (19, 25), SA, 'eng', n='Alternator adjuster lock bolt B', pg=59)
+    # adjusting stay: the alternator swings outwards (to the rear) when the belt is tightened, so the slot and the adjusting bolt point that way; the stay hangs on the engine mount bracket (manual p. 83)
+    ux = A(-1., 0, 0); uz = A(0, 0, 1.); ys = Y1 + 8; o = A(x, ys, z + 70); P_ = lambda a, b, y=0: tuple(o + ux * a + uz * b + A(0, y, 0)); Fs = frame('y', ux, o)
+    sl = ext(region(prof([(-11, -11, 10), (46, -11, 8), (46, 15, 5), (6, 15, 6), (-3, 23, 6), (-3, 36, 10), (-25, 36, 10), (-25, 14, 10)])[0], neg=[slot(38, 9, 11, 0)[0], circ(9, *STAY)]), 5, (0, 0, 0), 'z').xf(Fs) + box(5, 17, 20, (0, 0, 0)).xf(frame('y', ux, P_(39, 7, -7))) - cyl(8.4, 30, P_(25, 9, -7), tuple(ux)); part('eng.altstay', 'Alternator adjusting stay', sl, SA, 'steel_zinc', mot='eng', src='M/E', pg=[83, 373]); bolt('FB8x45', P_(0, 0, -14.2), 'y', (19, 25), SA, 'eng', n='Alternator adjuster lock bolt B', pg=59)
     tb = box(18, 25, 14, (0, 0, 0)).xf(frame('y', ux, P_(0, 4.5, -7.1))) - cyl(8.6, 40, P_(0, 0, -30), 'y'); part('eng.altadj', 'Alternator belt tension block', tb, SA, 'steel_zinc', mot='eng', src='E', pg=[59]); bolt('FB8x45', P_(41.6, 9, -7), tuple(-ux), None, SA, 'eng', n='Alternator belt adjusting bolt', pg=59)
-    e = A(*P_(51, -16, 5)); c = Cast((-160, -262, 160), (-96, -112, 226), 1.4); c.cyl(22, 24, tuple(e + A(0, .2, 0)), 'y', r=1).cap(tuple(e + A(0, 14, 0)), (-120, -186, 186), 20, 22, k=8).box(14, 78, 26, (-111, -158, 186), 4, k=6); part('eng.altarm', 'Alternator upper bracket', c.mesh(tol=.1).cut('x', -104.1) - cyl(6.8, 22, tuple(e - A(0, 1, 0)), 'y', lab='M8x1.25') - [cyl(8.6, 40, (-130, yy, 186), 'x', lab='M8') for yy in (-163, -131)], SA, 'iron_cast', mot='eng', src='E', note='Shape and position estimated.')
-    bolt('FB8x20', tuple(e - A(0, 5.2, 0)), 'y', (19, 25), SA, 'eng', n='Alternator stay bolt', pg=59); bolt('FB8x25', [(-118.1, yy, 186) for yy in (-163, -131)], 'x', (19, 25), SA, 'eng', n='Alternator upper bracket bolt')
-
+    bolt('FB8x25', P_(*STAY, -.2), 'y', (38, 51), SA, 'eng', n='Alternator stay bolt', pg=83)
 
 def pspump():
     x, z = PS; F = frame('-y', 'x', (x, Y2 + 9, z)); 
     with place(F):
         c = Cast((-62, -62, -104), (62, 72, -4), 1.4); c.cyl(76, 62, (0, 0, -92), r=5).cyl(48, 34, (0, 0, -36), r=3, k=8).box(46, 40, 50, (0, 34, -62), 6, k=8).cyl(25, 40, (-36, 42, -84), 'z', r=2, k=10).cyl(23, 20, (-43, -34, -96), 'z', r=2, k=10).cyl(30, 34, (18, 40, -60), (.5, .86, 0), r=2, k=6)
         for a in (30, 120, 210, 300): c.cyl(18, 40, (36 * cosd(a), 36 * sind(a), -96), r=2, k=5)
-        part('eng.pspump', 'Power steering pump', [(c.mesh(tol=.09) - [cyl(18, 60, (0, 0, -50), lab='shaft 18')], 'alu_cast'), (pipe([(0, 46, -70), (0, 72, -66), (-3.7, 88.8, -34), (-5.9, 96.4, -22.7)], 10.8, 8, 12), 'steel_zinc'), (hexa(24, 12, (32, 64, -60), (.5, .86, 0)), 'steel')], SA, mot='eng', src='P/M', pg=[557, 558]); part('eng.psshaft', 'Power steering pump shaft', cyl(17.9, 66, (0, 0, -46), c=1), SA, 'steel_polished', mot='ps')
+        part('eng.pspump', 'Power steering pump', [(c.mesh(tol=.09) - [cyl(18, 60, (0, 0, -50), lab='shaft 18')], 'alu_cast'), (pipe([(0, 46, -70), (0, 72, -66), (-3.7, 88.8, -34), (-5.9, 96.4, -22.7)], 15, 12, 14), 'steel_zinc'), (hexa(24, 12, (32, 64, -60), (.5, .86, 0)), 'steel')], SA, mot='eng', src='P/M', pg=[557, 558]); part('eng.psshaft', 'Power steering pump shaft', cyl(17.9, 66, (0, 0, -46), c=1), SA, 'steel_polished', mot='ps')
         for k, a in enumerate((30, 120, 210, 300)): bolt('FB8x55', (36 * cosd(a), 36 * sind(a), -96), 'z', (18, 21), SA, 'eng', n='Power steering pump body bolt', pg=558)
     rotor_pulley(DP, 18, 18, Y2, x, z, 'Power steering pump pulley', 'eng.pspulley', 'ps', spokes=6, pg=[557]); bolt('NH14', (x, Y2 - 8, z), 'y', (54, 63), SA, 'ps', n='Power steering pulley nut')
     y = Y2 + 9 + 40; b = Cast((90, -262, 120), (236, -106, 262), 1.7); b.box(14, 58, 66, (107, -143, 178), 5).cap((113, -152, 196), (134, -178, 218), 27, k=10).cap((134, -178, 218), (144, -183, 230), 26, k=10).cyl(27, 23, (144, -196, 232), 'y', r=2, k=5).cap((113, -152, 162), (132, -172, 156), 23, k=10).cyl(24, 17, (137, -186, 156), 'y', r=2, k=6)
@@ -204,14 +203,26 @@ def compressor():
     part('ac.bracket', 'A/C compressor bracket', c.mesh(tol=.1).cut('-x', -104.1).cut('x', 117.4) - [cyl(10.4, 60, (90, yy, zz), 'x', lab='M10') for yy, zz in yb] - [cyl(18.5, 20, (113, yy, zz), 'x') for yy, zz in yb] - [cyl(6.8, 40, (90, yy, zz), 'x', lab='M8x1.25') for yy, zz in ye] - box(10.2, 14, 220, (108.6, -186, 60)), S_, 'iron_cast', mot='eng', src='E', pg=[83], note='Shape estimated. The dipstick tube runs in the groove on the block side.'); bolt('FB10x30', [(113, yy, zz) for yy, zz in yb], '-x', (38, 51), S_, 'eng', n='A/C bracket bolt', pg=83); bolt('FB8x35', [(184 - 46, yy, zz) for yy, zz in ye], '-x', (19, 25), S_, 'eng', n='A/C compressor bolt', pg=911)
 
 
+STAY = (-14., 25.)  # hole of the alternator stay, from its lock bolt
+ZP3 = 311.; MS3 = [(101., -430.5), (147., -429.5)]; MC3 = (190., -428.)  # No.3 mount, car frame: height of the pad, the two upright studs (measured on photos of the owner's car), bolt through pad and brace (manual p. 62)
+MB3 = [(-24, 240), (24, 240), (0, 268)]  # brace on the head, inside the belt loop
+
+
 def mount3():
-    S_ = 'Engine/Engine mounts'; c = Cast((-66, YF - 108, 214), (78, YF + 6, 318), 1.5)
-    c.box(92, 14, 74, (0, YF - 7, 259), 6).box(24, 90, 60, (2, YF - 54, 262), 5, k=8).box(98, 54, 13, (6, YF - 80, 288), 5, k=6).box(60, 40, 13, (4, YF - 40, 288), 5, k=6)  # plate on the head, web between the bolts, top plate with the studs
-    part('mnt.no3_base', 'No.3 engine mount bracket (engine side)', c.mesh(tol=.09).cut('y', YF).cut('z', 294) - [cyl(12.6, 60, (x, YF + 5, z), '-y', lab='M12') for x, z in M3B] - [cyl(12.6, 60, (x, YF - 84, 270), 'z', lab='M12') for x in (-20, 32)], S_, 'iron_cast', mach=[((0, 1, 0), YF), ((0, 0, 1), 294)], mot='eng', src='M/P', pg=[62, 79, 83], note='Passes through the timing belt loop, so it must come off to change the belt.'); bolt('FB12x40', [(x, YF - 14, z) for x, z in M3B], 'y', (94, 116), S_, 'eng', n='No.3 engine mount bracket bolt', pg=83)
-    bolt('ST12x42', [(x, YF - 84, 282) for x in (-20, 32)], 'z', None, S_, 'eng', n='No.3 engine mount stud', pg=62)
-
-
-M3B = [(-28, 236), (28, 236), (-28, 265), (28, 265)]  # between the head bolts
+    """engine side of the No.3 mount (manual p. 62, 79, 83): casting on the rear corner of the block with a pad outside the belt covers, two upright studs, brace to the belt end of the head"""
+    import layout as L_
+    S_ = 'Engine/Engine mounts'; q = lambda *p: A(*L_.v2e(*p)); up, fw = unit(q(0, 0, 1) - q(0, 0, 0)), unit(q(1, 0, 0) - q(0, 0, 0)); e = A(ALT[0] - STAY[0], Y1 + 13, ALT[1] + 70 + STAY[1]); yb = (-172, -134, -96); zb = 188.
+    c = Cast((-184, -314, 168), (12, -76, 244), 1.7); c.box(128, 42, 15, tuple(q(144, -428, ZP3 - 7.4)), 6, a=tuple(up), x=tuple(fw))  # pad
+    c.cap(tuple(q(106, -424, ZP3 - 11)), (-161, -248, 209), 22, 27, k=9).cap((-161, -248, 209), (-141, -190, 200), 27, 27, k=7).cap((-141, -190, 200), (-118, -170, zb), 26, 26, k=9).cap((-138, -186, 199), (-117, -100, zb), 20, 20, k=9)
+    c.box(13, 104, 27, (-110.5, -134, zb), 5, k=8).cap(tuple(q(150, -428, ZP3 - 12)), (-150, -262, 208), 13, 17, k=8)
+    c.cyl(23, 26, tuple(e + A(0, .2, 0)), 'y', r=1.5).cap(tuple(e + A(0, 15, 0)), (-159, -238, 206), 21, 24, k=7)
+    b = c.mesh(tol=.09) - box(164, 203, 130, (-22.1, -161.5, 206)); b = b - box(300, 200, 60, tuple(q(144, -428, ZP3 + 30)), a=tuple(up), x=tuple(fw)) - [cyl(12.6, 60, (-150, y, zb), 'x', lab='M12') for y in yb] - [cyl(27, 60, (-117.2, y, zb), '-x') for y in yb] - cyl(6.8, 22, tuple(e - A(0, 1, 0)), 'y', lab='M8x1.25') - [cyl(11.8, 40, tuple(q(x, y, ZP3 - 30)), tuple(up), lab='stud M12') for x, y in MS3] - cyl(12.8, 60, tuple(q(*MC3, ZP3 - 40)), tuple(up), lab='M12')
+    part('mnt.no3_base', 'No.3 engine mount bracket (engine side)', main_part(b, .02), S_, 'iron_cast', mach=[(tuple(up), float(up @ q(144, -428, ZP3)))], mot='eng', src='M/P', pg=[62, 79, 83], note='Sits on the rear corner of the block at the belt end. Studs measured on photos of your car; the shape below the pad follows the drawing in the manual.')
+    bolt('ST12x76', [tuple(q(x, y, ZP3 - 19)) for x, y in MS3], tuple(up), None, S_, 'eng', n='No.3 engine mount stud', pg=62); bolt('FB12x40', [(-117.4, y, zb) for y in yb], 'x', (94, 116), S_, 'eng', n='No.3 engine mount bracket bolt', pg=83)
+    c = Cast((-86, -312, 188), (48, -196, 296), 1.5); w = q(*MC3, ZP3 - 15.2); c.cyl(34, 17, tuple(w), tuple(-up), r=2).cap(tuple(w - up * 9), (-28, -266, 226), 17, 20, k=7).cap((-28, -266, 226), (0, -250, 246), 20, 26, k=8).box(24, 56, 42, (0, -229, 250), 5, k=8)
+    c.box(76, 13, 56, (0, YF - 6.5, 252), 5, k=6); r = c.mesh(tol=.09).cut('y', YF) - cyl(10.4, 60, tuple(w + up * 5), tuple(-up), lab='M12x1.25') - [cyl(8.6, 60, (x, YF + 5, z), '-y', lab='M8') for x, z in MB3] - [cyl(19, 60, (x, YF - 13.2, z), '-y') for x, z in MB3]
+    r = r - box(80, 80, 40, tuple(w + up * 20.05), a=tuple(up), x=tuple(fw)); part('mnt.no3_brace', 'Brace of the No.3 engine mount bracket', main_part(r, .02), S_, 'iron_cast', mach=[((0, 1, 0), YF)], mot='eng', src='M/E', pg=[62], note='Reaches through the belt covers to the head, so it must come off to change the belt. Shape after the drawing in the manual.')
+    bolt('FB8x25', [(x, YF - 13.3, z) for x, z in MB3], 'y', (19, 22), S_, 'eng', n='No.3 mount brace bolt', pg=62); bolt('FB12x30', tuple(q(*MC3, ZP3 + .05)), tuple(-up), (67, 93), S_, 'eng', n='No.3 mount bracket and brace bolt', pg=62)
 
 
 if __name__ == '__main__':

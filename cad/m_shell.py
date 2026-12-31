@@ -40,7 +40,7 @@ def lines():
     q['gpanel'] = chain(gl, part_of(hf, gl[-1], ll[-1]), part_of(ll, ll[-1], a_[0]), a_, part_of(bt, a_[-1], bt[c0]))
     q['gopen'] = (gl, part_of(hf, hf[0], gl[-1]))
     sp = L['lamp_split']; sp = sp if np.linalg.norm(sp[0] - J['J1']) < np.linalg.norm(sp[-1] - J['J1']) else sp[::-1]
-    q['lamp'] = chain(part_of(hf, J['J1'], ll[-1]), part_of(ll, ll[-1], sp[-1]), sp[::-1]); q['corner'] = chain(sp, part_of(ll, sp[-1], ll[0]))
+    q['lamp'] = chain(part_of(hf, J['J1'], ll[-1]), part_of(ll, ll[-1], sp[-1]), sp[::-1]); q['lamptop'] = part_of(hf, J['J1'], ll[-1]); q['corner'] = chain(sp, part_of(ll, sp[-1], ll[0]))
     # doors
     bg, bl = L['b_gap'], L['belt']; bg = bg if bg[0][2] > bg[-1][2] else bg[::-1]; rq = L['rq_gap']; rq = rq if rq[0][2] > rq[-1][2] else rq[::-1]; bu = L['b_up']; bu = bu if bu[0][2] < bu[-1][2] else bu[::-1]; bu = np.vstack([bg[:1], bu[(bu[:, 2] > 690) & (bu[:, 2] < 1062)]]); tp = dt[np.linalg.norm(dt - (bu[-1] + unit(bu[-1] - bu[-5]) * 12), axis=1).argmin()]; bu = np.vstack([bu, tp])
     q['bu'] = bu; q['d1'] = chain(L['fd_gap'], part_of(bl, bl[0], bg[0]), bg, part_of(L['sill'], bg[-1], fdb)); q['d2'] = chain(bg, part_of(bl, bg[0], bl[-1]), rq, part_of(L['sill'], rq[-1], bg[-1]))
@@ -173,12 +173,18 @@ def indicator_lens():
 def lamps(c):
     K = skin(); L = K.L; q = c['q']; BL = 'plastic_black'
     # headlamp and corner lamp
-    for id, nm, k, back, r, mat, bulb in (('headlamp', 'Headlamp', 'lamp', 120., 48., 'lens_flute', 1), ('cornerlamp', 'Front corner lamp', 'corner', 74., 20., 'lens_clear', 0)):
-        Ff = Flat(q[k]); g = Ff.poly(q[k]); lp = q[k]; m = Ff.c; ct = m + A(-back, -14 if bulb else -44, 2); lens = panel(lp, gap=1.7, off=-1.2, t=2.8, hem=15., r=3.)
+    for id, nm, k, back, r, mat, bulb in (('headlamp', 'Headlamp', 'lamp', 98., 30., 'lens_flute', 1), ('cornerlamp', 'Front corner lamp', 'corner', 74., 20., 'lens_clear', 0)):
+        Ff = Flat(q[k]); g = Ff.poly(q[k]); lp = q[k]; m = Ff.c; ct = m + A(-back, -14 if bulb else -44, -42 if bulb else 2); lens = panel(lp, gap=1.7, off=-1.2, t=2.8, hem=15., r=3.)
         D = [(.12, .12), (.34, .42), (.62, .78), (1., 1.)]; inl = K.on(Ff.lift(g.buffer(-9))) - Ff.n * 13; rr, rm = (23., 86.) if bulb else (r, 56.); ref = cup(inl, [(f, 1 - ((rm - f * (rm - rr)) ** 2 - rr ** 2) / (rm ** 2 - rr ** 2)) for f in np.linspace(.1, 1, 10)], ct, rr, t=1.2, ins=2.); hs = cup(inl, D, ct + unit(ct - m) * 5, r + 8, t=2.6, ins=-3.4) + tub(2 * r + 21.2, 2 * r + 14, 16, tuple(ct + unit(ct - m) * 5), tuple(unit(ct - m)))
-        a = unit(m - ct); B = [(lens, mat), (ref, 'steel_chrome'), (hs, BL)]; part(f'shl.{id}', nm + ', {S}', B, LAM, lr=True, src='P', note=SHAPE + ' Housing depth estimated.', pg=791)
+        if bulb: nt = unit(A(-.28, 0, 1)); hs = hs.cut(tuple(nt), float(nt @ A(457, 0, 355.5)))  # stays below the flat upper side
+        a = unit(m - ct); B = [(lens, mat), (ref, 'steel_chrome'), (hs, 'plastic_natural')]; part(f'shl.{id}', nm + ', {S}', B, LAM, lr=True, src='P', note=SHAPE + ' Housing depth estimated.', pg=791)
         if bulb: part('shl.bulb_h4', 'Headlamp bulb H4 60/55 W, {S}', [(rev([(0, -9), (21, -9), (21, -6), (11, -6), (11, 6), (0, 6)], tuple(ct + a * 1), tuple(a)), 'steel_zinc'), (rev([(0, 6), (8.4, 6), (8.4, 50), (6, 55), (0, 56)], tuple(ct + a * 1), tuple(a)), 'glass_clear'), (cyl(2.2, 24, tuple(ct + a * 18), tuple(a)), 'steel_chrome'), (box(26, 26, 17, tuple(ct - a * 17), a=tuple(a)), BL)], LAM, lr=True, src='M', pg=791); part('shl.lampboot', 'Headlamp rubber cover, {S}', rev([(20, -26), (24, -26), (30, -20), (r + 6, -9), (r + 6, 0), (r + 3, 0), (r + 3, -6), (22, -17), (20, -19)], tuple(ct - a * 3.2), tuple(a)), LAM, 'rubber', lr=True, src='E')
         else: part('shl.bulb_pos', 'Corner lamp bulb 5 W, {S}', [(cyl(17, 16, tuple(ct - a * 12), tuple(a)), 'plastic_grey'), (rev([(0, 0), (4.6, 0), (4.6, 17), (3, 20), (0, 21)], tuple(ct + a * 4), tuple(a)), 'glass_clear')], LAM, lr=True, src='E')
+    # upper side of the headlamp housing with the arm to the front panel: light plastic, rear edge and bolt measured on photos of the owner's car
+    tp = np.asarray(q['lamptop']); tp = tp[np.argsort(tp[:, 1])]; ys = np.linspace(max(tp[0][1] + 6, 330.), min(tp[-1][1] - 8, 716.), 40); f3 = np.stack([np.interp(ys, tp[:, 1], tp[:, k]) for k in range(3)], 1) - A(13, 0, 9); rr_ = A((330, 548, 380), (400, 519, 369), (457, 502, 364), (543, 457.5, 359), (565, 456, 359), (650, 453, 357), (716, 462, 359)); r3 = np.stack([np.interp(ys, rr_[:, 0], rr_[:, 1]), ys, np.interp(ys, rr_[:, 0], rr_[:, 2])], 1)
+    tq = np.linspace(0, 1, 7)[:, None]; G = [f3 + (r3 - f3) * t for t in tq]; rg = [np.vstack([np.array([g[i] for g in G]), np.array([g[i] - A(0, 0, 2.6) for g in G])[::-1]]) for i in range(len(ys))]; tc = S(rings(rg)); PB = A(389.8, 586.7, 432.6)
+    arm = sheet([(464, 356.6), (453, 368, 9), (434, 412, 12), (420, 430.8, 9), (376, 430.8)], 30, 3, 6, a='-y', x='x', p=(0, 587, 0)) + U([sheet([(464, 360), (456, 372, 9), (438, 415, 12), (425, 433, 6)], 2.4, 7, 6, a='-y', x='x', p=(0, 587 + k * 12, 0)) for k in (-1, 1)]) - cyl(6.8, 40, tuple(PB - A(0, 0, 20)))
+    part('shl.lamptop', 'Headlamp housing, upper side with arm, {S}', main_part(tc + arm, .02), LAM, 'plastic_natural', lr=True, src='P', note='Rear edge and bolt measured on photos of your car.', pg=791); bolt('FB6x16', tuple(PB + A(0, 0, .1)), '-z', (7.9, 10.7), LAM, lr=True, n='Headlamp arm bolt', pg=791)
     # indicators in the bumper: bulb chamber in the inner third, flat reflector behind the rest
     il = indicator_()[3]; Fi = Flat(il); gi = Fi.poly(il); x0, y0, x1, y1 = gi.bounds; sg = 1 if Fi.u[1] > 0 else -1; xi = x0 if sg > 0 else x1; xs = xi + sg * .37 * (x1 - x0); g7 = gi.buffer(-4.); inn = g7 & sbox(min(xi, xs) - 5, y0, max(xi, xs), y1).buffer(0); rest = g7 & sbox(min(xs, x0 + x1 - xi) + (2.5 if sg > 0 else -5), y0, max(xs, x0 + x1 - xi) + (5 if sg > 0 else -2.5), y1)
     inl = Fi.lift(big(inn)); ni = K.nor(K.on(inl.mean(0)[None]))[0]; ci = inl.mean(0) - ni * 38; inl = inl - ni * 7; lens, rim, pl = indicator_lens()
