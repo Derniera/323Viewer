@@ -68,7 +68,8 @@ def chain(*segs, gap=9.):
     return o
 MMY = 128.  # engine mount member centre line
 FU = np.array([.352, 0., 1.]) / hypot(.352, 1.)  # direction up along the firewall
-ABSU = np.array([-52., 372., 156.])  # ABS hydraulic unit centre (below the battery, manual p592)
+ABSU = np.array([-52., 352., 156.])  # ABS hydraulic unit centre (below the battery, manual p592); motor to the rear, four outlets in a row in front
+COVER = np.array([(57, -134, 440, 497), (74, -130, 443, 500), (90, -126, 449, 503), (104, -124, 458, 505), (114, -122, 468, 507), (126, -119, 477, 515), (143, -117, 480, 523), (160, -117, 485, 523), (173, -118, 489, 522), (200, -120, 498, 521), (230, -125, 503.5, 521), (245, -128, 503.5, 521), (270, -134, 496, 517), (281, -138, 492, 512), (305, -150, 472, 491), (334, -165, 436, 462), (356, -172, 424, 446)], float)  # black cover over the brake booster: y, front x, lower and upper edge (read off photos of the owner's car)
 ABSH, ABSN = np.array([-125., 519., 291.]), np.array([0., .672, -.74])  # ABS wire through the apron (left): hole and direction towards the wheel
 BHOLE = np.array([88., 511., 304.])  # brake hose bracket in the apron
 FENX = (330., 130., -100., -290.)  # bolts of the front fender along its rail
