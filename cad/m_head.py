@@ -136,8 +136,8 @@ def cover():
     for x, y in CVC: k.cyl(16, 90, (x, y, TZ - 10), r=1)
     i.cutby(k); b = c.mesh(tol=.12) - i.mesh(tol=.15)
     b = b - [box(330, 398, 60, (0, 1, TZ + .8 - 30)), box(330, 76, 80, (0, -226, TZ + .8 - 40)), box(262, 41, 60, (0, -227.5, TZ - 10))]
-    X = [cyl(30, 90, (0, y, TZ - 5), lab='spark plug hole') for y in CY] + [cyl(6.8, 90, (x, y, TZ - 5), lab='cover bolt hole') for x, y in CVB + CVC] + [cyl(15, 60, (x, y, TZ + 15)) for x, y in CVB] + [cyl(36, 60, (CAPP[0], CAPP[1], CZ + 30), lab='oil filler 36'), cyl(49, 60, (CX, 170, CZ), 'y'), cyl(14, 34, PCVP - PCVA * 24, PCVA, lab='PCV valve'), cyl(9.5, 40, (-75, 172, CZ + 26), 'y', lab='breather')]
-    b = (b - X) + tub(13, 9.5, 24, (-75, 188, CZ + 26), 'y')
+    X = [cyl(30, 90, (0, y, TZ - 5), lab='spark plug hole') for y in CY] + [cyl(6.8, 90, (x, y, TZ - 5), lab='cover bolt hole') for x, y in CVB + CVC] + [cyl(15, 60, (x, y, TZ + 15)) for x, y in CVB] + [cyl(36, 60, (CAPP[0], CAPP[1], CZ + 30), lab='oil filler 36'), cyl(49, 60, (CX, 170, CZ), 'y'), cyl(14, 34, PCVP - PCVA * 24, PCVA, lab='PCV valve'), cyl(9.5, 40, (-83.2, 172, CZ + 34), 'y', lab='breather')]
+    b = (b - X) + tub(13, 9.5, 24, (-83.2, 188, CZ + 34), 'y')
     o = c.copy(); o.D = o.D - 1.; return b, (letters('DOHC 16-VALVE', 13, (-57, -7, TZ + 57), 30) + letters('mazda', 16, (62, 4, TZ + 57), 30)) & o.mesh(tol=.1)  # raised 1 mm, following the ridge, black
 
 

@@ -44,6 +44,7 @@ MAFC, MAFD = np.array([261., 275., 434.]), np.array([.804, .593, -.03])  # air m
 CTANK = [(314., 425.), (268., 427.), (225., 437.), (225., 482.), (254., 488.), (276., 499.), (280., 538.), (295., 535.)]; CTZ = (328., 432.)  # coolant tank: outline, seam and top
 CTCAP = np.array([276., 467., 443.])
 FUSEB = np.array([215., 569., 374.]); DIAG = np.array([139., 577., 398.])  # fuse box 100 x 122 (lid z 450), diagnosis plug box behind it
+PSHI = ((436.6, -350.6, 295.8), (.037, -.675, .737)); PSLO = (459.3, -366., 294.)  # steering pump: pressure port and its direction, end of the suction hose (measured with the hoses)
 PSTANK = np.array([169., -580., 374.]); PSOUT = ((194., -551., 381.), (.841, .480, .250), (194., -588.5, 379.), (.571, .411, -.711)); WASH = np.array([274., -592., 413.])  # washer: filler cap
 def own(name, a=0., b=0., step=26., rev=False):
     """course of a line as measured on the owner's photos, without the first a and the last b mm, one point every step mm"""
@@ -85,7 +86,7 @@ R_TF, R_TR = np.array([XR + 590., 566., -34.]), np.array([XR + 128., 588., -62.]
 R_TOP = np.array([XR - 39., 567., 568.])  # rear strut top (sheet: L 838 -> 568, q/2 = 567, N 2586 behind the crossmember bolt)
 RRAIL = lambda x: float(np.interp(-x, [1522, 1900, 2250, 2547, 3059, 3450], [-103, -80, 30, 85, 105, 108]))  # rear side member underside
 RRY = lambda x: float(np.interp(-x, [663, 1000, 1522, 1800, 2015, 2150, 2547, 3059, 3450], [356, 356, 581, 574, 500, 486, 476, 482, 482]))  # its centre line
-LOOM_Y, LOOM_Z = 0., 362.  # where the engine wiring passes the firewall: behind the intake manifold (photos of the owner's car)
+LOOM_Y, LOOM_Z = 0., 318.  # where the engine wiring passes the firewall: behind the intake manifold (photos of the owner's car)
 CAN = (-131., -451., 431.)  # charcoal canister at the right rear: axis and top (photos of the owner's car)
 
 

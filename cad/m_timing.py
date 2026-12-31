@@ -4,6 +4,7 @@ from dims import d
 from m_bottom import CY, DK, YF
 from m_head import CX, CZ, HZ, TZ, SPB
 from scipy.optimize import brentq
+import layout as L
 ST, SA, SW = 'Engine/Timing drive', 'Engine/Belt-driven accessories', 'Cooling/Water pump'
 Rcam, Rcrk = d.cam_t * 8 / (2 * pi), d.crk_t * 8 / (2 * pi); ID = (84., 176.); PR = 30.0; YB = YF - 24 - 11.5  # belt centre plane
 # belt pitch line runs 0.7 mm outside the toothed pulleys' tip = pitch radius; back side pulleys touch the outer face (pitch + 1.6)
@@ -176,11 +177,11 @@ def alternator():
     bolt('FB8x25', P_(*STAY, -.2), 'y', (38, 51), SA, 'eng', n='Alternator stay bolt', pg=83)
 
 def pspump():
-    x, z = PS; F = frame('-y', 'x', (x, Y2 + 9, z)); 
+    x, z = PS; F = frame('-y', 'x', (x, Y2 + 9, z)); loc = lambda p: (np.linalg.inv(F) @ A(*L.v2e(*p), 1))[:3]; hp, lq = loc(L.PSHI[0]), loc(L.PSLO); hd = unit(loc(A(*L.PSHI[0]) + A(*L.PSHI[1]) * 10) - hp)  # both ports: where the measured hoses end
     with place(F):
-        c = Cast((-62, -62, -104), (62, 72, -4), 1.4); c.cyl(76, 62, (0, 0, -92), r=5).cyl(48, 34, (0, 0, -36), r=3, k=8).box(46, 40, 50, (0, 34, -62), 6, k=8).cyl(25, 40, (-36, 42, -84), 'z', r=2, k=10).cyl(23, 20, (-43, -34, -96), 'z', r=2, k=10).cyl(30, 34, (18, 40, -60), (.5, .86, 0), r=2, k=6)
+        c = Cast((-62, -62, -104), (62, 72, -4), 1.4); c.cyl(76, 62, (0, 0, -92), r=5).cyl(48, 34, (0, 0, -36), r=3, k=8).box(46, 40, 50, (0, 34, -62), 6, k=8).cyl(25, 40, (-36, 42, -84), 'z', r=2, k=10).cyl(23, 20, (-43, -34, -96), 'z', r=2, k=10).cap((8, 38, -90), tuple(hp - hd * 11), 26, k=6).cap((16, 34, -74), (lq[0], lq[1], -76), 29, k=6)
         for a in (30, 120, 210, 300): c.cyl(18, 40, (36 * cosd(a), 36 * sind(a), -96), r=2, k=5)
-        part('eng.pspump', 'Power steering pump', [(c.mesh(tol=.09) - [cyl(18, 60, (0, 0, -50), lab='shaft 18')], 'alu_cast'), (pipe([(0, 46, -70), (0, 72, -66), (-3.7, 88.8, -34), (-5.9, 96.4, -22.7)], 15, 12, 14), 'steel_zinc'), (hexa(24, 12, (32, 64, -60), (.5, .86, 0)), 'steel')], SA, mot='eng', src='P/M', pg=[557, 558]); part('eng.psshaft', 'Power steering pump shaft', cyl(17.9, 66, (0, 0, -46), c=1), SA, 'steel_polished', mot='ps')
+        part('eng.pspump', 'Power steering pump', [(c.mesh(tol=.09) - [cyl(18, 60, (0, 0, -50), lab='shaft 18')], 'alu_cast'), (tub(19, 15, 44, (lq[0], lq[1], -80), 'z'), 'steel_zinc'), (hexa(24, 12, tuple(hp - hd * 12), tuple(hd)), 'steel')], SA, mot='eng', src='P/M', pg=[557, 558]); part('eng.psswitch', 'Pressure switch of the power steering pump', [(hexa(19, 7, (-14, 53.6, -50), 'y') + cyl(13, 5, (-14, 60, -50), 'y', c=.6), 'steel'), (cyl(12, 11, (-14, 64.9, -50), 'y', c=1), 'plastic_black')], SA, mot='eng', src='P/E', pg=[557], note='Tells the engine computer when the steering needs power, so the idle speed can be raised. Its place on the pump is estimated.'); part('eng.psshaft', 'Power steering pump shaft', cyl(17.9, 66, (0, 0, -46), c=1), SA, 'steel_polished', mot='ps')
         for k, a in enumerate((30, 120, 210, 300)): bolt('FB8x55', (36 * cosd(a), 36 * sind(a), -96), 'z', (18, 21), SA, 'eng', n='Power steering pump body bolt', pg=558)
     rotor_pulley(DP, 18, 18, Y2, x, z, 'Power steering pump pulley', 'eng.pspulley', 'ps', spokes=6, pg=[557]); bolt('NH14', (x, Y2 - 8, z), 'y', (54, 63), SA, 'ps', n='Power steering pulley nut')
     y = Y2 + 9 + 40; b = Cast((90, -262, 120), (236, -106, 262), 1.7); b.box(14, 58, 66, (107, -143, 178), 5).cap((113, -152, 196), (134, -178, 218), 27, k=10).cap((134, -178, 218), (144, -183, 230), 26, k=10).cyl(27, 23, (144, -196, 232), 'y', r=2, k=5).cap((113, -152, 162), (132, -172, 156), 23, k=10).cyl(24, 17, (137, -186, 156), 'y', r=2, k=6)
