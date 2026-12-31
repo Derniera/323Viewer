@@ -298,3 +298,10 @@ Owner's report on 2.2: wiring in the bay changed since 2.1 and some of it is wro
 - lineends.py: every end of every line must sit in a plug, node, fitting or another line; found one wire that ended 3 mm in front of its branch.
 - Checks at release: bolts.py 875 fasteners, no finding; clash.py 12: only the three known contacts of the rest position (cam lobes on two lifters, rack teeth); loose.py --pieces: all 3384 pieces attached; clash of the outer panels, through.py, ends.py and poses.py as in v2.3.
 
+## COPY FOR FRIENDS (viewer/share, after v2.4)
+Owner's request: a phone version to send to a friend that just works, Android and iPhone.
+- `phone.py share`: light model (1.99 of 4.05 million triangles, 17 MB), own title, `neutral()` changes "your car" to "the car" and removes numbers of the private photos and what is said about the owner's equipment. After changing notes in cad/*.py read the texts again before giving the copy to anyone.
+- iPhones: a sent HTML file is only previewed there, no script runs, so the link is the way. The page then says so itself (`noscript`).
+- `inflate.js` replaces DecompressionStream (iOS before 16.4); esbuild target is safari15; `gesturestart` is stopped so that two fingers zoom the car and not the page; a clear message if there is no WebGL 2.
+- Tested: Playwright WebKit 27.2 as iPhone 13 and as iPhone SE without DecompressionStream (start, turning, zoom, tap, all five sheets, nothing outside the screen), Chrome 159 as Android phone (144 guide steps, 1103 part cards, 316 bolt cards) and with the PC layout. Not tested on a real phone.
+- The version label in the viewer comes from `git describe` in pack.py: set the tag before the last pack.py and phone.py run. (v2.4 first showed v2.3-8.)

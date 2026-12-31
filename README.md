@@ -35,9 +35,16 @@ A part or bolt chosen from the list is shown even when it sits behind others: th
 
 Ways to open it:
 
-1. **From the internet:** put the folder `viewer/phone` on a web server. The first start loads 29 MB, later ones take the model from the phone's memory.
+1. **From the internet:** put the folder `viewer/phone` on a web server. The first start loads 32 MB, later ones take the model from the phone's memory.
 2. **At home over Wi-Fi, with the pages of the service manual:** run `python3 -m http.server 8323 --directory viewer` here and open `http://<address of this PC>:8323` on the phone. Everyone in the same network can open it while this runs. Stop it with Ctrl+C.
-3. **Without any network:** copy the single file `viewer/phone/mazda323.html` (30 MB) to the phone and open it with Chrome.
+3. **Without any network:** copy the single file `viewer/phone/mazda323.html` (33 MB) to the phone and open it with Chrome.
+
+### A copy for friends
+
+`viewer/share` is made for phones you do not know: half the triangles (at most 0.5 mm away from the full shapes), 17 MB, and texts without personal remarks. It runs in the browser on Android and on iPhones from iOS 15, without installing anything.
+
+- **As a link (Android and iPhone):** put the folder on a web server and send its address.
+- **As a file (Android only):** send `viewer/share/Mazda323.html` (18 MB) and open it with Chrome. An iPhone shows a sent file only as a preview in which nothing runs.
 
 Left out on the phone: `My part` and saving STL or STEP files. Notes stay on the device where you write them. The scanned manual pages are only in way 2; elsewhere you see the page number.
 
@@ -87,7 +94,7 @@ The folder is a git repository. Each release has a tag, with your changes in bet
     git switch -c my-change       # try something without touching the release
     git switch --detach v1.0      # go back to an old version, then ./rebuild.sh
 
-Rebuilt files (`build`, `viewer/data`, `viewer/phone`, `export`), the Python packages and the scanned manual pages are not in git. In a fresh copy run `./setup.sh` once (needs internet and `uv` or Python 3.12), then `./rebuild.sh` (about six minutes the first time). For the manual pages the PDF has to lie in a folder `Manuals` next to the model folder.
+Rebuilt files (`build`, `viewer/data`, `viewer/phone`, `viewer/share`, `export`), the Python packages and the scanned manual pages are not in git. In a fresh copy run `./setup.sh` once (needs internet and `uv` or Python 3.12), then `./rebuild.sh` (about six minutes the first time). For the manual pages the PDF has to lie in a folder `Manuals` next to the model folder.
 
 ## Changing the model
 
@@ -96,7 +103,7 @@ Dimensions are in `cad/dims.py`, mounting points in `cad/layout.py`, the parts i
     ./rebuild.sh         # new geometry and viewer data, about three minutes
     ./rebuild.sh step    # also the STEP files, about two minutes more
 
-The phone interface is in `viewer/src/phone.js` and `viewer/phone.css`, its files are packed by `cad/phone.py`. `phone.py light` makes a version with half the triangles for a weak phone (needs `pip install meshoptimizer` and a C++ compiler). `tools/thumbs.py` renders the small pictures of the views again.
+The phone interface is in `viewer/src/phone.js` and `viewer/phone.css`, its files are packed by `cad/phone.py`. `phone.py light` makes a version with half the triangles for a weak phone, `phone.py share` the copy for friends (both need `pip install meshoptimizer` and a C++ compiler). `viewer/src/inflate.js` unpacks the data on phones whose browser cannot. `tools/thumbs.py` renders the small pictures of the views again.
 
 After you move something, run these from `cad/` with `../.venv/bin/python`:
 

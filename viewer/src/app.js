@@ -1,3 +1,4 @@
+import { inflate } from './inflate.js';
 import * as T from './lib/three.module.js';
 import { MeshBVH, acceleratedRaycast } from './lib/three-mesh-bvh.js';
 import { Kin } from './kin.js';
@@ -21,17 +22,18 @@ const SRC = { M: ['Factory manual', 'g'], S: ['Mazda data, same engine', 'g'], C
 const app = $('#app'); app.append(h('div.load', {}, h('div.load-in', {}, h('h1', {}, 'Mazda 323 S 1.8 16V'), h('p', {}, 'BA sedan, engine BP-ZE. Loading the mechanical model…'), h('div.bar', {}, h('i')))));
 const files = {}, waits = {}, given = (window.MZ && window.MZ.q) || {}; window.MZ = (n, s) => { waits[n](s); }; // given: files that are part of the page itself (one-file version)
 const script = (n) => given[n] ? Promise.resolve(given[n]) : new Promise((ok, no) => { waits[n] = ok; const s = document.createElement('script'); s.src = `data/${n}.js`; s.onload = () => s.remove(); s.onerror = () => no(new Error('Missing file data/' + n + '.js')); document.head.append(s); });
-const bytes = (s) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }, gunzip = (u) => new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+const bytes = (s) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }, gunzip = (u) => window.DecompressionStream ? new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : inflate(u);
 // opened from the internet: the files stay in the browser, so the next start needs no download
-const shelf = new Promise(ok => { if (!window.MZ_VER || !/^http/.test(location.protocol)) return ok(null); setTimeout(() => ok(null), 1500); try { const r = indexedDB.open('mz323', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); } catch { ok(null); } });
+const shelf = new Promise(ok => { if (!window.MZ_VER || !/^http/.test(location.protocol)) return ok(null); setTimeout(() => ok(null), 1500); try { const r = indexedDB.open(window.MZ_SHELF || 'mz323', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); } catch { ok(null); } });
 const ask = (d, m, f) => new Promise(ok => { try { const t = d.transaction('f', m), r = f(t.objectStore('f')); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => ok(null); } catch { ok(null); } });
 const key = (n) => window.MZ_VER[n] + '/' + n; async function file(n) { const d = await shelf, k = d && key(n); let u = d && await ask(d, 'readonly', o => o.get(k)); if (!u) { u = bytes(await script(n)); if (d) ask(d, 'readwrite', o => o.put(u, k)); } return gunzip(u); }
 (async () => {
+  { const c = document.createElement('canvas').getContext('webgl2'); if (!c) throw new Error('NOGL'); const x = c.getExtension('WEBGL_lose_context'); x && x.loseContext(); } // every phone since about 2017 can do it
   if (window.MZ_VER) shelf.then(d => d && ask(d, 'readwrite', o => { const r = o.openKeyCursor(); r.onsuccess = () => { const c = r.result; if (c) { const [v, n] = String(c.key).split('/'); if (window.MZ_VER[n] !== v) o.delete(c.key); c.continue(); } }; })); /* files that have changed since are thrown away */
   const META = JSON.parse(new TextDecoder().decode(await file('meta'))), tot = window.MZ_FILES.reduce((a, f) => a + f[1], 0); let done = 0;
   await Promise.all(window.MZ_FILES.map(async ([n, b]) => { files[n] = await file(n); done += b; $('.bar i').style.width = (100 * done / tot) + '%'; if (window.MZ_VER && !$('.load small')) $('.load-in').append(h('small')); if (window.MZ_VER) $('.load small').textContent = `${Math.round(done / 1e6)} of ${Math.round(tot / 1e6)} MB. The next start is quicker.`; }));
   if (PH) await new Promise(r => setTimeout(r, 30)); start(META);
-})().catch(e => { console.error(e); ($('.load-in') || app).append(h('p.err', {}, String(e.message || e) + (PH ? '. Check the connection and open the page again.' : '. Keep the folder complete and open index.html again.'))); });
+})().catch(e => { console.error(e); const no = e.message === 'NOGL'; ($('.load-in') || app).append(h('p.err', {}, no ? 'This browser cannot show 3D. Open the link in Chrome (Android) or Safari (iPhone), or update the phone.' : String(e.message || e) + (PH ? '. Check the connection and open the page again.' : '. Keep the folder complete and open index.html again.'))); });
 
 function start(META) {
   // ---------------------------------------------------------------- renderer
