@@ -43,3 +43,4 @@ Shape and size are plausible, the exact place is not measured. Measure on the ca
 - More of the rear end after photos from below and with the boot open: tank straps, rear brake pipes, exhaust hangers are the least checked areas now.
 - Photos that would help most: engine bay with battery and air cleaner out, the firewall from above with the intake hose off, wheel houses with the wheels off, underbody on a lift.
 - Phone version: try it on your phone. If it stutters, `cad/phone.py light` makes a version with half the triangles.
+- Copy for friends (`viewer/share`): tested in Safari's engine on this PC, not yet on a real iPhone.

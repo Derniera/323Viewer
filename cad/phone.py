@@ -1,7 +1,8 @@
 """phone version of the viewer -> viewer/phone/ (a folder to put on a web server) and viewer/phone/mazda323.html (all of it in one file, works without internet).
 Runs after pack.py and esbuild, rebuild.sh does it.  The model is exactly the one of the PC, only packed tighter.
     phone.py          full model
-    phone.py light    for a weak phone: about half the triangles, at most 0.5 mm away from the full shapes (needs the package meshoptimizer)"""
+    phone.py light    for a weak phone: about half the triangles, at most 0.5 mm away from the full shapes (needs the package meshoptimizer)
+    phone.py share    -> viewer/share/, a copy to send to friends: light, and its texts speak of "the car", not of "your car"."""
 import os, re, sys, json, gzip, base64, ctypes, shutil, hashlib, time, numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from numba import njit
@@ -51,7 +52,17 @@ def planes(a):
     return b''.join(o)
 
 
-def main(light=False):
+NEUTRAL = ((r"the owner's photo", 'a photo'), (r'photos of your (own )?car', 'photos of the car'), (r'your (own )?photos', 'photos of the car'), (r'your (own )?car', 'the car'), (r'your engine', 'the engine'), (r'Your (own )?car', 'The car'), (r'your (service )?manual', r'the \1manual'), (r'Your (service )?manual', r'The \1manual'), (r'\b(in|from|on) photo \d+ of the car', r'\1 a photo of the car'), (r'\bphotos \d+(?:(?:, | and )\d+)* of the car', 'photos of the car'))
+
+
+def neutral(s):
+    for a, b in NEUTRAL: s = re.sub(a, lambda m: re.sub(r'\\1', m.group(1) or '', b) if '\\1' in b else b, s)
+    return s
+
+
+def main(light=False, share=False):
+    global O
+    if share: O = os.path.join(V, 'share'); light = True
     t0 = time.time(); M = json.loads(load('meta')); G = M['geo']; B = {m: load(m) for m in {g[0] for g in G}}; bolts = {k for s in M['specs'] for k in s['g']}; flex = {k for p in M['parts'] if p.get('flex') for k in p['g']}; use = np.zeros(len(G), int); varint(np.zeros(2, np.int64)); news(np.zeros(3, np.int64))
     for k in [k for p in M['parts'] for k in p['g']] + [k for b in M['bolts'] for k in M['specs'][b[0]]['g']]: use[k] += 1
     def one(k):
@@ -64,11 +75,11 @@ def main(light=False):
     bins = {}
     for k, (g, (nv, ni, nn, b)) in enumerate(zip(G, R)): x = bins.setdefault(g[0], bytearray()); g[1:5] = [len(x), nv, ni, nn]; g.append(int(k in flex)); x += b
     M['enc'] = 1; M['light'] = int(light); shutil.rmtree(O, ignore_errors=True); os.makedirs(os.path.join(O, 'data')); pk = lambda n, raw: f'MZ("{n}","{base64.b64encode(gzip.compress(raw, 9, mtime=0)).decode()}")\n'
-    with ThreadPoolExecutor(6) as ex: J = dict(ex.map(lambda q: (q[0], pk(*q)), [('meta', json.dumps(M, separators=(',', ':'), ensure_ascii=False).encode()), *((m, bytes(b)) for m, b in bins.items())]))
+    with ThreadPoolExecutor(6) as ex: J = dict(ex.map(lambda q: (q[0], pk(*q)), [('meta', (neutral if share else str)(json.dumps(M, separators=(',', ':'), ensure_ascii=False)).encode()), *((m, bytes(b)) for m, b in bins.items())]))
     size = sum(map(len, J.values())); ver = {n: hashlib.sha256(s.encode()).hexdigest()[:12] for n, s in J.items()}  # a phone keeps every file until its checksum changes
-    J['index'] = 'MZ_VER=' + json.dumps(ver) + ';MZ_FILES=' + json.dumps([[m, len(J[m])] for m in bins]) + '\n'; J['extras'] = 'window.MZ_EXTRAS={"step":[],"pages":[]}\n'  # the pages of the service manual stay on the PC
+    J['index'] = ('MZ_SHELF="mz323-share";' if share else '') + 'MZ_VER=' + json.dumps(ver) + ';MZ_FILES=' + json.dumps([[m, len(J[m])] for m in bins]) + '\n'; J['extras'] = 'window.MZ_EXTRAS={"step":[],"pages":[]}\n'  # the pages of the service manual stay on the PC
     for n, s in J.items(): open(os.path.join(O, 'data', n + '.js'), 'w').write(s)
-    page(J); tri = sum(int(u) * g[3] // 3 for u, g in zip(use, G)); print(f'phone{" light" if light else ""}: {tri / 1e6:.2f} million triangles, {sum(g[2] for g in G) / 1e6:.2f} million corners, {size / 1e6:.1f} MB, {time.time() - t0:.0f} s')
+    page(J, share); tri = sum(int(u) * g[3] // 3 for u, g in zip(use, G)); print(f'{"share" if share else "phone"}{" light" if light else ""}: {tri / 1e6:.2f} million triangles, {sum(g[2] for g in G) / 1e6:.2f} million corners, {size / 1e6:.1f} MB, {time.time() - t0:.0f} s')
 
 
 HEAD = '''<!doctype html>
@@ -81,13 +92,15 @@ HEAD = '''<!doctype html>
 '''
 
 
-def page(J):
+def page(J, share=False):
     """index.html with its files next to it, and the same as a single file"""
-    css = [open(os.path.join(V, n)).read() for n in ('style.css', 'phone.css')]; app = open(os.path.join(V, 'app.js')).read()
-    for n in ('style.css', 'phone.css', 'app.js'): shutil.copy(os.path.join(V, n), O)
-    open(os.path.join(O, 'index.html'), 'w').write(HEAD + '<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="phone.css">\n</head>\n<body><div id="app"></div><script src="data/index.js"></script><script src="data/extras.js"></script><script src="app.js"></script></body>\n</html>\n')
+    css = [open(os.path.join(V, n)).read() for n in ('style.css', 'phone.css')]; app = open(os.path.join(V, 'app.js')).read(); app = neutral(app) if share else app; head = HEAD.replace('<title>Mazda 323 S 1.8 16V</title>', '<title>Mazda 323 in 3D</title>') if share else HEAD
+    no = '<noscript><style>.load{display:none}.nojs{font:17px/1.5 sans-serif;padding:32px 24px;max-width:32em}</style><p class="nojs">%s</p></noscript>\n'  # shown by apps that only preview a page
+    for n in ('style.css', 'phone.css'): shutil.copy(os.path.join(V, n), O)
+    open(os.path.join(O, 'app.js'), 'w').write(app)
+    open(os.path.join(O, 'index.html'), 'w').write(head + '<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="phone.css">\n</head>\n<body>' + no % 'This 3D model needs JavaScript. Please open it in Chrome or Safari.' + '<div id="app"></div><script src="data/index.js"></script><script src="data/extras.js"></script><script src="app.js"></script></body>\n</html>\n')
     J = dict(J); ix = J.pop('index') + J.pop('extras'); one = lambda s: '<script>' + s.replace('</script', '<\\/script') + '</script>\n'
-    open(os.path.join(O, 'mazda323.html'), 'w').write(HEAD + '<style>' + '\n'.join(css) + '</style>\n</head>\n<body><div id="app"><div class="load"><div class="load-in"><h1>Mazda 323 S 1.8 16V</h1><p>Loading the model…</p></div></div></div>\n' + one('window.MZ=function(n,s){MZ.q[n]=s};MZ.q={};' + ix) + ''.join(one(s) for s in J.values()) + one(app) + '</body>\n</html>\n')
+    open(os.path.join(O, 'Mazda323.html' if share else 'mazda323.html'), 'w').write(head + '<style>' + '\n'.join(css) + '</style>\n</head>\n<body>' + no % '<b>Mazda 323 in 3D</b><br>This app only shows a preview. Android: open the file with Chrome. iPhone: a file does not work there, ask for the link.' + '<div id="app"><div class="load"><div class="load-in"><h1>Mazda 323 S 1.8 16V</h1><p>Loading the model…</p></div></div></div>\n' + one('window.MZ=function(n,s){MZ.q[n]=s};MZ.q={};' + ix) + ''.join(one(s) for s in J.values()) + one(app) + '</body>\n</html>\n')
 
 
-if __name__ == '__main__': main('light' in sys.argv[1:])
+if __name__ == '__main__': main('light' in sys.argv[1:], 'share' in sys.argv[1:])
