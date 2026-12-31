@@ -13,6 +13,7 @@ def key(m):
     for f in ['core', 'dims', 'fasteners', 'layout', m] + (['shellgeo', 'bumper'] if m in SKIN else []) + DEP.get(m, []) + (ENG if m in ('m_exhaust', 'm_cooling', 'm_misc', 'm_wire', 'm_body', 'm_steer', 'm_front') else []):
         p = os.path.join(H, f + '.py')
         if os.path.exists(p): h.update(open(p, 'rb').read())
+    h.update(open(os.path.join(H, '..', 'reference', 'bay', 'own', 'lines.json'), 'rb').read()) if m not in ('m_shell', 'm_rear', 'm_bottom', 'm_timing', 'm_manifold', 'm_gearbox') else None
     if m in SKIN: [h.update(open(os.path.join(H, '..', 'reference', 'body', f), 'rb').read()) for f in ('skin.npz', 'lines.json', 'details.json')]
     return h.hexdigest()[:12]
 

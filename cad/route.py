@@ -5,7 +5,7 @@ import sys, os, json, time, glob, hashlib, numpy as np, numba as nb
 from scipy import ndimage as ni; from scipy.spatial import cKDTree; from scipy.linalg import lu_factor, lu_solve
 from multiprocessing import shared_memory as shm; from concurrent.futures import ProcessPoolExecutor
 import asm, core
-OUT = os.path.join(asm.H, '..', 'reference', 'routes.json'); CLR = 2.5  # wanted clearance (mm)
+OUT = os.path.join(asm.H, '..', 'reference', 'routes.json'); CLR, LIM = 2.5, 3.5  # wanted clearance, largest shift of a measured stretch (mm)
 REG = [((-470., -770., -190.), (760., 770., 640.), 4.), ((-3560., -760., -170.), (-440., 760., 640.), 6.)]
 
 
@@ -101,7 +101,7 @@ def main(only):
     ids = set(R); isr = lambda p: p['id'] in ids or p['geo'] in ids or p['id'][:-2] in ids; T = []
     for m, q in D.items():
         for p in q['parts']:
-            if isr(p) or p['id'].startswith(('shl.splash_r', 'ign.comb', 'ele.harness')): continue  # the lead holders follow the leads; the rear splash shield is cut for the filler pipe afterwards
+            if isr(p) or p['id'].startswith(('shl.splash_r', 'ign.comb', 'ele.harness', 'ele.loomtube', 'ele.loomcover', 'ele.ties', 'ele.washclip', 'ac.clip', 'ac.liqnut', 'ac.unions', 'ste.hiclip', 'ste.hiholder', 'int.accelclip', 'eng.breathercl', 'vac.damper', 'brk.vacclamp', 'fuel.clamp')): continue  # the lead holders follow the leads; the rear splash shield is cut for the filler pipe afterwards
             for v, t, *_ in q['geo'][p['geo']]: w = v @ p['at'][:3, :3].T + p['at'][:3, 3]; T.append(w[t] if np.linalg.det(p['at'][:3, :3]) > 0 else w[t[:, ::-1]])
     import fasteners
     for q in D.values():
@@ -118,11 +118,11 @@ def main(only):
     I = []
     for i, r in R.items():
         F = np.array(r['F']); st = old.get(i); fresh = not st or st['pts'] != r['pts'] or not only or any(i.startswith(o) for o in only); base = r['pts'] if fresh else st['path']; P0 = np.array(base, float) @ F[:3, :3].T + F[:3, 3]; C, t = cr(P0, 24); step = 5. if r['D'] < 9 else 6. if r['D'] < 20 else 8.
-        P, tt, L_ = resample(C, t, step); n = len(P); a, b = r['a'], r['b']; k0 = len(base) - 1; fix = (tt <= a - 1 + 1e-6) | (tt >= k0 - b + 1 - 1e-6) if fresh else np.ones(n, bool); fix[[0, 1, -2, -1]] = True; s = np.linspace(0, L_, n); h = tt < k0 / 2; f0 = s[fix & h].max(); f1 = L_ - s[fix & ~h].min()
+        P, tt, L_ = resample(C, t, step); n = len(P); a, b = r['a'], r['b']; k0 = len(base) - 1; fix = (tt <= a - 1 + 1e-6) | (tt >= k0 - b + 1 - 1e-6) if fresh else np.ones(n, bool); fix[[0, 1, -2, -1]] = True; s = np.linspace(0, L_, n); fr0 = np.where(~fix)[0]; f0 = s[fr0[0] - 1] if len(fr0) else L_ / 2; f1 = L_ - s[fr0[-1] + 1] if len(fr0) else L_ / 2
         w = np.clip(np.minimum((s - f0 - 2) / (r['D'] * .5 + 5), (L_ - f1 - s - 2) / (r['D'] * .5 + 5)), 0, 1) if fresh else (np.minimum(s, L_ - s) > r['D']) * 1.; q = dict(id=i, r=r, F=F, P=P, fix=fix, w=w, R=r['D'] / 2, lr=i in lrs, fresh=fresh, step=step, ends=(f0, f1, L_))
         if fresh:  # elastic rod: bending + a little tension + weak hold on the drawn path
             D2 = np.zeros((n - 2, n)); D2[np.arange(n - 2), np.arange(n - 2)] = 1; D2[np.arange(n - 2), np.arange(n - 2) + 1] = -2; D2[np.arange(n - 2), np.arange(n - 2) + 2] = 1; D1 = np.zeros((n - 1, n)); D1[np.arange(n - 1), np.arange(n - 1)] = -1; D1[np.arange(n - 1), np.arange(n - 1) + 1] = 1
-            kb = (r['D'] / step) ** 2 * 1.2 + 2.; hd = 4e-3 if r['D'] < 10 else 3e-4; K = kb * D2.T @ D2 + .012 * D1.T @ D1 + hd * np.eye(n); fr = ~fix; q.update(K=K, K0=hd * P, fr=fr, lu=lu_factor(K[np.ix_(fr, fr)] + .05 * np.eye(fr.sum())) if fr.any() else None)
+            kb = (r['D'] / step) ** 2 * 1.2 + 2.; hd = np.full(n, 4e-3 if r['D'] < 10 else 3e-4); ow = np.array(r.get('own') or [0] * (k0 + 1), bool); om = ow[np.clip(np.floor(tt).astype(int), 0, k0)] & ow[np.clip(np.ceil(tt).astype(int), 0, k0)]; hd[om] = .06; q['om'], q['P0'] = om & ~fix, P.copy(); K = kb * D2.T @ D2 + .012 * D1.T @ D1 + np.diag(hd); fr = ~fix; q.update(K=K, K0=hd[:, None] * P, fr=fr, lu=lu_factor(K[np.ix_(fr, fr)] + .05 * np.eye(fr.sum())) if fr.any() else None)
         I.append(q)
     own = np.concatenate([np.full(len(q['P']), k) for k, q in enumerate(I)]); Ra = np.concatenate([np.full(len(q['P']), q['R']) for q in I]); fx = np.concatenate([q['fix'] for q in I]); W = np.concatenate([q['w'] for q in I]); of = np.r_[0, np.cumsum([len(q['P']) for q in I])]; P = np.vstack([q['P'] for q in I]); lrm = np.concatenate([np.full(len(q['P']), q['lr']) for q in I]); lam = np.zeros(len(P)); KS = np.concatenate([np.full(len(q['P']), ((q['r']['D'] / q['step']) ** 2 * 1.2 + 2.) / 3.) for q in I]); M_ = np.array([1, -1, 1.])
     def field(P):
@@ -136,12 +136,15 @@ def main(only):
         tr = cKDTree(P); pr = tr.query_pairs(32., output_type='ndarray'); pr = pr[own[pr[:, 0]] != own[pr[:, 1]]]; d = P[pr[:, 0]] - P[pr[:, 1]]; l = np.linalg.norm(d, axis=1); need = Ra[pr[:, 0]] + Ra[pr[:, 1]] + 2.; k = l < need; pr, d, l, need = pr[k], d[k], l[k], need[k]; push = d / np.maximum(l, .3)[:, None] * ((need - l) * .15)[:, None]; np.add.at(f, pr[:, 0], push * KS[pr[:, 0]][:, None]); np.add.at(f, pr[:, 1], -push * KS[pr[:, 1]][:, None])
         for k, q in enumerate(I):
             if not q['fresh'] or q['lu'] is None: continue
-            s_ = slice(of[k], of[k + 1]); p = P[s_]; r_ = (f[s_] + al * (q['K0'] - q['K'] @ p))[q['fr']]; dp = lu_solve(q['lu'], r_); m = np.abs(dp).max(); dp *= min(1., 5. / max(m, 1e-9)) * .7; p[q['fr']] += dp; P[s_] = p
+            s_ = slice(of[k], of[k + 1]); p = P[s_]; r_ = (f[s_] + al * (q['K0'] - q['K'] @ p))[q['fr']]; dp = lu_solve(q['lu'], r_); m = np.abs(dp).max(); dp *= min(1., 5. / max(m, 1e-9)) * .7; p[q['fr']] += dp
+            if q['om'].any(): e = p - q['P0']; l_ = np.linalg.norm(e, axis=1); o_ = q['om'] & (l_ > LIM); p[o_] = q['P0'][o_] + e[o_] * (LIM / l_[o_])[:, None]  # measured on the photos: may only give way by the accuracy of the measurement
+            P[s_] = p
     bad = []; res = []
     for k, q in enumerate(I):  # store: end points as drawn, evenly spaced points in between
         p = P[of[k]:of[k + 1]]; r = q['r']; i = q['id']; f0, f1, L_ = q['ends']; s_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
         if q['fresh']:
-            i0 = np.where(q['fix'][:len(p) // 2])[0].max(); i1 = len(p) // 2 + np.where(q['fix'][len(p) // 2:])[0].min(); Lf = s_[i1] - s_[i0]; m = max(2, int(round(Lf / max(15., r['D'] * .95)))); u = s_[i0] + Lf * np.arange(1, m) / m; mid = np.stack([np.interp(u, s_, p[:, j]) for j in range(3)], 1); F = np.linalg.inv(q['F']); pts = np.array(r['pts']); mid = mid @ F[:3, :3].T + F[:3, 3]; old[i] = dict(pts=r['pts'], path=np.round(np.vstack([pts[:r['a']], mid, pts[len(pts) - r['b']:]]), 2).tolist())
+            fr0 = np.where(~q['fix'])[0]; i0, i1 = (fr0[0] - 1, fr0[-1] + 1) if len(fr0) else (0, 1); Lf = s_[i1] - s_[i0]; m = max(2, int(round(Lf / max(15., r['D'] * .95)))); u = s_[i0] + Lf * np.arange(1, m) / m; mid = np.stack([np.interp(u, s_, p[:, j]) for j in range(3)], 1); F = np.linalg.inv(q['F']); pts = np.array(r['pts']); mid = mid @ F[:3, :3].T + F[:3, 3]; old[i] = dict(pts=r['pts'], path=np.round(np.vstack([pts[:r['a']], mid, pts[len(pts) - r['b']:]]), 2).tolist())
+            if not len(fr0): old[i]['path'] = r['pts']
         G_ = q['F']; C, t = cr(np.array(old[i]['path'] if i in old else r['pts']) @ G_[:3, :3].T + G_[:3, 3], 12); C, t, L2 = resample(C, t, 4.); vv, _ = sdf(C); vv = np.minimum(vv, sdf(C * M_)[0]) if q['lr'] else vv; s2 = np.linspace(0, L2, len(C)); c = (s2 > f0 + r['D'] * .5 + 6) & (s2 < L2 - f1 - r['D'] * .5 - 6); vv = vv - q['R']; tn = np.diff(C, axis=0); e = np.linalg.norm(tn, axis=1); tn /= e[:, None]; rb = 4. / np.maximum(np.arccos(np.clip((tn[2:] * tn[:-2]).sum(1), -1, 1)) / 2, 1e-3) / r['D']; j = int(np.argmin(rb)); m = vv[c].min() if c.any() else 9.
         res.append((m, rb.min(), i))
         if m < -1.2 or rb.min() < .9: jj = np.where(c)[0][np.argmin(vv[c])] if c.any() else 0; bad.append((m, i, np.round(C[jj]).astype(int).tolist(), round(float(rb.min()), 1), np.round(C[j + 1]).astype(int).tolist()))

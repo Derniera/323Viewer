@@ -55,16 +55,20 @@ Every part shows where its size comes from.
 Things to know:
 
 - The equipment follows your car: rear drum brakes, ABS, air conditioning, left-hand drive. The outside follows your own photos: 1994-96 front with fog lamps, champagne paint, 7-spoke alloy wheels, no side mouldings, rear bumper with a black lower part. The gearbox is modelled as F25M-R until you have read the code on it.
-- The intake is the 1.8 one with VICS (four curved runners, shutters, vacuum actuator). It was measured in photos of real 1.8 engines, about ±8 mm. Many web photos labelled 1.8 show the 1.5.
-- Where the EGR valve would sit, the model has a blanking plate. Photos show both versions, so look at yours (manual p. 241).
-- The engine wiring is simplified: the plugs sit on the right sensors, the course of the cables is estimated. Wiring of lamps, fans, horns and ABS is not in the model.
+- The engine bay follows 14 photos of your own car, taken from all sides and solved together: engine position, intake, throttle body, right engine mount, hoses, pipes and wiring. What several photos show is within about 5 mm. Where all photos look from the same side, the depth can be off by 15 mm. Your strut brace and other accessories are not in the model.
+- The intake is the 1.8 one with VICS (four curved runners, shutters, vacuum actuator). Chamber, throttle body and everything on them were measured on your photos, about ±4 mm. The lower half is hidden from above and comes from photos of other 1.8 engines, about ±8 mm. Many web photos labelled 1.8 show the 1.5.
+- Where the EGR valve would sit, the model has a blanking plate. Other 1.8 cars have either version. Your photos show a third solenoid valve and a second vacuum hose, which suggests that yours has the valve, but the place itself is hidden (manual p. 241).
+- Brake pipes: the layout (valve in the middle of the firewall behind the intake, three pipes together over the brake booster) is from Mazda's parts catalogue for the 323 with ABS and rear drums, the place of the valve from your photos. On your car the black cover hides the pipes, so between the ABS unit and the valve their exact course is estimated. The ABS unit below the battery is hidden too; its place and size are from the manual.
+- Of the wiring, only what your photos show is measured. Estimated are the stretches below the intake manifold, along the engine block, behind the strut towers and in front of the radiator panel. Wiring of horns, ABS and rear lamps is not in the model.
 - Your manual is the US 1996 Protege edition. Engine internals are not in it; they come from Mazda data for the same BP engine in the MX-5 1.8.
 - Torques are from the manual. Thread sizes follow from the torque class and Mazda practice, bolt lengths are estimated. Check your bolt before you buy one.
 - Every bolt sits on something and screws into something, but the exact position of bracket bolts on block, gearbox and body is estimated unless the part says otherwise.
 - The outer body was measured from 14 photos of two sedans, one of them yours, with wheelbase, rims and number plates as rulers. Length 4323 mm, width 1701 mm (catalogue 4335 to 4340 and 1695 to 1710). Expect about 3 mm on edges of the front bumper, lamps and grille, 5 mm on free surfaces. The sheet metal behind it is a boundary around the known mounting points, about ±15 mm.
-- Of the fog lamps only the glass is measured; housing, bulb and bracket are estimated, and so is the seal in the gap below the headlamps. Width and offset of your alloy wheels are assumed (5.5J, ET45): the real numbers are cast on the inside of the wheel. They decide the clearance to the bodywork; in the model the rear tyre reaches the edge of the bumper after 30 mm of spring travel, so the slider ends there. The end of the tail pipe is read from one photo, about ±20 mm.
-- The engine sits 10° leaned back, within about ±3° and ±30 mm. This decides how much room you have to the radiator and the firewall, so measure there first.
+- Of the fog lamps only the glass is measured; housing, bulb and bracket are estimated, and so is the seal in the gap below the headlamps. Width and offset of your alloy wheels are assumed (5.5J, ET45): the real numbers are cast on the inside of the wheel. They decide the clearance to the bodywork; in the model the rear tyre reaches the edge of the bumper after 30 mm of spring travel, so the slider ends there. The front slider ends at 45 mm, where the strut meets its rubber stop. The end of the tail pipe is read from one photo, about ±20 mm.
+- The engine leans 9° forwards at the top, about ±1.5°, and sits within about ±8 mm. The sheet metal around it is less certain, so measure the room to the radiator and the firewall on the car before you build something there.
 - Clutch size differs between catalogues: 200 mm for the European BA 1.8 16V, 215 mm in an Australian one.
+
+What is still open, what to measure on the car and ideas for later: [TODO.md](TODO.md).
 
 ## Designing your own part
 
@@ -78,7 +82,7 @@ STEP files are in `export/step/`. Castings and pressings have no STEP file, only
 
 The folder is a git repository. Each release has a tag, with your changes in between.
 
-    git tag                       # v1.0  v2.0  v2.1  v2.2  v2.3
+    git tag                       # v1.0  v2.0  v2.1  v2.2  v2.3  v2.4
     git log --oneline             # what changed
     git switch -c my-change       # try something without touching the release
     git switch --detach v1.0      # go back to an old version, then ./rebuild.sh

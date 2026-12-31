@@ -553,14 +553,16 @@ PRE = [np.eye(4)]  # placement stack (sub-assembly frame -> vehicle)
 ROUTES, RREQ = {}, {}
 
 
-def route(id, pts, D, a=2, b=2, frm=None, to=None):
+def route(id, pts, D, a=2, b=2, frm=None, to=None, pin=False):
     """path of a hose, pipe or cable.  The first guess is replaced by the relaxed path from reference/routes.json (made by route.py, which moves
-    the middle of the path away from all solid parts).  a, b: number of points at either end that stay fixed."""
-    import json, os
-    P = [[round(float(v), 2) for v in p] for p in pts]; RREQ[id] = dict(pts=P, D=D, a=a, b=b, F=PRE[-1].copy())
+    the middle of the path away from all solid parts).  a, b: number of points at either end that stay fixed.  pin: keep
+    the given points as they are (completely measured lines); the others still make way for it."""
+    import json, os, sys
+    P = [[round(float(v), 2) for v in p] for p in pts]; a, b = (len(P), 1) if pin else (a, b); RREQ[id] = dict(pts=P, D=D, a=a, b=b, F=PRE[-1].copy()); own = getattr(sys.modules.get('layout'), 'OWNP', None)
+    if own: q = np.array(P) @ PRE[-1][:3, :3].T + PRE[-1][:3, 3]; o = np.array(own); RREQ[id]['own'] = [int(np.abs(o - v).max(1).min() < .4) for v in q]  # points measured on photos: the router holds on to them
     if not ROUTES:
         f = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'reference', 'routes.json'); ROUTES.update(json.load(open(f)) if os.path.exists(f) else {}); ROUTES.setdefault('', 0)
-    r = ROUTES.get(id); return [tuple(p) for p in r['path']] if r and r['pts'] == P else [tuple(p) for p in P]
+    r = ROUTES.get(id); return [tuple(p) for p in r['path']] if r and r['pts'] == P and not pin else [tuple(p) for p in P]
 
 
 class place:

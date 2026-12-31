@@ -31,6 +31,7 @@ def block():
     for y, z in ((-120, 60), (-150, 130), (20, 58), (130, 60), (100, 120)): c.cyl(24, 40, (-64, y, z), '-x', r=2, k=7)
     for y, z in ((-178, 30), (-100, 30), (-178, 118), (-100, 118)): c.cyl(26, 48, (56, y, z), 'x', r=2, k=8)  # A/C bracket pads
     c.box(40, 60, 56, (78, -168, 165), 8, k=10)  # water pump inlet side swelling
+    for y in (-172, -134, -96): c.cyl(27, 46, (-58, y, 188), '-x', r=1, k=8)  # bosses of the No.3 mount bracket at the rear corner (length after the bracket)
     for y, z in ((60, 60), (150, 60), (60, 125)): c.cyl(24, 44, (56, y, z), 'x', r=2, k=7)
     for y in CY: c.cyl(46, 9, (-66, y + 4, 160), '-x', r=3, k=5); c.cyl(46, 9, (66, y - 6, 160), 'x', r=3, k=5)  # core plug rings
     # --- inside

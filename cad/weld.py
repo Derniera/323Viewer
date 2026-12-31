@@ -1,7 +1,7 @@
 """weld nuts of the body: finds every bolt that ends in thin sheet metal and stores a nut behind the sheet -> reference/weldnuts.json
 Run after changes to bolts or brackets:   weld.py          (asm.load adds the stored nuts to the model)"""
 import os, sys, re, json, time, numpy as np, manifold3d as m3, asm, fasteners
-from concurrent.futures import ProcessPoolExecutor
+from pool import ProcessPoolExecutor
 OUT = os.path.join(asm.H, '..', 'reference', 'weldnuts.json'); P, B, MC = [], [], {}
 
 
