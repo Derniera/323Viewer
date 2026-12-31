@@ -18,6 +18,7 @@ Source: 14 photos of the owner's engine bay. They are private (number plate, VIN
 | `thick.py` | Thickness of every visible hose, pipe or lead measured in the photos and compared with the model |
 | `pview.py`, `pviews.py` | The real viewer seen through the camera of a photo: one picture with parts hidden, or all photos in one go (both need Chrome with a debugging port) |
 | `tyregap.py`, `sec2.py` | Smallest distance of the front tyres to everything fixed over steering angle and travel; section through all parts with the tyre in its extreme positions |
+| `rimfit.py`, `course.py`, `quick.py` | Tilted rim of the air cleaner fitted to its edge; whole course of a line over an enlarged photo; puts single rebuilt modules into the present scene |
 | `free.py`, `lineends.py` | Planned course against all parts with its tightest bend; every end of every line must sit in a plug, node or fitting |
 | `vis.py`, `v14.sh` | Final test: only the visible stretches of all lines drawn over the photos, each one has to lie on something real |
 | `rq.sh`, `look.sh`, `final.sh`, `chk2.sh` | Routes single lines, lists contacts, runs seats, bolt holes and all checks |

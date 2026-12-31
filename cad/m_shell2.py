@@ -1,7 +1,7 @@
 """What sits behind the outer panels: bumper beams, hinges, locks, wheel arch liners, door frames and the bolts of the panels.
 Arrangement, bolt places and torques: section S1 of the service manual.  Shapes simplified and fitted between the measured skin and the body."""
 from m_shell import *
-from m_body import cavity, strip, boxrail, smooth, WHF, FLG
+from m_body import cavity, strip, boxrail, smooth, WHF, FLG, bay
 SB_ = 'Outer body/Door frames'; BP = 'body_paint'
 E_ = dict(src='E', note='Place, fasteners and torque from the service manual (section S1); shape simplified and fitted between skin and body.')
 PIV = dict(hood=(-430., 0., 590.), boot=(-2790., 0., 656.), door1=(-510., 812., 300.), door2=(-1590., 814., 300.))  # hinge pins (left side); free swing tested against all neighbours
@@ -52,7 +52,8 @@ def build():
         for p, a in WHF: a = unit(A(*a)); c.cyl(602.6, 560, tuple(A(*p) - a * 118), tuple(a), r=26, k=26)
         c.ext(np.asarray(pf.exterior.coords)[:-1], 250, (0, 930, 0), '-y', x='x', r=8, k=30)
     cut = U([cyl(570, 230, (0, 480, 8), 'y'), box(1300, 900, 400, (0, 700, -236)), box(1300, 400, 1400, (0, 350, 200)), box(236, 230, 700, (-8, 560, 110))])
-    part('shl.liner_f', 'Front mud guard (wheel arch liner), {S}', cavity((-400, 530, -60), (430, 905, 430), 6.4, fs, 1.7, cut, us4, tol=.4), STR, 'plastic_black', mot='body', lr=True, pg=[682], **E_)
+    ln_ = cavity((-400, 530, -60), (430, 905, 430), 6.4, fs, 1.7, cut, us4, tol=.4); room = bay(us4, 4.4)  # ends 2.7 in front of the panels of the engine bay
+    for n_, sn_, lq_ in (('L', 'left', ln_), ('R', 'right', ln_.mir())): part(f'shl.liner_f.{n_}', f'Front mud guard (wheel arch liner), {sn_}', main_part(lq_ - room, .3), STR, 'plastic_black', mot='body', pg=[682], **E_)
     # ---------------------------------------------------------------- bonnet: hinges, lock, stay, stops
     hx, _, hz = PIV['hood']; yh = 676.
     zu = lambda x, y=yh: float(K.top(np.array([x]), np.array([y]))[0, 2]) - 12.4

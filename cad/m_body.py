@@ -40,8 +40,8 @@ def spline_n(P, n):
 WHF = [((0, 725, 70), (0, 1, 0)), ((0, 722, -70), (-.01, 1, -.02)), ((-33, 716, 0), (-.638, .766, -.077)), ((-32, 711.5, 70), (-.602, .795, -.074)), ((-35, 706, -70), (-.69, .717, -.1)), ((29, 723, 0), (.544, .839, -.02)), ((29, 718, 70), (.522, .853, -.016)), ((28.6, 715.6, -70), (.549, .835, -.04)), ((-16, 727, 40), (-.3, .954, -.02)), ((15, 728, 40), (.282, .959, 0))]
 
 
-def bay(us):
-    """aprons, strut towers and firewall as the skin of one cavity"""
+def bay(us, vol=None):
+    """aprons, strut towers and firewall as the skin of one cavity.  vol: returns the room inside them instead, grown outwards by vol (the skin itself is 1.7)"""
     lo, hi = (-430, -712, -90), (640, 712, 640); h = 4.8; c = Cast(lo, hi, h, pad=5)
     up = [(x, y) for x, y, _ in FLG]; c.ext([(700, 505, 0), (430, 640, 40)] + [(x, y, 40) for x, y in up] + [(-520, 696, 0)] + [(-520, -696, 0)] + [(x, -y, 40) for x, y in up[::-1]] + [(430, -640, 40), (700, -505, 0)], 470, (0, 0, 233), 'z', x='x', r=10)
     u_ = Cast(lo, hi, h, pad=5)
@@ -57,6 +57,7 @@ def bay(us):
     o = c.copy(); o.D = o.D - 1.7; b = o.mesh(tol=.35) - c.mesh(tol=.35)
     # upper edge follows the fender flange, open to the front and below; behind the headlamp only the side member runs on
     f = np.array(FLG, float); prf = [(x, z + 2) for x, _, z in f]; top = ext([(720, prf[0][1] - 6), *prf, (-600, 572), (-600, 900), (720, 900)], 1600, (0, 800, 0), '-y', x='x'); top = top - [cyl(TW + 18, 80, (L.TOPM[0], s * L.TOPM[1], L.TOPM[2] - 60)) for s in (-1, 1)]; X = [top, box(300, 2000, 1000, (L.RAIL['x1'] - 8 + 150, 0, 200)), box(2000, 2000, 300, (0, 0, -240)), box(330, 1040, 140, (520, 0, -50)), *[ext([(-160, -91), (-160, 281), *[(x_ - .5, z_ - 2.) for x_, z_ in L.LEDGE[s][1:-1]], (1040, 234), (1040, -91)], 1000, (0, 1000 if s > 0 else 0, 0), '-y', x='x') for s in (1, -1)], box(1300, 2000, 260, (380, 0, -130)), box(300, 2000, 547, (400 + 150, 0, 510.5))]
+    if vol is not None: o = c.copy(); o.D = o.D - vol; return o.mesh(tol=.35) - X
     X += [box(300, 262, 330, (-400, -8, -103), r=56, a='x', x='y') if False else ext(rrect(262, 330, 58)[0], 300, (-560, -8, -103), 'x', x='y')] + [ext([(-150, 285), (-225, 190), (-280, 95), (-338, 30), (-470, -40), (-470, -110), (-150, -110)], 160, (0, 535 if s > 0 else -375, 0), '-y', x='x') for s in (-1, 1)]  # tunnel; the side members close the lower corners
     for s in (-1, 1):
         t = L.TOPM * A(1, s, 1); X += [cyl(L.TWO, 60, tuple(t - A(0, 0, 30)), 'z', lab='strut tower opening')] + [cyl(11, 60, tuple(t + A(x, s * y, -30)), 'z', lab='strut mount hole') for x, y in ST3] + [box(196, 340, 420, (-14, s * 590, -60)), box(500, 400, 330, (20, s * 720, 60)), box(300, 300, 700, (400 + 150, s * 690, 100))]

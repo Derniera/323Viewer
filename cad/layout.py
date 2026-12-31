@@ -40,7 +40,8 @@ PANEL = [(0., 495., 425.), (330., 495., 425.), (390., 481., 425.), (460., 449., 
 XM_F = np.array([-58., 451., -8.])  # crossmember front bolt seat
 # ---- bay equipment, measured on the owner's photos (centre x, y, base z)
 BATT = np.array([54., 370.5, 281.])  # battery 242 x 175 x 190, long side along the car, both poles towards the engine
-AIRC = np.array([331., 319.5, 409.])  # air cleaner parting line centre
+AIRF = np.eye(4); AIRF[:3, 0], AIRF[:3, 1], AIRF[:3, 3] = (0.9196, -0.0356, 0.3913), (0.0215, 0.9990, 0.0403), (320.2, 323.0, 376.2)  # split of the air cleaner: centre, x along the car, y to the left.  It slopes 23 deg down to the rear; rim 248 x 166, fitted to its edge in photos 1, 2, 3, 11, 12, 13 (1 to 3 px)
+AIRF[:3, 2] = np.cross(AIRF[:3, 0], AIRF[:3, 1]); AIRF[:3, 1] = np.cross(AIRF[:3, 2], AIRF[:3, 0])
 MAFC, MAFD = np.array([261., 275., 434.]), np.array([.804, .593, -.03])  # air meter: centre of its box on the axis, direction into the air cleaner
 CTANK = [(314., 425.), (268., 427.), (225., 437.), (225., 482.), (254., 488.), (276., 499.), (280., 538.), (295., 535.)]; CTZ = (328., 432.)  # coolant tank: outline, seam and top
 CTCAP = np.array([276., 467., 443.])
