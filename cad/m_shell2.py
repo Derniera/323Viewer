@@ -53,7 +53,7 @@ def build():
         c.ext(np.asarray(pf.exterior.coords)[:-1], 250, (0, 930, 0), '-y', x='x', r=8, k=30)
     cut = U([cyl(570, 230, (0, 480, 8), 'y'), box(1300, 900, 400, (0, 700, -236)), box(1300, 400, 1400, (0, 350, 200)), box(236, 230, 700, (-8, 560, 110))])
     ln_ = cavity((-400, 530, -60), (430, 905, 430), 6.4, fs, 1.7, cut, us4, tol=.4); room = bay(us4, 4.4)  # ends 2.7 in front of the panels of the engine bay
-    for n_, sn_, lq_ in (('L', 'left', ln_), ('R', 'right', ln_.mir())): part(f'shl.liner_f.{n_}', f'Front mud guard (wheel arch liner), {sn_}', main_part(lq_ - room, .3), STR, 'plastic_black', mot='body', pg=[682], **E_)
+    for n_, sn_, lq_ in (('L', 'left', ln_), ('R', 'right', ln_.mir())): part(f'shl.liner_f.{n_}', f'Front mud guard (wheel arch liner), {sn_}', main_part(lq_ - [room.at(0, (-d_ if n_ == 'L' else d_), 0) for d_ in (0, 9, 18, 28, 40, 54, 70)], .3), STR, 'plastic_black', mot='body', pg=[682], **E_)
     # ---------------------------------------------------------------- bonnet: hinges, lock, stay, stops
     hx, _, hz = PIV['hood']; yh = 676.
     zu = lambda x, y=yh: float(K.top(np.array([x]), np.array([y]))[0, 2]) - 12.4

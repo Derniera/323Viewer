@@ -33,6 +33,7 @@ Shape and size are plausible, the exact place is not measured. Measure on the ca
 
 - At rest two cam lobes overlap their lifters by 2 mm (the valve lift is only applied when the engine turns), and the teeth of the steering rack touch the pinion by 0.7 mm.
 - Front suspension travel ends where the strut meets its rubber stop. The real maximum with the stop squeezed is 25 to 30 mm more.
+- The front wheel house liners have two openings beside the strut tower where the panel of the model comes through. The real liner is closed there.
 - Not drawn on purpose: interior, strut brace, other accessories and a few added thin wires. Drawn although missing on your car: the right rubber stop of the bonnet.
 
 ## 4. Ideas for later
