@@ -1,6 +1,6 @@
 # How the engine bay was measured
 
-Source: 14 photos of the owner's engine bay. They are private (number plate, VIN plate and the VIN stamped in the cowl are readable) and are not in the repository. Without them these scripts only document the method. They use fixed paths of a scratch folder: `ph/p01.jpg` to `p14.jpg` are the photos, `S/` holds enlarged crops.
+Source: 14 photos of the engine bay of the car, which are not in the repository. Without them these scripts only document the method. They use fixed paths of a scratch folder: `ph/p01.jpg` to `p14.jpg` are the photos, `S/` holds enlarged crops.
 
 | Script | Does |
 |---|---|

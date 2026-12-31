@@ -75,10 +75,11 @@ def nrm(b, fine): return np.frombuffer(b, np.int16).reshape(-1, 4) / 32760. if f
 
 
 def version():
-    """version of the model from git: last tag, plus the commit when something changed since"""
-    import subprocess
-    try: return subprocess.run(['git', 'describe', '--tags', '--always'], cwd=asm.H, capture_output=True, text=True, timeout=10).stdout.strip()
-    except Exception: return ''
+    """label in the viewer: the file VERSION; after its tag also the number of changes since, from git"""
+    import subprocess; v = open(os.path.join(asm.H, '..', 'VERSION')).read().strip()
+    try: d = subprocess.run(['git', 'describe', '--tags'], cwd=asm.H, capture_output=True, text=True, timeout=10).stdout.strip()
+    except Exception: d = ''
+    return d if d.startswith(v + '-') else v
 
 
 AOS = {}

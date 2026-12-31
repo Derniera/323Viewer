@@ -71,12 +71,12 @@ def front(us):
     Q = np.array(L.PANEL); P = np.array([(x, y, z - 3) for y, x, z in np.vstack([Q[:0:-1] * [-1, 1, 1], Q])]); P = resample_(P, 41); px = lambda y: float(np.interp(abs(y), Q[:, 0], Q[:, 1])); pz = lambda y: float(np.interp(abs(y), Q[:, 0], Q[:, 2]))
     up = sweep(strip([(-23, -16), (-23, -1), (-19, 3), (17, 3), (23, -3), (25, -42)], 2.)[:, ::-1], P, up=(0, 0, 1))
     def notch(V):
-        """the right half of its rear edge stands up to 14 mm further forward: room for the steering hoses (edge measured in photo 9 of the owner's car)"""
+        """the right half of its rear edge stands up to 14 mm further forward: room for the steering hoses (edge measured in photo 9 of the car)"""
         V = np.array(V); y = -V[:, 1]; d = np.interp(y, [378, 400, 425, 452, 465, 479, 506, 534, 563, 592, 607, 660], [0, 2, 12, 14.2, 13.1, 10.3, 7.5, 6, 5.6, 3.6, 3.3, 3]); V[:, 0] += d * np.clip((10 - V[:, 0] + np.array([px(q) for q in y])) / 32, 0, 1); return V
     up = S(up.m.refine_to_length(12.).warp_batch(notch)) - [cyl(8, 60, (x_, y_, 396), 'z', lab='cable tie') for x_, y_ in ((405.3, -549.9), (448.6, -473.6))]
     up = up - [cyl(d, 80, (px(y), y, 340), 'z', lab=n) for y, d, n in ((131, 9, 'M8'), (-131, 9, 'M8'), (300, 9, ''), (-300, 9, ''), (626, 16, 'bump stop'), (-626, 16, 'bump stop'))] - [cyl(6.8, 60, (px(y) + 5, y, pz(y) - 24), 'x', lab='M6') for y in BRKY] - [cyl(8.8, 60, (px(0) + 5, y, pz(0) - 18), 'x', lab='M8 lock') for y in (-34, 34)] - [cyl(8.4, 60, (x_ - 5.7, y_, L.seal(x_) - 30), (.19, 0, 1), lab='rivet') for x_, y_ in L.RIVET] - cyl(9.3, 60, (489, -158, 400), 'z', lab='rivet')
     zb = L.RADZ - 60; zl = -84.; lw = sheet([(548, zl), (548, zb, 8), (606, zb, 8), (606, zl, 8), (549.5, zl)], 940, 2., 8, a='-y', x='x', p=(0, 0, 0)) + sheet([(605, zb - 6), (616, zb - 6, 4), (616, zb + 26)], 940, 2, 4, a='-y', x='x')
-    lw = lw - [cyl(24, 30, (L.RADC, s * 296, zb - 15), 'z', lab='radiator pin') for s in (-1, 1)] - [cyl(12.8, 20, (577, L.MMY + s * 42, zl - 12), 'z', lab='M12 mount member') for s in (-1, 1)] - [cyl(26, 20, (577, L.MMY + s * 42, zb - 10), 'z') for s in (-1, 1)]  # lower edge: nothing hangs below this line in the owner's low front photo
+    lw = lw - [cyl(24, 30, (L.RADC, s * 296, zb - 15), 'z', lab='radiator pin') for s in (-1, 1)] - [cyl(12.8, 20, (577, L.MMY + s * 42, zl - 12), 'z', lab='M12 mount member') for s in (-1, 1)] - [cyl(26, 20, (577, L.MMY + s * 42, zb - 10), 'z') for s in (-1, 1)]  # lower edge: nothing hangs below this line in a low front photo of the car
     sd = []; xp = L.RAIL['x1']
     for s, yc in ((1, L.RAIL['yl']), (-1, L.RAIL['yr'])):
         q = ext([(s * (abs(yc) - 40), 141), (s * (abs(yc) + 40), 141), (s * (abs(yc) + 40), 288), (s * (abs(yc) - 40), 288)] if s > 0 else [(s * (abs(yc) - 40), 288), (s * (abs(yc) + 40), 288), (s * (abs(yc) + 40), 141), (s * (abs(yc) - 40), 141)], 2., (xp + .5, 0, 0), 'x', x='y'); lg = box(2, 86, 211, (xp + 1.5, s * 428, 45.5)); hole = [cyl(56, 60, (xp - 30, yc, 190), 'x', lab='rail end'), cyl(34, 60, (xp - 30, s * 428, 60), 'x')]
@@ -107,7 +107,7 @@ def build():
     part('bod.pumpcover', 'Fuel pump access cover (under the rear seat)', rev([(0, 0), (86, 0), (86, 1.4), (72, 1.4), (66, 26, 6), (0, 26), (0, 24.6), (64, 24.6, 5), (70, 0)][:1] + [(86, 0), (86, 1.4), (70, 1.4), (64, 27, 6), (0, 27)][0:]).at(-2010, 120, 91.8) - rev([(0, -1), (68, -1), (62.4, 25.6, 5), (0, 25.6)]).at(-2010, 120, 91.8), SF, 'steel_zinc', **GP)
     # cowl tray under the grille
     K = skin(); cw = K.L['cowl']; cw = cw if abs(cw[0][1]) < 5 else cw[::-1]; ys = np.linspace(0, 640, 15); xr = np.interp(ys, cw[:, 1], cw[:, 0]); zr = np.interp(ys, cw[:, 1], cw[:, 2]); P = np.c_[xr, ys, zr - 34]; P = np.vstack([P[:0:-1] * [1, -1, 1], P]); us_ = us
-    # deeper pocket at the left end: its front wall carries the wiper motor (feet and gear housing measured on photos of the owner's car)
+    # deeper pocket at the left end: its front wall carries the wiper motor (feet and gear housing measured on photos of the car)
     (ya, yb_), xf_, zf_ = L.WIPY, L.WIPW, L.WIPF; ym_ = (ya + yb_) / 2; lx_ = 159.5; yq = np.linspace(ya + 1.6, yb_ - 1.6, 9); op = [(xf_ - lx_ + 1.6, ya + 1.6)] + [(min(xf_ - 1.6, float(np.interp(y_, ys, xr)) + 7.4), y_) for y_ in yq] + [(xf_ - lx_ + 1.6, yb_ - 1.6)]
     pk = box(lx_, yb_ - ya, 78, (xf_ - lx_ / 2, ym_, zf_ + 39)) - box(lx_ - 3.2, yb_ - ya - 3.2, 74.8, (xf_ - lx_ / 2, ym_, zf_ + 39)) - ext(op, 50, (0, 0, 540), 'z', x='x') + box(1.6, 42, 58, (xf_ - .8, 410, zf_ - 27))
     part('bod.cowl', 'Cowl top (wiper tray)', ((sweep(strip([(27, 0), (20, 5), (11, 1), (7, -52), (-152, -64), (-170, 6)], 1.6)[:, ::-1], P, up=(0, 0, 1)) & us) - ext(op, 64, (0, 0, 520), 'z', x='x')) + pk - cyl(70, 60, tuple(L.WIPG + L.WIPN * 10), tuple(L.WIPN), lab='wiper motor shaft'), SB, 'paint_body', **GP)
@@ -115,14 +115,14 @@ def build():
     z0, z1, yd = 546., 601., np.linspace(-640, 640, 65); xw = np.interp(abs(yd), ys, xr) + 10.4; fw = L.fw
     R_ = [np.c_[[fw(z0) + .06, fw(z0) + 1.66, fw(z1) + 1.66, min(xe, fw(z1) - 3), min(xe, fw(z1) - 3), fw(z1) + .06], np.full(6, y), [z0, z0, z1 + 1.6, z1 + 1.6, z1, z1]] for y, xe in zip(yd, xw)]
     dt = S(rings(R_)); dt = dt if dt.m.volume() > 0 else S(rings(R_[::-1])); part('bod.dashtop', 'Firewall, upper panel', (dt - box(330, yb_ - ya, 220, (-315, ym_, zf_ + 110))) & us, SB, 'paint_body', **GP)
-    # front wall of the cowl with the rubber seal of the bonnet: measured on photos of the owner's car; the A/C pipe is clipped to it, the hole in the tongue is a mounting hole
+    # front wall of the cowl with the rubber seal of the bonnet: measured on photos of the car; the A/C pipe is clipped to it, the hole in the tongue is a mounting hole
     wx = L.cowl; yw = np.linspace(-500, 372, 60); xt = np.interp(np.abs(yw), ys, xr) + 8
     wl = sweep(strip([(-28, 1), (0, 1), (-4, -20), (-17, -72), (-42, -79)], 1.4)[:, ::-1], np.c_[wx(yw), yw, np.full(len(yw), 562.)], up=(0, 0, 1)) + (ext(prof([(-100, 503, 4), (-24, 503, 4), (-36, 488, 10), (-48, 481.5, 8), (-74, 481.5, 8), (-86, 488, 10)])[0], 1.4, (-137.2, 0, 0), 'x', x='y') - cyl(15, 20, (-146, -63, 489.6), 'x'))
     ok = wx(yw) - 26 > xt + 6; R_ = [np.c_[[a, b, b, a], np.full(4, y), [561., 561., 562.4, 562.4]] for y, a, b in zip(yw[ok], xt[ok] + .6, wx(yw[ok]) - 26)]; tp = S(rings(R_)); tp = tp if tp.m.volume() > 0 else S(rings(R_[::-1]))
     from m_wire import CV; cvb = [np.array([(-240, y_, 470), (-90, y_, 470), (-90, y_, zt_ + 2.5), (-240, y_, zt_ + 2.5)]) for y_, _, _, zt_ in CV if y_ < 300]; cv_ = S(rings(cvb)); cv_ = cv_ if cv_.m.volume() > 0 else S(rings(cvb[::-1]))  # the wall ends above the black cover of the wiring
     yc_ = 289.; roof = [np.array([(fw(555.4) if k_ else float(wx(y_, 556)) - 1.2, y_, z_) for k_, z_ in ((1, 555.4), (0, 555.4), (0, 556.8), (1, 556.8))]) for y_ in np.linspace(yc_, 372, 12)]; rf = S(rings(roof)); rf = rf if rf.m.volume() > 0 else S(rings(roof[::-1]))  # recess for the wiper motor: roof and side
     sd_ = ext([(fw(514), 514), (float(wx(yc_, 514)) - 1.2, 514), (float(wx(yc_, 556)) - 1.2, 556), (fw(556), 556)], 1.4, (0, yc_ + 1.4, 0), '-y', x='x'); wl = wl - box(200, 120, 90, (-170, yc_ + 60, 511)) - cv_ + rf + sd_
-    part('bod.cowlwall', 'Cowl front wall', (wl + tp) & us, SB, 'paint_body', src='P', mot='body', note='Front of the wiper tray. Shape measured on photos of your car, about 5 mm.')
+    part('bod.cowlwall', 'Cowl front wall', (wl + tp) & us, SB, 'paint_body', src='P', mot='body', note='Front of the wiper tray. Shape measured on photos of the car, about 5 mm.')
     q = np.linspace(-500, 500, 41); part('bod.cowlseal', 'Rubber seal between cowl and bonnet', pipe([(-207, -596, 582), (-203, -555, 579), *[(float(wx(y)) - 14, float(y), 575.4) for y in q], (-203, 555, 579), (-207, 596, 582)], 24, 18, sp=True), SB, 'rubber', src='P', mot='body')
     # cabin floor: pan z -57, tunnel, rear seat step over the tank
     def fl(c):

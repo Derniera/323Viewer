@@ -1,6 +1,6 @@
 """Small correction of the measured body shape for v2.2 (applied once to skin.npz, lines.json and details.json of v2.1; at most 7 mm).
 
-Six photos of the first car and eight photos of the owner's car were solved together.  Rulers: wheelbase 2605 mm, 14 inch rims (three views), front and rear number
+Six photos of the first car and eight photos of the modelled car were solved together.  Rulers: wheelbase 2605 mm, 14 inch rims (three views), front and rear number
 plate 520 mm.  Rim only gives a front plate holder of 523 mm, plate only gives a rim of 387 mm (nominal 389.4), so the rulers agree.  The smooth change below makes the
 skin look the same in the six old photos through the new cameras (1-2 px).
    python rescale.py <folder with the v2.1 files> <output folder>"""

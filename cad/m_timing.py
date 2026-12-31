@@ -205,7 +205,7 @@ def compressor():
 
 
 STAY = (-14., 25.)  # hole of the alternator stay, from its lock bolt
-ZP3 = 311.; MS3 = [(101., -430.5), (147., -429.5)]; MC3 = (190., -428.)  # No.3 mount, car frame: height of the pad, the two upright studs (measured on photos of the owner's car), bolt through pad and brace (manual p. 62)
+ZP3 = 311.; MS3 = [(101., -430.5), (147., -429.5)]; MC3 = (190., -428.)  # No.3 mount, car frame: height of the pad, the two upright studs (measured on photos of the car), bolt through pad and brace (manual p. 62)
 MB3 = [(-24, 240), (24, 240), (0, 268)]  # brace on the head, inside the belt loop
 
 
@@ -218,7 +218,7 @@ def mount3():
     c.box(13, 104, 27, (-110.5, -134, zb), 5, k=8).cap(tuple(q(150, -428, ZP3 - 12)), (-150, -262, 208), 13, 17, k=8)
     c.cyl(23, 26, tuple(e + A(0, .2, 0)), 'y', r=1.5).cap(tuple(e + A(0, 15, 0)), (-159, -238, 206), 21, 24, k=7)
     b = c.mesh(tol=.09) - box(164, 203, 130, (-22.1, -161.5, 206)); b = b - box(300, 200, 60, tuple(q(144, -428, ZP3 + 30)), a=tuple(up), x=tuple(fw)) - [cyl(12.6, 60, (-150, y, zb), 'x', lab='M12') for y in yb] - [cyl(27, 60, (-117.2, y, zb), '-x') for y in yb] - cyl(6.8, 22, tuple(e - A(0, 1, 0)), 'y', lab='M8x1.25') - [cyl(11.8, 40, tuple(q(x, y, ZP3 - 30)), tuple(up), lab='stud M12') for x, y in MS3] - cyl(12.8, 60, tuple(q(*MC3, ZP3 - 40)), tuple(up), lab='M12')
-    part('mnt.no3_base', 'No.3 engine mount bracket (engine side)', main_part(b, .02), S_, 'iron_cast', mach=[(tuple(up), float(up @ q(144, -428, ZP3)))], mot='eng', src='M/P', pg=[62, 79, 83], note='Sits on the rear corner of the block at the belt end. Studs measured on photos of your car; the shape below the pad follows the drawing in the manual.')
+    part('mnt.no3_base', 'No.3 engine mount bracket (engine side)', main_part(b, .02), S_, 'iron_cast', mach=[(tuple(up), float(up @ q(144, -428, ZP3)))], mot='eng', src='M/P', pg=[62, 79, 83], note='Sits on the rear corner of the block at the belt end. Studs measured on photos of the car; the shape below the pad follows the drawing in the manual.')
     bolt('ST12x76', [tuple(q(x, y, ZP3 - 19)) for x, y in MS3], tuple(up), None, S_, 'eng', n='No.3 engine mount stud', pg=62); bolt('FB12x40', [(-117.4, y, zb) for y in yb], 'x', (94, 116), S_, 'eng', n='No.3 engine mount bracket bolt', pg=83)
     c = Cast((-86, -312, 188), (48, -196, 296), 1.5); w = q(*MC3, ZP3 - 15.2); c.cyl(34, 17, tuple(w), tuple(-up), r=2).cap(tuple(w - up * 9), (-28, -266, 226), 17, 20, k=7).cap((-28, -266, 226), (0, -250, 246), 20, 26, k=8).box(24, 56, 42, (0, -229, 250), 5, k=8)
     c.box(76, 13, 56, (0, YF - 6.5, 252), 5, k=6); r = c.mesh(tol=.09).cut('y', YF) - cyl(10.4, 60, tuple(w + up * 5), tuple(-up), lab='M12x1.25') - [cyl(8.6, 60, (x, YF + 5, z), '-y', lab='M8') for x, z in MB3] - [cyl(19, 60, (x, YF - 13.2, z), '-y') for x, z in MB3]

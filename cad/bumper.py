@@ -1,4 +1,4 @@
-"""Front bumper cover of the 323 BA sedan (1994-96 front) as one moulded part, measured on the owner's car.
+"""Front bumper cover of the 323 BA sedan (1994-96 front) as one moulded part, measured on the car.
 Eight photos of that car and six of another one were solved together (reference/body/README.md), every edge was traced in up to eleven views and solved in 3D
 (about +-3 mm on edges, +-5 mm on free surfaces).  The cover is a section swept along the plan curve of the face; pocket, lower grille opening and
 indicator recess are smooth cuts in a distance field, so all edges get the radii seen in the photos.

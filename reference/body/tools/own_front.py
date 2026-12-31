@@ -1,4 +1,4 @@
-"""Front of the measured skin, corrected with eight photos of the owner's car (v2.2).
+"""Front of the measured skin, corrected with eight photos of the modelled car (v2.2).
    own_front.py lines   moves the skin smoothly so that three lines lie where the photos show them: gap above the bumper, edge of the upper grille, lower edge of the
                         headlamp (each solved in 3D from 5-11 views; they also fit the photos of the first car, which were not used for this)
    own_front.py bumper  puts the skin below the gap line onto the shape of cad/bumper.py and stores the outline of the indicator
