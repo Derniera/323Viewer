@@ -3,7 +3,7 @@
 2) both ends of every hose, pipe and cable must sit on or in another part
 --pieces: every separate piece of a part counts on its own, so nothing can float inside a part either"""
 import sys, json, time, numpy as np, manifold3d as m3, asm, trim
-from concurrent.futures import ProcessPoolExecutor
+from pool import ProcessPoolExecutor
 GAP = float(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1][0].isdigit() else 1.2; P = []
 
 
@@ -86,7 +86,7 @@ if __name__ == '__main__':
         return a
     for i, js in E.items():
         for j in js: par[f(i)] = f(j)
-    G = {}; [G.setdefault(f(i) if groups else 0, []).append(i) for i in range(n)]; main_ = 0 if not groups else f(next(i for i in range(n) if P[i][0] == 'bod.bay')); L = [v for k, v in G.items() if k != main_]; mj = [i for i in G[main_] if not P[i][0].startswith('bolt')]
+    G = {}; [G.setdefault(f(i) if groups else 0, []).append(i) for i in range(n)]; main_ = 0 if not groups else f(max((i for i in range(n) if P[i][0].split('#')[0] == 'bod.bay'), key=lambda i: float(np.prod(P[i][4] - P[i][3])))); L = [v for k, v in G.items() if k != main_]; mj = [i for i in G[main_] if not P[i][0].startswith('bolt')]
     with ProcessPoolExecutor(7) as ex: W = list(ex.map(gapto, [([i for i in v if not P[i][0].startswith('bolt')] or v, mj) for v in L]))
     print(f'{n} parts and bolts, {len(G[main_])} joined to the body; loose groups: {len(L)}'); [print(f'  {g:5.1f} mm  {a} -> {b} near {x}   group: ' + ', '.join(P[i][0] for i in v[:6])) for v, (g, a, b, x) in sorted(zip(L, W), key=lambda q: -len(q[0]))]
     R = json.load(open(asm.H + '/../reference/routes.json')); K = []; Q_ = {k: v for q in asm.D_.values() for k, v in q.get('routes', {}).items()}

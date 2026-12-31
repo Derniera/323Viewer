@@ -2,7 +2,7 @@
 with prefixes: only pairs that contain such a part;  DEPTH=0.7 sets the smallest mean thickness of an overlap that is reported
 --seat: small overlaps between parts that belong together are added to reference/seats.json (see trim.py), the others are listed as real errors"""
 import sys, os, time, json, numpy as np, manifold3d as m3, asm, trim
-from concurrent.futures import ProcessPoolExecutor
+from pool import ProcessPoolExecutor
 P = []; ENDS = {}; SOFT = ('.hose', '.pipe', '.wire', 'cable', '.lead', '.breather', '.vacuum', '.feed', '.accel', '.duct', 'heater', 'abswire', '.boot', '.line_', 'filler', 'evap')  # flexible or pre-bent lines may be fitted to parts of the engine and of the body
 
 

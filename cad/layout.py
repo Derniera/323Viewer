@@ -34,7 +34,7 @@ RCORE = (670., 344., 22.)  # tube height x width: core of the BA 1.8 manual (cat
 RAIL = dict(z0=149., z1=279., yl=480., yr=-500., w=72., x1=606.)  # front side members: underside, top, centre lines, front end
 LEDGE = {1: [(-700., 283.), (128., 283.), (160., 259.5), (284., 259.5), (318., 236.), (760., 236.)], -1: [(-700., 283.), (112., 283.), (146., 259.5), (298., 259.5), (332., 236.), (760., 236.)]}  # height of the aprons above the front side members, left and right: bolts and plates measured in photos 2, 3, 4, 9, 12 of the owner's car (right at x 244: 260, left at x 333 to 355: 236), steps estimated
 def ledge(x, s=1): return float(np.interp(x, [q[0] for q in LEDGE[s]], [q[1] for q in LEDGE[s]]))
-def seal(x): return 429.8 - .12 * (x - 473)  # top face of the seal board above the radiator
+def seal(x): return 429.8 - .19 * (x - 473)  # top face of the seal board above the radiator
 PANEL = [(0., 495., 425.), (330., 495., 425.), (390., 481., 425.), (460., 449., 425.), (510., 425., 425.), (557., 404., 426.), (602., 381., 427.), (626., 370., 428.), (652., 357., 428.)]  # upper radiator panel: y, centre line x, top z (measured)
 XM_F = np.array([-58., 451., -8.])  # crossmember front bolt seat
 # ---- bay equipment, measured on the owner's photos (centre x, y, base z)
@@ -85,7 +85,7 @@ R_TF, R_TR = np.array([XR + 590., 566., -34.]), np.array([XR + 128., 588., -62.]
 R_TOP = np.array([XR - 39., 567., 568.])  # rear strut top (sheet: L 838 -> 568, q/2 = 567, N 2586 behind the crossmember bolt)
 RRAIL = lambda x: float(np.interp(-x, [1522, 1900, 2250, 2547, 3059, 3450], [-103, -80, 30, 85, 105, 108]))  # rear side member underside
 RRY = lambda x: float(np.interp(-x, [663, 1000, 1522, 1800, 2015, 2150, 2547, 3059, 3450], [356, 356, 581, 574, 500, 486, 476, 482, 482]))  # its centre line
-LOOM_Y, LOOM_Z = -128., 362.  # where the engine wiring passes the firewall: behind the intake manifold (photos of the owner's car)
+LOOM_Y, LOOM_Z = 0., 362.  # where the engine wiring passes the firewall: behind the intake manifold (photos of the owner's car)
 CAN = (-131., -451., 431.)  # charcoal canister at the right rear: axis and top (photos of the owner's car)
 
 

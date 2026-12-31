@@ -26,7 +26,8 @@ SZ = 292.  # shutter shaft height
 YA_ = -106.  # face of the bosses for the actuator bracket
 ACT = A(-265., -118., 336.); POT = A(-211., -107., 383.3)  # actuator diaphragm, top of the vacuum chamber
 N1, NE = A(-205.8, -55., 378.), A(-209., -67.5, 378.5)  # vacuum nipple at the belt end: knee and end
-CV0, CVD = A(-231, -79.5, 380.5), unit(A(-.94, .22, .25))  # one-way valve: green end and direction towards the white end
+SVA = unit(A(.22, .955, .209)); _z = unit(A(0, 0, 1) - SVA * SVA[2]); SVF = frame(tuple(_z), tuple(np.cross(SVA, _z)), (96.4, -340.7, 418.5))  # solenoid valves, car coordinates: y = axis away from the plug, origin = nipple of the upper valve (photos 4, 8, 14)
+CV0, CVD = A(-231, -79.5, 380.5), unit(A(-.90, -.40, .13))  # one-way valve: green end and direction towards the white end (photos 7, 8, 14)
 NP2 = A(-209., 151., 389.)  # nipple of the vapour hose
 BAC = A(-255., 236., 281.)  # idle valve, middle of the body
 BACA = A(-226., 272., 258.), unit(A(.97, .2, .12))  # its air pipe: foot and direction
@@ -157,13 +158,13 @@ def upper(lo, up, zs, xe):
     part('int.vicsshaft', 'Shutter shaft with four valves (VICS)', [(cyl(8, 263, (XP, -122, SZ), 'y'), 'steel'), (U([cyl(35.4, 1.6, (XP, u, SZ - .8)) for u in YJ]), 'brass'), (box(27, 3, 12, (XP + 5.7, ACT[1] - 1, SZ + 5.7), 2, a=(-.7071, 0, .7071), x=(.7071, 0, .7071)) + cyl(6, 8, (XP + 12, ACT[1] + 1, SZ + 12), '-y'), 'steel_zinc')], SV, mot='vics', src='M/P', pg=[241, 242], note='Drawn closed (below 4900 rpm). One valve for each cylinder.')
     part('int.vicsplug', 'End cover of the shutter shaft', cyl(15, 4, (XP, 145.4, SZ), 'y', c=1), SV, 'steel_zinc', mot='eng', src='P')
     with place(T(*ACT)):
-        part('int.actuator', 'Shutter valve actuator', [(rev([(0, 24), (12, 24, 4), (19, 20, 6), (21, 6, 3), (27, 3.4), (27, .1), (0, .1)]), 'steel_black'), (rev([(24, 0), (28.4, 0), (28.4, 3.8), (29, 3.8), (29, -3), (22, -5, 3), (15, -13, 5), (8, -15), (8, -11), (0, -11), (0, 0)]) + pipe([(0, 0, 20), (0, 0, 31), (17, -15, 34)], 6.4, 0, 6) - cyl(5.4, 26, (0, -4.6, -16)), 'steel_zinc')], SV, mot='eng', src='P', pg=[241, 242], note='Test with a hand vacuum pump: the rod starts to move at 4.0 kPa and is fully pulled in at 25.3 kPa. Place read from photos of your car.')
+        part('int.actuator', 'Shutter valve actuator', [(rev([(0, 24), (12, 24, 4), (19, 20, 6), (21, 6, 3), (27, 3.4), (27, .1), (0, .1)]) - cyl(14, 18, (0, -4.6, -1)), 'steel_black'), (rev([(24, 0), (28.4, 0), (28.4, 3.8), (29, 3.8), (29, -3), (22, -5, 3), (15, -13, 5), (8, -15), (8, -11), (0, -11), (0, 0)]) + pipe([(0, 0, 20), (0, 0, 27.5), (17, 5, 27.5), (21.5, -16, 26.5)], 6.4, 0, 6) - cyl(5.4, 26, (0, -4.6, -16)), 'steel_zinc')], SV, mot='eng', src='P', pg=[241, 242], note='Test with a hand vacuum pump: the rod starts to move at 4.0 kPa and is fully pulled in at 25.3 kPa. Place read from photos of your car.')
         part('int.actrod', 'Rod of the shutter valve actuator', (pipe([(0, -4.6, 6), (0, -4.6, -21), (-19, -4.6, -21), (-19, -4.6, -37)], 4, 0, 5) + box(8, 5, 10, (-19, -4.6, -32), 1)) - cyl(6.2, 20, (-19, 4, -32), '-y'), SV, 'steel', mot='vicr', src='E')
         fc = YA_ - ACT[1] - .4; part('int.actbracket', 'Bracket of the shutter valve actuator', (box(84, 32, 2.6, (-18, -1, -16.4), 3) + box(20, 2.6, 44, (-48, fc - 1.3, -5), 3)) - [cyl(16.4, 9, (0, 0, -20))] - [cyl(6.6, 20, (-48, fc + 5, z - ACT[2]), '-y', lab='M6') for z in (321, 341)], SV, 'steel_zinc', mot='eng', src='P')
     bolt('FB6x14', [(-313, YA_ - .4 - 2.6, z) for z in (321, 341)], 'y', (7.9, 10.7), SV, 'eng', n='Actuator bracket bolt')
     # vacuum chamber (reservoir with a one-way valve) on its holder
     with place(T(*POT)):
-        part('int.vacpot', 'Vacuum chamber (VICS)', [(rev([(0, 0), (22, 0, 3), (24, -8), (24, -18), (29, -19), (29, -25), (24, -26), (23, -74, 5), (0, -76)]) + pipe([(0, -6, -4), (0, -6, 6), (-2.4, -6, 17)], 6.6, 0, 6) + cyl(7, 14, (14, -8, -75), '-z'), 'plastic_black')], SV, mot='eng', src='M/P', pg=[241, 243], note='Vacuum store. Blowing into port A must be blocked, port B must let air through (manual page F2-9).')
+        part('int.vacpot', 'Vacuum chamber (VICS)', [(rev([(0, 0), (22, 0, 3), (24, -8), (24, -18), (29, -19), (29, -25), (24, -26), (23, -74, 5), (0, -76)]) + pipe([(1.5, -10, -4), (1.5, -10, 6), (-.9, -10, 17)], 6.6, 0, 6) + cyl(7, 14, (14, -8, -75), '-z'), 'plastic_black')], SV, mot='eng', src='M/P', pg=[241, 243], note='Vacuum store. Blowing into port A must be blocked, port B must let air through (manual page F2-9).')
         hp = tub(56, 48.4, 11, (0, 0, -40)) + box(34, 27, 2.6, (3, 31.4, -30), 3) + box(34, 2.6, 34, (5, 43.3, -45), 3) - box(19, 12, 9, (4, 34, -30), 2) - cyl(6.6, 20, (5, 54, -46.3), '-y', lab='M6') - cyl(48.4, 60, (0, 0, -70))
         part('int.potclip', 'Holder of the vacuum chamber', hp, SV, 'steel_zinc', mot='eng', src='P')
     bolt('FB6x14', (-206, POT[1] + 42, 337), 'y', (7.9, 10.7), SV, 'eng', n='Vacuum chamber holder bolt')
@@ -172,32 +173,38 @@ def upper(lo, up, zs, xe):
 def solenoids():
     # VICS and PRC solenoid valves on one bracket
     sb = [(-199, -136), (-160, -147)]; m = A(np.mean(sb, 0).tolist() + [272.]); ex = unit(A(39, -11, 0)); F = frame('z', tuple(ex), tuple(m))
-    FV = F @ T(0, SVO[0], SVO[1]); part('int.solbracket', 'Bracket of the solenoid valves', (box(56, 24, 2.6, (0, -2, 1.3), 4) + box(40, 62, 2.6, (-2, -36, 1.3), 4) + box(76, 2.6, 52, (12, -13 + SVO[0], 25), 3)).xf(F) - [cyl(6.6, 20, (x, y, 265), lab='M6') for x, y in sb], SV, 'steel_zinc', mot='eng', src='M/P', pg=[241]); bolt('FB6x14', [(x, y, 274.6) for x, y in sb], '-z', (7.9, 10.7), SV, 'eng', n='Solenoid bracket bolt', pg=241)
-    for k, (n, t) in enumerate((('vics', 'VICS solenoid valve'), ('prc', 'PRC solenoid valve (fuel pressure regulator control)'), ('x', 'Third solenoid valve (probably exhaust gas recirculation)'))):
-        s = -12 + 24 * k; part(f'ele.sol_{n}', t, [((box(21, 22, 30, (s, -25.4, 18), 3) + box(13, 15, 13, (s, -43, 24), 2)).xf(FV), 'plastic_black'), ((cyl(6.4, 16, (s, -24, 32)) + cyl(6.4, 15, (s, -24, 4), '-z')).xf(FV), 'plastic_black')], SV, mot='eng', src='M/P', pg=[241, 243, 276], note=('Energised below 4900 rpm: vacuum closes the shutter valves.', 'Cuts the vacuum to the fuel pressure regulator for a short time after a hot start.', 'The photos of your car show a second vacuum hose with a damper that ends in this area. Its purpose is not certain; it suggests that your engine has exhaust gas recirculation.')[k])
-    global FV_; FV_ = FV
-
-
-SVO = (-52., 16.)  # valves of the solenoid bracket: offset from its feet (measured)
+    fv = lambda *a: tuple(float(v) for v in L_.e2v(*(F @ A(*a, 1))[:3]))
+    F0 = SVF
+    N_ = {'prc': ('PRC solenoid valve (fuel pressure regulator control)', 'Cuts the vacuum to the fuel pressure regulator for a short time after a hot start. Place, direction and length measured on photos 4, 8 and 14 of your car.'), 'vics': ('VICS solenoid valve', 'Energised below 4900 rpm: vacuum closes the shutter valves. Sits below the PRC valve; its exact place is hidden in the photos.'), 'x': ('Third solenoid valve (probably exhaust gas recirculation)', 'The photos of your car show a second vacuum hose with a damper that ends in this area. Its purpose is not certain; it suggests that your engine has exhaust gas recirculation. Where its second connection leads cannot be seen in any photo, so it is left open here.')}
+    with place(np.linalg.inv(L_.ENGINE)):  # this group is drawn in car coordinates
+        mid, end = A(*fv(4, -8, 1.3)), (F0 @ A(-12.4, 4, -70, 1))[:3]; dr = unit(end - mid); up_ = A(*L_.e2d(0, 0, 1)); foot = (box(56, 24, 2.6, (0, -2, 1.3), 4) - [cyl(6.6, 20, tuple(A(*np.linalg.solve(F, A(x, y, 265, 1)))[:3]), lab='M6') for x, y in sb]).xf(L_.ENGINE @ F)
+        arm = box(24, float(np.linalg.norm(end - mid)) + 12, 2.6, tuple((mid + end) / 2), 3, a=tuple(unit(up_ - dr * float(up_ @ dr))), x=tuple(np.cross(dr, up_)))
+        part('int.solbracket', 'Bracket of the solenoid valves', foot + arm + (box(2.6, 26, 92, (-12.4, 1, -31), 2) - [cyl(12.5, 12, (-12.4, 0, -26 * k), 'x') for k in (1, 2)]).xf(F0), SV, 'steel_zinc', mot='eng', src='P/E', pg=[241])
+        for k, n in enumerate(('prc', 'vics', 'x')):
+            z = -26 * k; nip = cyl(5.6, 24, (-17, 16, 12), '-y') + box(12, 9, 10, (-13, 16.5, 9), 2) + cyl(12.4, 9, (0, 0, 8), c=1.2) + cyl(20, 5, (0, 0, 5), c=1) if k == 0 else cyl(6.4, 21, (-9.5, 0, z), '-x')
+            part(f'ele.sol_{n}', N_[n][0], [((box(20, 17, 19, (0, 0, z), 3) + cyl(20.5, 15, (0, -22, z), 'y', c=1.5) + box(13.5, 18, 13, (0, -29.5, z), 2) + box(5, 12, 12, (-9, 0, z)) if k == 0 else box(20, 17, 19, (0, 0, z), 3) + cyl(20.5, 15, (0, -22, z), 'y', c=1.5) + box(13.5, 18, 13, (0, -29.5, z), 2)).xf(F0), 'plastic_black'), ((nip + cyl(6.4, 15, (0, 8, z), 'y')).xf(F0), 'plastic_black')], SV, mot='eng', src='M/P', pg=[241, 243, 276], note=N_[n][1])
+    bolt('FB6x14', [(x, y, 274.6) for x, y in sb], '-z', (7.9, 10.7), SV, 'eng', n='Solenoid bracket bolt', pg=241)
 
 
 def vac():
     """small vacuum hoses (3.5 x 7.5 mm), engine frame"""
-    q = lambda x, y, z: tuple((FV_ @ A(x, y, z, 1))[:3]); C = lambda p: ce(*p); pt = lambda *a: C(POT + A(*a)); at = lambda *a: C(ACT + A(*a)); own = lambda *a: [tuple(float(v) for v in L_.v2e(*p)) for p in L_.own(*a)]
+    C = lambda p: ce(*p); pt = lambda *a: C(POT + A(*a)); at = lambda *a: C(ACT + A(*a)); own = lambda *a: [tuple(float(v) for v in L_.v2e(*p)) for p in L_.own(*a)]
+    e_ = lambda *p: tuple(float(v) for v in L_.v2e(*p)); q = lambda x, y, z: e_(*(SVF @ A(x, y, z, 1))[:3])  # car -> engine frame; q: frame of the valves
     H = lambda id, n, pts, **k: part(id, n, pipe(route(id, pts, 7.6, **k), 7.6, 6.2, sp=True), SV, 'rubber', mot='eng', src='M/P', pg=[241])
     dn = unit(NE - N1); cj = CV0 + CVD * 11
-    H('vac.1a', 'Vacuum hose, chamber to one-way valve', [C(NE - dn * 9), C(NE + dn * 1), C((-211.6, -76, 378.6)), C(CV0 - CVD * 10 + A(1, -1, 0)), C(CV0 - CVD * 1)], a=2, b=2)
+    H('vac.1a', 'Vacuum hose, chamber to one-way valve', [C(NE - dn * 9), C(NE + dn * 1), C((NE + dn * 4 + CV0 - CVD * 13) / 2), C(CV0 - CVD * 10), C(CV0 - CVD * 1)], a=2, b=2)
     with place(CH): part('vac.check', 'One-way valve', [(cyl(17, 11, tuple(CV0), tuple(CVD), c=1) + cyl(5.8, 11, tuple(CV0 - CVD * 10), tuple(CVD)), 'plastic_green'), (cyl(17, 9, tuple(cj), tuple(CVD), c=1) + cyl(5.8, 12, tuple(cj + CVD * 8), tuple(CVD)), 'plastic_white')], SV, mot='eng', src='P', pg=[241], note='Green side towards the intake chamber, as on photos of your car and of another 1.8.')
-    we = cj + CVD * 9.4; H('vac.1b', 'Vacuum hose, one-way valve to vacuum chamber', [C(we), C(we + CVD * 11), C(we + A(-17, -6, 11)), C((-268, -98, 406)), C((-255, -112, 411)), C((-236, -114, 409)), pt(-9, -6, 20), pt(-1.4, -6, 11), pt(0, -6, 1.5)])
-    H('vac.2', 'Vacuum hose, vacuum chamber to VICS solenoid', [pt(14, -8, -78), pt(14, -8, -96), q(-30, -30, 52), q(-13, -26, 54), q(-12, -24, 33)])
-    H('vac.3', 'Vacuum hose, VICS solenoid to shutter actuator', [q(-12, -24, 3), q(-12, -24, -16), (-224, -206, 262), *own('vac.green', 20, 0, 22)[:4][::-1], at(22, -20, 33), at(16.6, -14.6, 33.9), at(8.6, -7.6, 32.4)], a=2, b=2)
-    a = PCVA; part('eng.pcvhose', 'Crankcase ventilation hose (PCV valve to chamber)', pipe(route('eng.pcvhose', [tuple(PCVP + a * 26), tuple(PCVP + a * 48), *own('eng.pcv', 62, 40, 22), C((-248, -124, 285)), C((-246, -108, 284)), C((-246, -78, 284))], 19, 2, 2), 19, 12.6, sp=True), SI_, 'rubber', mot='eng', src='P', pg=[241, 62], note='Course measured on photos of your car.')
-    ve = [tuple(float(v) for v in L_.v2e(*p)) for p in L_.own('vac.blueA', 26, 6, 24)]
-    H('vac.4', 'Vacuum hose, chamber to PRC solenoid', [C((-153, -47.5, 359)), C((-153, -64, 359)), *ve, (-190, -243, 341), (-193, -239, 331), q(12, -26, 47), q(12, -24, 33)], a=2, b=2)
-    H('vac.5', 'Vacuum hose, PRC solenoid to fuel pressure regulator', [q(12, -24, 3), q(12, -24, -14), (-206, -214, 264), C((-243, -204, 292)), C((-252, -184, 318)), C((-250, -164, 341)), C((-236, -151, 351)), C((-216, -152, 346)), C((-199, -158, 333)), (-187, -159, 337), (-185.2, -158.2, 326)], a=2, b=2)
-    vb = [tuple(float(v) for v in L_.v2e(*p)) for p in L_.own('vac.blueB', 26, 24, 24)]
-    H('vac.6', 'Second vacuum hose of the chamber', [C((-156, -47.5, 341)), C((-156, -64, 341)), *vb, (-196, -128, 336), (-212, -152, 333), (-222, -176, 322), (-216, -204, 330), q(36, -26, 48), q(36, -24, 33)], a=2, b=2)
-    d0, d1_ = A(-193, -125, 336.5), A(-211, -150, 333.5); part('vac.damper', 'Damper in the second vacuum hose', tub(15, 7.8, float(np.linalg.norm(d1_ - d0)), tuple(d0), tuple(unit(d1_ - d0)), c=2), SV, 'plastic_grey', mot='eng', src='P', pg=[241], note='Seen on photos of your car between regulator and vacuum chamber.')
+    we = cj + CVD * 9.4; H('vac.1b', 'Vacuum hose, one-way valve to vacuum chamber', [C(we), C(we + CVD * 10), *own('vac.loop1b', 14, 0, 11), pt(-1.3, -10, 19), pt(1.4, -10, 1.5)], a=2, b=2)
+    H('vac.2', 'Vacuum hose, vacuum chamber to VICS solenoid', [pt(14, -8, -78), pt(14, -8, -96), e_(62, -290, 384), q(4, 40, -26), q(0, 24, -26), q(0, 9.5, -26)], a=2, b=2)
+    H('vac.3', 'Vacuum hose, VICS solenoid to shutter actuator', [q(-11, 0, -26), q(-34, 0, -26), e_(38, -336, 382), e_(6, -314, 382), *own('vac.green', 14, 26, 11)[::-1], at(21.9, -18, 26.4), at(19.6, -7, 26.9)], a=2, b=2)
+    a = PCVA; part('eng.pcvhose', 'Crankcase ventilation hose (PCV valve to chamber)', pipe(route('eng.pcvhose', [tuple(PCVP + a * 23.4), tuple(PCVP + a * 34), *own('eng.pcv', 30, 0, 14), C((-250, -138, 292)), C((-247, -112, 284.5)), C((-246, -78, 284))], 15.2, 2, 2), 15.2, 12.5, sp=True), SI_, 'rubber', mot='eng', src='P', pg=[241, 62], note='Course measured on photos of your car.')
+    kp = PCVP + a * 30.5; part('eng.pcvclamp', 'Spring clamp of the ventilation hose', tub(17.6, 15.25, 10, tuple(kp - a * 5), tuple(a)) + box(6, 8, 6, tuple(kp + A(0, -10.5, 0)), 1), SI_, 'plastic_white', mot='eng', src='P')
+    bl = [(91, -355, 445), (85, -369, 441.8), (78.5, -379, 438), (72.5, -380.5, 433.5), (70.5, -373, 430.5), (72.5, -361, 427.5)]; L_.OWNP.extend(bl)  # end loop: photos 4, 8, 14
+    H('vac.4', 'Vacuum hose, chamber to PRC solenoid', [C((-153, -47.5, 359)), C((-153, -64, 359)), *own('vac.blueA', 26, 26, 24), *[e_(*p) for p in bl], q(-17, -9, 12), q(-17, 5, 12)], a=2, b=2)
+    part('vac.5', 'Vacuum hose, PRC solenoid to fuel pressure regulator', pipe(route('vac.5', [q(0, 9.5, 0), q(0, 25, 0), e_(94, -306, 412), e_(74, -308, 404), e_(58, -313, 408), *own('vac.reg', 0, 0, 10)[::-1][:-1], (-187, -159, 337), (-185.2, -158.2, 326)], 8.6, a=2, b=2), 8.6, 6.2, sp=True), SV, 'rubber', mot='eng', src='M/P', pg=[241])
+    vb = own('vac.blueB', 26, 24, 24)
+    H('vac.6', 'Second vacuum hose of the chamber', [C((-156, -47.5, 341)), C((-156, -64, 341)), *vb, e_(65, -283, 436.5), e_(49, -299, 431), e_(40, -311, 414), e_(48, -334, 378), q(-34, 0, -52), q(-11, 0, -52)], a=2, b=2)
+    d0, d1_ = A(*e_(77, -270.5, 440)), A(*e_(50, -298, 431.5)); part('vac.damper', 'Damper in the second vacuum hose', tub(11, 7.8, float(np.linalg.norm(d1_ - d0)), tuple(d0), tuple(unit(d1_ - d0)), c=2), SV, 'plastic_grey', mot='eng', src='P', pg=[241], note='Seen on photos of your car between regulator and vacuum chamber.')
 
 
 def throttle():
@@ -223,7 +230,7 @@ def throttle():
     part('int.butterfly', 'Throttle valve with shaft and lever', [(cyl(8.8, 146, (x0 - 60, ys, zs), 'x') + cyl(57.6, 2, (x0, ys - 1, z0), (0, .985, .17)), 'brass'), ((lever + gr + hub) - cyl(8.7, 60, (x0 + 50, ys, zs), 'x') - cu, 'steel_zinc'), (tub(24, 9, 1.6, (xq - 4.6, ys, zs), 'x') + hexa(13, 6.4, (xq - 3, ys, zs), 'x', c=.8) - cyl(8.7, 20, (xq - 6, ys, zs), 'x'), 'steel_zinc')], SI_, mot='throttle', src='P', pg=[241], note='The cable pulls the quadrant from below. Outline and place read from photos of your car.')
     sp = U([tor(25.4, 1.7, (x0 + 60.6 + 1.85 * k, ys, zs), 'x') for k in range(7)]) + pipe([(x0 + 60.6, ys - 12.7, zs), (x0 + 60.6, ys - 12.7, zs + 9), (x0 + 60.6, ys - 9, zs + 14)], 1.7) + pipe([(x0 + 71.7, ys + 12.7, zs), (x0 + 71.7, ys + 12.7, zs + 8), (x0 + 77, ys + 12.7, zs + 11)], 1.7); part('int.tbspring', 'Return spring', sp, SI_, 'zinc', mot='eng', src='P')
     bolt('ST8x50', [(x, YT - 18, z) for x, z in TB4[::2]], 'y', None, SI_, 'eng', n='Throttle body stud'); bolt('N8', [(x, y0 + 12, z) for x, z in TB4[::2]], '-y', (19, 25), SI_, 'eng', n='Throttle body nut', pg=241); bolt('FB8x30', [(x, y0 + 12, z) for x, z in TB4[1::2]], '-y', (19, 25), SI_, 'eng', n='Throttle body bolt', pg=241); bolt('FB6x12', (x0 + 58.6, YT + 47.5, z0 + 12.9), '-x', None, SI_, 'eng', n='Screw in the throttle body lug')
-    F = TPSF; part('int.tps', 'Throttle position sensor', [((ext(slot(58, 34)[0], 15) + box(26, 26, 17, (37, 0, 9), 3)).xf(F), 'plastic_black')], SI_, mot='eng', src='P', pg=[241]); bolt('SC4x20', [tuple((F @ A(a, 0, 15, 1))[:3]) for a in (-21, 21)], 'x', (1.6, 2.4), SI_, 'eng', n='Throttle position sensor screw')
+    F = TPSF; part('int.tps', 'Throttle position sensor', [(ext(slot(58, 34)[0], 15).xf(F) + box(16, 20, 36, tuple(F[:3, 3] + A(-14.5, 18.5, 12)), 2.5), 'plastic_black')], SI_, mot='eng', src='P', pg=[241], note='Place of its plug measured on four photos of your car.'); bolt('SC4x20', [tuple((F @ A(a, 0, 15, 1))[:3]) for a in (-21, 21)], 'x', (1.6, 2.4), SI_, 'eng', n='Throttle position sensor screw')
     # idle valve under the throttle body: solenoid forwards, its plug to the left and up
     c = Cast(BAC - A(50, 40, 24), BAC + A(84, 60, 24), 1.3); c.box(70, 58, 26, tuple(BAC + A(0, 0, 3)), 5).cyl(37, 20, tuple(BAC + A(26, 9, -3)), 'x', r=2, k=5).cyl(23, 26, tuple(BACA[0] - BACA[1] * 14), tuple(BACA[1]), r=1, k=4)
     for q in BACN: c.cyl(12, 18, tuple(q - A(0, 14, 0)), 'y', r=1, k=3)
@@ -265,7 +272,7 @@ def rail():
     hz = A(-163, 0, 290); b = pipe([(hz[0], -122, hz[2]), (hz[0], 168, hz[2]), (hz[0] - 4, 200, hz[2] + 22)], 11, 0, 20); pl = []; pg_ = []; ws_ = []
     for y in Y:
         f = frame(-ia, 'x', base(y) + ia * 6); p0 = (f @ A(20, 0, 29, 1))[:3]; dx_, uz = f[:3, 0], f[:3, 2]; pg_.append(box(17, 13, 15, tuple(p0 + dx_ * 2), 2, a=tuple(uz), x=tuple(dx_))); q_ = p0 + dx_ * 1.5 + uz * 7
-        ws_ += [cyl(4.2, 3.4, tuple(q_ + A(0, k * 3.4, 0)), tuple(uz)) for k in (-1, 1)]; pl.append(pipe([tuple(q_ - uz * .5), tuple(q_ + uz * 9 + A(-1, 2, 0)), (q_[0] - 8, y + 7, zr + 22), (rl[0] + 2, y + 11, zr + 32), (rl[0] - 11, y + 17, zr + 28), (rl[0] - 19, y + 22, zr + 4), (hz[0] - 2, y + 23, hz[2] + 5)], 5.8, sp=True))
+        ws_ += [cyl(4.2, 3.4, tuple(q_ + A(0, k * 3.4, 0)), tuple(uz)) for k in (-1, 1)]; pl.append(pipe([tuple(q_ - uz * .5), tuple(q_ + uz * 9 + A(-1, 2, 0)), *([(q_[0] - 13, y + 6, zr + 12), (-147, -132, zr + 21), (-166, -130, zr + 21), (-180, -128.7, zr + 11), (-182, -128.7, zr - 7), (-173, -125, 300), (hz[0] - 1, -118, hz[2] + 3)] if y < -100 else [(q_[0] - 8, y + 7, zr + 22 - 6 * (y > 100)), (rl[0] + 2, y + 11, zr + 32 - 9 * (y > 100)), (rl[0] - 11, y + 17, zr + 28 - 6 * (y > 100)), (rl[0] - 19, y + 22, zr + 4), (hz[0] - 2, y + 23, hz[2] + 5)])], 5.8, sp=True))  # the first one passes between the pressure regulator and its hose
     part('ele.injharness', 'Injector wiring', [(b + U(pl), 'rubber'), (U(pg_), 'plastic_black'), (U(ws_), 'plastic_white')], SF, mot='eng', src='P', pg=[254], note='Unplug the four injector plugs before removing the rail.')
 
 

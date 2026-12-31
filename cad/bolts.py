@@ -7,7 +7,7 @@
 bolts.py --drill   finds every place where a shank or a head goes into a part and writes the holes and spot faces to reference/drills.json;
                    trim.py cuts them into the parts. Run it after bolts or brackets were moved (after weld.py)."""
 import sys, re, json, time, numpy as np, manifold3d as m3, asm, fasteners, trim
-from concurrent.futures import ProcessPoolExecutor
+from pool import ProcessPoolExecutor
 P, B, MC = [], [], {}
 SKIP = ('.hose', '.pipe', 'rackpipe', '.wire', 'cable', '.lead', '.line_', '.belt', 'timingbelt', 'fuel.filler', '.breather', 'heater', '.duct', 'cool.thermostat', 'whl.')  # never drilled: these have to be moved
 

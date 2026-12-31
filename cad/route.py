@@ -5,7 +5,7 @@ import sys, os, json, time, glob, hashlib, numpy as np, numba as nb
 from scipy import ndimage as ni; from scipy.spatial import cKDTree; from scipy.linalg import lu_factor, lu_solve
 from multiprocessing import shared_memory as shm; from concurrent.futures import ProcessPoolExecutor
 import asm, core
-OUT = os.path.join(asm.H, '..', 'reference', 'routes.json'); CLR = 2.5  # wanted clearance (mm)
+OUT = os.path.join(asm.H, '..', 'reference', 'routes.json'); CLR, LIM = 2.5, 3.5  # wanted clearance, largest shift of a measured stretch (mm)
 REG = [((-470., -770., -190.), (760., 770., 640.), 4.), ((-3560., -760., -170.), (-440., 760., 640.), 6.)]
 
 
@@ -122,7 +122,7 @@ def main(only):
         w = np.clip(np.minimum((s - f0 - 2) / (r['D'] * .5 + 5), (L_ - f1 - s - 2) / (r['D'] * .5 + 5)), 0, 1) if fresh else (np.minimum(s, L_ - s) > r['D']) * 1.; q = dict(id=i, r=r, F=F, P=P, fix=fix, w=w, R=r['D'] / 2, lr=i in lrs, fresh=fresh, step=step, ends=(f0, f1, L_))
         if fresh:  # elastic rod: bending + a little tension + weak hold on the drawn path
             D2 = np.zeros((n - 2, n)); D2[np.arange(n - 2), np.arange(n - 2)] = 1; D2[np.arange(n - 2), np.arange(n - 2) + 1] = -2; D2[np.arange(n - 2), np.arange(n - 2) + 2] = 1; D1 = np.zeros((n - 1, n)); D1[np.arange(n - 1), np.arange(n - 1)] = -1; D1[np.arange(n - 1), np.arange(n - 1) + 1] = 1
-            kb = (r['D'] / step) ** 2 * 1.2 + 2.; hd = np.full(n, 4e-3 if r['D'] < 10 else 3e-4); ow = np.array(r.get('own') or [0] * (k0 + 1), bool); hd[ow[np.clip(np.floor(tt).astype(int), 0, k0)] & ow[np.clip(np.ceil(tt).astype(int), 0, k0)]] = .06; K = kb * D2.T @ D2 + .012 * D1.T @ D1 + np.diag(hd); fr = ~fix; q.update(K=K, K0=hd[:, None] * P, fr=fr, lu=lu_factor(K[np.ix_(fr, fr)] + .05 * np.eye(fr.sum())) if fr.any() else None)
+            kb = (r['D'] / step) ** 2 * 1.2 + 2.; hd = np.full(n, 4e-3 if r['D'] < 10 else 3e-4); ow = np.array(r.get('own') or [0] * (k0 + 1), bool); om = ow[np.clip(np.floor(tt).astype(int), 0, k0)] & ow[np.clip(np.ceil(tt).astype(int), 0, k0)]; hd[om] = .06; q['om'], q['P0'] = om & ~fix, P.copy(); K = kb * D2.T @ D2 + .012 * D1.T @ D1 + np.diag(hd); fr = ~fix; q.update(K=K, K0=hd[:, None] * P, fr=fr, lu=lu_factor(K[np.ix_(fr, fr)] + .05 * np.eye(fr.sum())) if fr.any() else None)
         I.append(q)
     own = np.concatenate([np.full(len(q['P']), k) for k, q in enumerate(I)]); Ra = np.concatenate([np.full(len(q['P']), q['R']) for q in I]); fx = np.concatenate([q['fix'] for q in I]); W = np.concatenate([q['w'] for q in I]); of = np.r_[0, np.cumsum([len(q['P']) for q in I])]; P = np.vstack([q['P'] for q in I]); lrm = np.concatenate([np.full(len(q['P']), q['lr']) for q in I]); lam = np.zeros(len(P)); KS = np.concatenate([np.full(len(q['P']), ((q['r']['D'] / q['step']) ** 2 * 1.2 + 2.) / 3.) for q in I]); M_ = np.array([1, -1, 1.])
     def field(P):
@@ -136,7 +136,9 @@ def main(only):
         tr = cKDTree(P); pr = tr.query_pairs(32., output_type='ndarray'); pr = pr[own[pr[:, 0]] != own[pr[:, 1]]]; d = P[pr[:, 0]] - P[pr[:, 1]]; l = np.linalg.norm(d, axis=1); need = Ra[pr[:, 0]] + Ra[pr[:, 1]] + 2.; k = l < need; pr, d, l, need = pr[k], d[k], l[k], need[k]; push = d / np.maximum(l, .3)[:, None] * ((need - l) * .15)[:, None]; np.add.at(f, pr[:, 0], push * KS[pr[:, 0]][:, None]); np.add.at(f, pr[:, 1], -push * KS[pr[:, 1]][:, None])
         for k, q in enumerate(I):
             if not q['fresh'] or q['lu'] is None: continue
-            s_ = slice(of[k], of[k + 1]); p = P[s_]; r_ = (f[s_] + al * (q['K0'] - q['K'] @ p))[q['fr']]; dp = lu_solve(q['lu'], r_); m = np.abs(dp).max(); dp *= min(1., 5. / max(m, 1e-9)) * .7; p[q['fr']] += dp; P[s_] = p
+            s_ = slice(of[k], of[k + 1]); p = P[s_]; r_ = (f[s_] + al * (q['K0'] - q['K'] @ p))[q['fr']]; dp = lu_solve(q['lu'], r_); m = np.abs(dp).max(); dp *= min(1., 5. / max(m, 1e-9)) * .7; p[q['fr']] += dp
+            if q['om'].any(): e = p - q['P0']; l_ = np.linalg.norm(e, axis=1); o_ = q['om'] & (l_ > LIM); p[o_] = q['P0'][o_] + e[o_] * (LIM / l_[o_])[:, None]  # measured on the photos: may only give way by the accuracy of the measurement
+            P[s_] = p
     bad = []; res = []
     for k, q in enumerate(I):  # store: end points as drawn, evenly spaced points in between
         p = P[of[k]:of[k + 1]]; r = q['r']; i = q['id']; f0, f1, L_ = q['ends']; s_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
