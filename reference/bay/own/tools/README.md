@@ -13,4 +13,10 @@ Source: 14 photos of the owner's engine bay. They are private (number plate, VIN
 | `expo.py` | Writes `../lines.json`, which `cad/layout.py` reads |
 | `view.py`, `ovl.py`, `pj.py` | Model seen through the cameras of the photos, lines and points drawn into the photos |
 | `near.py`, `real.py`, `hit.py` | What a hose touches, where a straight line meets the parts |
+| `tube.py`, `poly.py` | Best method: a tube with free course and thickness (or a bent steel pipe with straight pieces) fitted to both of its edges in all photos at once |
+| `zoom.py`, `sec.py`, `unroll.py`, `rect.py`, `rect2.py` | Strongly enlarged crop with ruler; section through the model; a pipe or a patch of the firewall unrolled from a photo |
+| `thick.py` | Thickness of every visible hose, pipe or lead measured in the photos and compared with the model |
+| `free.py`, `lineends.py` | Planned course against all parts with its tightest bend; every end of every line must sit in a plug, node or fitting |
+| `vis.py`, `v14.sh` | Final test: only the visible stretches of all lines drawn over the photos, each one has to lie on something real |
+| `rq.sh`, `look.sh`, `final.sh`, `chk2.sh` | Routes single lines, lists contacts, runs seats, bolt holes and all checks |
 | `kinpose.py` | Runs `viewer/src/kin.js` in a browser and writes the moving positions for `cad/poses.py` |
