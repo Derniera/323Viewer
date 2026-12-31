@@ -5,7 +5,7 @@ The outer skin was measured from photographs, because no body drawing of the 323
 * **First car** (v2.0): six photos (front, rear, four corners) solved together: camera positions, lens and about 45 panel lines, with the
   left/right symmetry of the body and the 2605 mm wheelbase as scale.
   Wikimedia Commons, "1995-1996 Mazda 323 (BH) 1.6 Interplay Sedan (10-04-2018) 01-06" (same body shell as the BA sedan, right-hand drive).
-* **Owner's car** (v2.2): seven photos of the front and one of the rear, solved together with the first six. The photos are private and not stored
+* **The modelled car** (v2.2): seven photos of the front and one of the rear, solved together with the first six. The photos are not stored
   here, only numbers read from them.
 * Rulers besides the wheelbase: the 14 inch rims (three views) and the 520 mm number plates, front and rear. They check each other: with the rims
   as the only ruler the front plate holder comes out at 523 mm; with the plates as the only ruler the rim comes out at 387 mm (nominal 389.4).

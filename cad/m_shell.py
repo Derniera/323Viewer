@@ -8,7 +8,7 @@ from shellgeo import WIPER, glass_at, wiper_shaft
 FRO, DOO, SID, REA, GLA, LAM, TRI, STR = ['Outer body/' + x for x in ('Front end', 'Doors', 'Roof and sides', 'Rear end', 'Glass', 'Lamps', 'Trim and mirrors', 'Bumper beams and liners')]
 SHAPE = 'Shape measured from six photographs of the same body, about ±3 mm on panel lines and ±8 mm on free surfaces.'
 P_ = dict(src='P', note=SHAPE)
-OWN = dict(src='P', note='Measured in 3D on seven photos of your own car: edges about ±3 mm, free surfaces ±5 mm.')
+OWN = dict(src='P', note='Measured in 3D on seven photos of the car: edges about ±3 mm, free surfaces ±5 mm.')
 
 
 class Flat:
@@ -115,7 +115,7 @@ def build():
     bu = panel(q['bump_r'], gap=2.2, r=6., hem=14., t=2.8, half=True) - [cyl(608, 226, (-2605, s * 594, 50), 'y' if s > 0 else '-y') & under_skin(3.1) for s in (-1, 1)]  # room for the tyre: only the folded edge is trimmed, never the visible skin
     bu = bu - ext(rrect(156, 140, 36, -340, 46)[0], 200, (-3620, 0, 0), 'x', x='y')  # cut-out for the tail pipe
     zb = [(-3700, 153), (-3522, 153), (-3514, 150), (-3495, 148), (-3464, 143), (-3432, 139), (-3404, 137), (-3358, 136), (-3264, 126), (-3178, 109), (-3092, 93), (-2989, 81), (-2800, 60)]; under = lambda d: ext(np.array([(x, z + d) for x, z in zb] + [(-2800, -200), (-3700, -200)]), 1900, (0, 950, 0), '-y', x='x')
-    part('shl.bumper_r', 'Rear bumper with black lower part', [(bu - under(.5), BP), (bu & under(-.7), 'plastic_black')], REA, BP, src='P', note='Shape from two cars; the edge between paint and black measured on the owner\'s photo.')
+    part('shl.bumper_r', 'Rear bumper with black lower part', [(bu - under(.5), BP), (bu & under(-.7), 'plastic_black')], REA, BP, src='P', note='Shape from two cars; the edge between paint and black measured on a photo of the car.')
     c = dict(q=q, J=J, W=W, pt=pt, pb=pb, pr=pr, tgl=tgl, rec=rec); lamps(c); foglamps(); grille(c); lowgrille(); plate_front(); glazing(c); trim(c)
 
 
@@ -145,7 +145,7 @@ def onskin(p, up=(0, 0, 1)):
     """frame on the skin: z outwards, y up"""
     K = skin(); p = K.on(np.array([p], float)); n = K.nor(p)[0]; x = unit(np.cross(up, n)); return np.c_[np.r_[x, 0], np.r_[np.cross(n, x), 0], np.r_[n, 0], np.r_[p[0], 1]]
 def emblem(w, h, F):
-    """the oval badge with the flame used from 1993 to 1997: ring wider at the sides and below, drop-shaped flame with a round hole (traced on the owner's car)"""
+    """the oval badge with the flame used from 1993 to 1997: ring wider at the sides and below, drop-shaped flame with a round hole (traced on the car)"""
     k, m = w / 72., h / 58.; t = np.linspace(0, 2 * pi, 72, endpoint=False); el = lambda a, b, y=0.: [(a * math.cos(x), b * math.sin(x) + y) for x in t]; c = Cast((-w / 2 - 1, -h / 2 - 1, -3), (w / 2 + 1, h / 2 + 1, 7), .55)
     c.ext(el(w / 2, h / 2), 9, (0, 0, -3), r=2.2); c.ext(el(28.4 * k, 20.6 * m, 3.7 * m), 12, (0, 0, .4), r=.4, k=1.4, sub=True)
     fl = [(0, 25.5), (3.2, 22.4), (9, 18.6), (14.6, 13), (18.6, 7), (20.4, 2.4), (19, -2), (14, -8), (9.2, -13.6), (6.4, -18.6), (6.6, -22)]; fl = [(x * k, y * m) for x, y in fl]; fl += [(-x, y) for x, y in fl[:0:-1]]; c.ext(fl[::-1], 8.2, (0, 0, -3), r=1.7, k=1.2); c.cyl(19.6 * k, 12, (0, 9.4 * m, .6), r=.3, k=1.2, sub=True); return S(c.mesh(tol=.04).m.refine_to_length(2.4)).xf(F)  # short edges keep the flat faces clean
@@ -180,11 +180,11 @@ def lamps(c):
         a = unit(m - ct); B = [(lens, mat), (ref, 'steel_chrome'), (hs, 'plastic_natural')]; part(f'shl.{id}', nm + ', {S}', B, LAM, lr=True, src='P', note=SHAPE + ' Housing depth estimated.', pg=791)
         if bulb: part('shl.bulb_h4', 'Headlamp bulb H4 60/55 W, {S}', [(rev([(0, -9), (21, -9), (21, -6), (11, -6), (11, 6), (0, 6)], tuple(ct + a * 1), tuple(a)), 'steel_zinc'), (rev([(0, 6), (8.4, 6), (8.4, 50), (6, 55), (0, 56)], tuple(ct + a * 1), tuple(a)), 'glass_clear'), (cyl(2.2, 24, tuple(ct + a * 18), tuple(a)), 'steel_chrome'), (box(26, 26, 17, tuple(ct - a * 17), a=tuple(a)), BL)], LAM, lr=True, src='M', pg=791); part('shl.lampboot', 'Headlamp rubber cover, {S}', rev([(20, -26), (24, -26), (30, -20), (r + 6, -9), (r + 6, 0), (r + 3, 0), (r + 3, -6), (22, -17), (20, -19)], tuple(ct - a * 3.2), tuple(a)), LAM, 'rubber', lr=True, src='E')
         else: part('shl.bulb_pos', 'Corner lamp bulb 5 W, {S}', [(cyl(17, 16, tuple(ct - a * 12), tuple(a)), 'plastic_grey'), (rev([(0, 0), (4.6, 0), (4.6, 17), (3, 20), (0, 21)], tuple(ct + a * 4), tuple(a)), 'glass_clear')], LAM, lr=True, src='E')
-    # upper side of the headlamp housing with the arm to the front panel: light plastic, rear edge and bolt measured on photos of the owner's car
+    # upper side of the headlamp housing with the arm to the front panel: light plastic, rear edge and bolt measured on photos of the car
     tp = np.asarray(q['lamptop']); tp = tp[np.argsort(tp[:, 1])]; ys = np.linspace(max(tp[0][1] + 6, 330.), min(tp[-1][1] - 8, 716.), 40); f3 = np.stack([np.interp(ys, tp[:, 1], tp[:, k]) for k in range(3)], 1) - A(13, 0, 9); rr_ = A((330, 548, 380), (400, 519, 369), (457, 502, 364), (543, 457.5, 359), (565, 456, 359), (650, 453, 357), (716, 462, 359)); r3 = np.stack([np.interp(ys, rr_[:, 0], rr_[:, 1]), ys, np.interp(ys, rr_[:, 0], rr_[:, 2])], 1)
     tq = np.linspace(0, 1, 7)[:, None]; G = [f3 + (r3 - f3) * t for t in tq]; rg = [np.vstack([np.array([g[i] for g in G]), np.array([g[i] - A(0, 0, 2.6) for g in G])[::-1]]) for i in range(len(ys))]; tc = S(rings(rg)); PB = A(389.8, 586.7, 432.6)
     arm = sheet([(464, 356.6), (453, 368, 9), (434, 412, 12), (420, 430.8, 9), (376, 430.8)], 30, 3, 6, a='-y', x='x', p=(0, 587, 0)) + U([sheet([(464, 360), (456, 372, 9), (438, 415, 12), (425, 433, 6)], 2.4, 7, 6, a='-y', x='x', p=(0, 587 + k * 12, 0)) for k in (-1, 1)]) - cyl(6.8, 40, tuple(PB - A(0, 0, 20)))
-    part('shl.lamptop', 'Headlamp housing, upper side with arm, {S}', main_part(tc + arm, .02), LAM, 'plastic_natural', lr=True, src='P', note='Rear edge and bolt measured on photos of your car.', pg=791); bolt('FB6x16', tuple(PB + A(0, 0, .1)), '-z', (7.9, 10.7), LAM, lr=True, n='Headlamp arm bolt', pg=791)
+    part('shl.lamptop', 'Headlamp housing, upper side with arm, {S}', main_part(tc + arm, .02), LAM, 'plastic_natural', lr=True, src='P', note='Rear edge and bolt measured on photos of the car.', pg=791); bolt('FB6x16', tuple(PB + A(0, 0, .1)), '-z', (7.9, 10.7), LAM, lr=True, n='Headlamp arm bolt', pg=791)
     # indicators in the bumper: bulb chamber in the inner third, flat reflector behind the rest
     il = indicator_()[3]; Fi = Flat(il); gi = Fi.poly(il); x0, y0, x1, y1 = gi.bounds; sg = 1 if Fi.u[1] > 0 else -1; xi = x0 if sg > 0 else x1; xs = xi + sg * .37 * (x1 - x0); g7 = gi.buffer(-4.); inn = g7 & sbox(min(xi, xs) - 5, y0, max(xi, xs), y1).buffer(0); rest = g7 & sbox(min(xs, x0 + x1 - xi) + (2.5 if sg > 0 else -5), y0, max(xs, x0 + x1 - xi) + (5 if sg > 0 else -2.5), y1)
     inl = Fi.lift(big(inn)); ni = K.nor(K.on(inl.mean(0)[None]))[0]; ci = inl.mean(0) - ni * 38; inl = inl - ni * 7; lens, rim, pl = indicator_lens()
@@ -203,7 +203,7 @@ def lamps(c):
 
 
 def grille(c):
-    """radiator grille of the 1994-96 front: one thin and four wide bars with a groove.  Heights of the bars, ribs and emblem solved from the owner's photos"""
+    """radiator grille of the 1994-96 front: one thin and four wide bars with a groove.  Heights of the bars, ribs and emblem solved from photos of the car"""
     K = skin(); L = K.L; gl, hf = c['q']['gopen']; hf = hf if abs(hf[0][1]) < abs(hf[-1][1]) else hf[::-1]; ys = np.linspace(0, 372, 40); B = []
     op = np.vstack([np.c_[gl[:, 1], gl[:, 2]], np.c_[hf[::-1, 1], hf[::-1, 2] - 5]]); op = Polygon(np.vstack([op, op[::-1] * [-1, 1]])).buffer(0); rim_ = ext(np.array(big(op.buffer(1.52)).simplify(.02).exterior.coords)[:-1], 400, (400, 0, 0), 'x', x='y'); op = big(op.buffer(-1.6)).simplify(.03); clip = ext(np.array(op.exterior.coords)[:-1], 400, (400, 0, 0), 'x', x='y')
     wide = [(-1.6, -3.9), (0, -3.2), (.5, -2.2), (.5, -1.), (-.6, 0), (.5, 1.), (.5, 2.2), (0, 3.2), (-1.8, 4.1), (-25, 8.6), (-26.4, 7.6), (-25.4, 6.4), (-4.2, 1.9), (-3.6, -3.5)]; thin = [(-1.2, -1.9), (0, -1.1), (.2, 0), (0, 1.1), (-1.4, 2.), (-22, 5.6), (-23, 4.7), (-22, 3.6), (-3.4, .2), (-3., -1.7)]
@@ -244,7 +244,7 @@ def foglamps():
     glass = L_(lay(-3, 1), lay(1.6, 1), lay(3.6, .972), lay(5, .90), lay(6, .70), lay(6.5, .36), lay(6.6, .1)) - L_(lay(-6, 1, q=2.8), lay(-.6, 1, q=2.8), lay(1.4, .96, q=2.8), lay(2.7, .87, q=2.8), lay(3.5, .66, q=2.8), lay(3.9, .33, q=2.8), lay(4., .1))
     hs = L_(lay(-3.4, 1.015), lay(-24, .985), lay(-42, .80, 2 / 4), lay(-56, .52, 2 / 2.6), lay(-60, .44, 1.)) - L_(lay(-1, .985), lay(-24, .955), lay(-41, .77, 2 / 4), lay(-54, .49, 2 / 2.6), lay(-70, .2, 1.)); ref = L_(lay(-4, .955), lay(-24, .92), lay(-40, .70, 2 / 4), lay(-50, .40, 2 / 2.6), lay(-52, .24, 1.)) - L_(lay(-3, .935), lay(-24, .90), lay(-39, .68, 2 / 4), lay(-48.6, .38, 2 / 2.6), lay(-60, .10, 1.))
     br = ext([rrect(2 * w + 16.7, 2 * h + 21.2, 21.6, 2.75, -2.), rrect(2 * w * .995, 2 * h * .995, 20)], 2.4, (0, 0, -18.)); br = br + ext([rrect(2 * w * 1.0 + 12, 2 * h + 12, 24), rrect(2 * w * .995, 2 * h * .995, 20)], 6, (0, 0, -22.))
-    part('shl.foglamp', 'Front fog lamp, {S}', [(glass.xf(F), 'lens_flute'), (ref.xf(F), 'steel_chrome'), (hs.xf(F) + br.xf(F), 'plastic_black')], LAM, lr=True, src='P', note='Glass 153 x 90 mm, measured on photos of your car (about ±3 mm). Housing, bulb and bracket are estimated.')
+    part('shl.foglamp', 'Front fog lamp, {S}', [(glass.xf(F), 'lens_flute'), (ref.xf(F), 'steel_chrome'), (hs.xf(F) + br.xf(F), 'plastic_black')], LAM, lr=True, src='P', note='Glass 153 x 90 mm, measured on photos of the car (about ±3 mm). Housing, bulb and bracket are estimated.')
     part('shl.bulb_fog', 'Fog lamp bulb and rubber cover, {S}', [(cyl(9.5, 24, (0, 0, -46)).xf(F), 'glass_clear'), ((cyl(17, 15, (0, 0, -61)) + cyl(40, 1.2, (0, 0, -61.2))).xf(F), 'steel_zinc'), (rev([(0, -78.4), (12, -78.4), (16, -74.4), (22, -66.4), (34, -63), (34, -60.4), (31, -60.4), (31, -61.4), (20, -64.4), (14, -72.4), (0, -74.4)]).xf(F), 'rubber')], LAM, lr=True, src='E')
 
 
@@ -284,7 +284,7 @@ def trim(c):
             y_ = np.linspace(102, 264, 9); lo = np.array([glass_at(a_, 20, 17.6) for a_ in y_]); hi = np.array([glass_at(a_ + e_, 70, 17.6) for a_, e_ in zip(y_, np.linspace(7, -7, 9))]); t_ = A(.9, 0, 1.3); bod.append((lofted_y([np.array([l, h_, h_ + t_, l + t_]) for l, h_ in zip(lo, hi)]), 'plastic_black'))
         part(f'shl.wiper_{n}', f'Wiper arm and blade, {n} side', bod, TRI, **OWN); bolt('N8b', tuple(ps), tuple(wd), (16, 19), TRI, n='Wiper arm nut', pg=821)
         part(f'shl.wipershaft_{n}', f'Wiper shaft and bearing, {n} side', [(cyl(8, 102, tuple(ps - wd * 6), tuple(wd)), 'steel'), (tub(20, 8.4, 66, tuple(ps + wd * 18), tuple(wd)) + tub(40, 8.4, 3, tuple(ps + wd * 43), tuple(wd)), 'alu_cast')], TRI, mot='body', src='E', pg=[705])
-    # mud flaps (outline of the visible part from the owner's photos)
+    # mud flaps (outline of the visible part from photos of the car)
     part('shl.mudflap_f', 'Front mud flap, {S}', ext(prof([(688, 62), (828, 62, 8), (833, 0), (830, -108, 16), (736, -128, 14), (700, -70, 20)])[0], 4., (-358, 0, 0), '-x', x='y'), TRI, BL, lr=True, **OWN)
     part('shl.mudflap_r', 'Rear mud flap, {S}', ext(prof([(648, 58), (752, 76), (793, 76, 4), (800, 40), (799, -70, 14), (655, -96, 14)])[0], 4., (-2922, 0, 0), '-x', x='y'), TRI, BL, lr=True, **OWN)
 

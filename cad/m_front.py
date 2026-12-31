@@ -78,7 +78,7 @@ def wheel():
 
 
 def alloy(h=1.5):
-    """7-spoke alloy wheel 14 x 5 1/2 ET45 of the owner's car: face drawn from a photo straightened by the known rim circle; same local axes as wheel()"""
+    """7-spoke alloy wheel 14 x 5 1/2 ET45 of the car: face drawn from a photo straightened by the known rim circle; same local axes as wheel()"""
     from skimage.measure import marching_cubes
     B, R0, t = 139.7, 355.6 / 2, 4.; e = B / 2; pts = [(R0 + 17.3, -e - 9), (R0 + 17.3, -e - 1.5), (R0 + 6, -e), (R0 - 1, -e + 6), (R0 - 1, -e + 22), (R0 - 14, -e + 40), (R0 - 14, e - 52), (R0 - 1, e - 24), (R0 - 1, e - 6), (R0 + 6, e), (R0 + 17.3, e + 1.5), (R0 + 17.3, e + 9)]
     P = fillet_path([(x, y, 0) for x, y in pts], 6)[:, :2]; dd = np.gradient(P, axis=0); n = np.c_[-dd[:, 1], dd[:, 0]] / np.hypot(*dd.T)[:, None]; I = P + n * t; rim = rev([tuple(q) for q in np.vstack([P, I[::-1]])], log=False)
@@ -227,7 +227,7 @@ def drive_shafts():
 
 
 def wheels():
-    (w, cap, valve), t = alloy(), tyre(); P = dict(lr=False, pg=[613]); N_ = "7-spoke alloy wheel, 4 x 100, drawn from photos of your car. Width and offset are assumed to be those of the steel wheel (5.5J ET45); the real numbers are cast on the inside. Tighten nuts 89-127 Nm."
+    (w, cap, valve), t = alloy(), tyre(); P = dict(lr=False, pg=[613]); N_ = "7-spoke alloy wheel, 4 x 100, drawn from photos of the car. Width and offset are assumed to be those of the steel wheel (5.5J ET45); the real numbers are cast on the inside. Tighten nuts 89-127 Nm."
     for s, sg in (('L', 1), ('R', -1)):
         for a, x, m, n in (('F', 0., f'F{s}.wh', 'front'), ('R', -L.WB, f'R{s}.wh', 'rear')):
             F = frame((0, sg, 0), 'z', (x, sg * L.HT, 0)); nm = 'left' if sg > 0 else 'right'; part(f'whl.rim.{a}{s}', f'Alloy wheel 14 in, {n} {nm}', [(w, 'paint_silver'), (cap, 'paint_silver'), (valve, 'rubber')], SWh, at=F, mot=m, src='P', dims=['et', 'pcd'], note=N_, **P); part(f'whl.tyre.{a}{s}', f'Tyre 185/65 R14, {n} {nm}', t, SWh, 'rubber_tyre', at=F, mot=m, src='M', note='Pressure 220 kPa (2.2 bar) per manual; check the label on your car.', **P)

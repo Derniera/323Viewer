@@ -161,7 +161,7 @@ def _even(P, closed, h=6.):
     return np.vstack(o)
 
 
-WIPER = dict(driver=(471., [(471, 30, -7), (400, 33, 3), (250, 45, 13), (60, 73, 15)], [(-160, 32), (60, 73), (285, 60)]), passenger=(15., [(15, 30, -7), (-70, 21, 0), (-190, 17, 5), (-330, 42, 12), (-486, 91, 15)], [(-655, 56), (-486, 91), (-292, 24)]))  # solved from three photos of the owner's (left-hand-drive) car: y of the shaft; arm: y, distance up the glass, height above it; blade: y, distance up the glass
+WIPER = dict(driver=(471., [(471, 30, -7), (400, 33, 3), (250, 45, 13), (60, 73, 15)], [(-160, 32), (60, 73), (285, 60)]), passenger=(15., [(15, 30, -7), (-70, 21, 0), (-190, 17, 5), (-330, 42, 12), (-486, 91, 15)], [(-655, 56), (-486, 91), (-292, 24)]))  # solved from three photos of the (left-hand-drive) car: y of the shaft; arm: y, distance up the glass, height above it; blade: y, distance up the glass
 def glass_at(y, u, h):
     """point on the windscreen: y, distance u above the edge of the bonnet gap, height h over the surface"""
     K = skin(); c = K.L['cowl']; c = c[np.argsort(c[:, 1])]; f = lambda i: np.interp(abs(y), c[:, 1], c[:, i]); X = K.on(np.array([[f(0) - u * .86, abs(y), f(2) + u * .5]])); return (X + K.nor(X) * h)[0] * (1, 1 if y >= 0 else -1, 1)

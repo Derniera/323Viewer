@@ -1,5 +1,5 @@
 """vis.py out.jpg photo x0 y0 x1 y1 scale [prefix ...] : over the photo only those stretches of the model's hoses and looms that the camera would see in the model.
-Every thick line must lie on a real hose; if it does not, the course is wrong.  Accessories that only the car has (strut brace, others) may hide lines."""
+Every thick line must lie on a real hose; if it does not, the course is wrong.  Accessories that only the car has may hide lines."""
 import sys, json, colorsys, pickle; W='/tmp/claude-1000/s/059416708637/scratchpad/bay/'; sys.path.insert(0,W); from circ import *; import geo
 from fr import C as CAM; from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh; from PIL import Image, ImageDraw, ImageFont
 out,ph,x0,y0,x1,y1,k=sys.argv[1],f'p{int(sys.argv[2]):02d}',*map(int,sys.argv[3:7]),float(sys.argv[7]); pre=tuple(sys.argv[8:]) or ('',)

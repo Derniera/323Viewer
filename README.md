@@ -1,6 +1,25 @@
-# Mazda 323 S 1.8 16V (BA sedan, BP-ZE, 84 kW), 3D model
+# Mazda 323 BA 1.8 16V in 3D
 
-**Open `viewer/index.html`** with a double click (Firefox, Chrome or Edge). It works offline. Keep the folder complete.
+An interactive 3D model of the mechanical side of a 1996 Mazda 323 S sedan (BA) with the 1.8 16V engine (BP-ZE, 84 kW): 1103 parts, 875 bolts with thread, spanner size and torque, and 32 step-by-step repair guides. Use it to see how something is fixed before you take it apart, to plan a repair, or to design a new part.
+
+![Engine bay of the model in the viewer](pictures/viewer.jpg)
+
+## Open it
+
+- **[In the browser](https://derniera.github.io/323Viewer/)**, on a PC, tablet or phone. Nothing to install, it loads about 18 MB.
+- **As a file:** download [`Mazda323.html`](Mazda323.html) with the download button on its page and open it in a browser. This works without internet, on a PC and on Android (open it with Chrome). An iPhone only shows a preview of a downloaded file, so use the link there.
+
+It should run on iPhones from iOS 15, on Android phones from about 2017 and in any current browser on a PC.
+
+## Which car it is
+
+The model follows one real car, left-hand drive and built for Europe: 1.8 16V with the VICS intake, 5-speed manual gearbox, rear drum brakes, ABS, air conditioning, the 1994-96 front with fog lamps, 7-spoke alloy wheels. In the USA the same car was sold as the Protegé.
+
+Other versions differ, so take care with these:
+
+- **323 F:** longer front, so the engine bay is a different one.
+- **Smaller engines:** another engine and another intake. Many photos on the web labelled 1.8 show the 1.5.
+- **Rear disc brakes, no ABS or right-hand drive:** other brake parts, pipes and pedals.
 
 ## What you can do in it
 
@@ -8,10 +27,10 @@
 |---|---|
 | Views at the top | Whole car, engine bay, chassis, engine, internals, gearbox, axles, exhaust, cooling, underbody |
 | Outer body, Frame | Solid, see-through or off. `Open` moves bonnet, boot, doors and fuel lid. Paint colours are at the top |
-| Light | `bright`: always the same light, moving or not, and it reaches into hidden places. `studio`: works out soft shadows when you stop, for a nicer picture. Your choice is remembered |
-| Click a part | Name, size, weight, the bolts on it with thread, spanner and torque, manual page, notes field |
+| Light | `bright`: always the same light, moving or not, and it reaches into hidden places. `studio`: works out soft shadows when you stop, for a nicer picture |
+| Click a part | Name, size, weight, the bolts on it with thread, spanner and torque, page in the service manual, a field for your notes |
 | Parts / Bolts | Search all parts, search all bolts, colour bolts by spanner size |
-| Repairs | 32 step-by-step guides, based on your service manual |
+| Repairs | 32 step-by-step guides, based on the Mazda service manual |
 | Explode, Section | Pull the car apart, or cut through it in three directions |
 | Measure | Click two holes, edges or faces. Holes snap to their centre and show the diameter |
 | Drive | Run the engine slowly, open the intake shutters, select gears, press the clutch, steer, compress the suspension |
@@ -19,9 +38,11 @@
 
 Keys: `F` fit, `I` isolate, `X` see through the rest, `H` hide, `M` measure, `L` light, `Space` run or stop, `Esc` back.
 
-## On the phone
+![The engine pulled apart](pictures/exploded.jpg)
 
-The same model with all its details, but another interface: the car fills the screen, and everything else comes up from the bottom edge (from the right when the phone lies on its side). It appears by itself on a small touch screen or in a window narrower than 620 pixels.
+### On a phone
+
+The same model with another interface: the car fills the screen, and everything else comes up from the bottom edge (from the right when the phone lies on its side). It appears by itself on a small touch screen or in a window narrower than 620 pixels.
 
 | Finger | Does |
 |---|---|
@@ -31,24 +52,11 @@ The same model with all its details, but another interface: the car fills the sc
 | Double tap | Zoom in there. Keep the second tap down and slide to zoom with one hand |
 | Press and hold | Hide the part to see behind it. `Undo` brings it back |
 
-A part or bolt chosen from the list is shown even when it sits behind others: the rest turns to glass. Repair guides keep the screen on, and after a break the page comes back to the same step. To measure, move the model under the cross and press `Set point`, or tap the spot.
-
-Ways to open it:
-
-1. **From the internet:** put the folder `viewer/phone` on a web server. The first start loads 32 MB, later ones take the model from the phone's memory.
-2. **At home over Wi-Fi, with the pages of the service manual:** run `python3 -m http.server 8323 --directory viewer` here and open `http://<address of this PC>:8323` on the phone. Everyone in the same network can open it while this runs. Stop it with Ctrl+C.
-3. **Without any network:** copy the single file `viewer/phone/mazda323.html` (33 MB) to the phone and open it with Chrome.
-
-### A copy for friends
-
-`viewer/share` is made for phones you do not know: half the triangles (at most 0.5 mm away from the full shapes), 17 MB, and texts without personal remarks. It runs in the browser on Android and on iPhones from iOS 15, without installing anything.
-
-- **As a link (Android and iPhone):** put the folder on a web server and send its address.
-- **As a file (Android only):** send `viewer/share/Mazda323.html` (18 MB) and open it with Chrome. An iPhone shows a sent file only as a preview in which nothing runs.
-
-Left out on the phone: `My part` and saving STL or STEP files. Notes stay on the device where you write them. The scanned manual pages are only in way 2; elsewhere you see the page number.
+A part or bolt chosen from the list is shown even when it sits behind others: the rest turns to glass. Repair guides keep the screen on, and after a break the page comes back to the same step. To measure, move the model under the cross and press `Set point`, or tap the spot. `My part` and saving files are only in the PC interface. Notes stay on the device where you write them.
 
 ## How far to trust the sizes
+
+This is a hobby project without any guarantee. Check sizes and torques on the car or in the service manual before you rely on them, above all on brakes, steering and suspension.
 
 Every part shows where its size comes from.
 
@@ -61,49 +69,47 @@ Every part shows where its size comes from.
 
 Things to know:
 
-- The equipment follows your car: rear drum brakes, ABS, air conditioning, left-hand drive. The outside follows your own photos: 1994-96 front with fog lamps, champagne paint, 7-spoke alloy wheels, no side mouldings, rear bumper with a black lower part. The gearbox is modelled as F25M-R until you have read the code on it.
-- The engine bay follows 14 photos of your own car, taken from all sides and solved together: engine position, intake, throttle body, right engine mount, hoses, pipes and wiring. What several photos show is within about 5 mm. Where all photos look from the same side, the depth can be off by 15 mm. Your strut brace and other accessories are not in the model.
-- The intake is the 1.8 one with VICS (four curved runners, shutters, vacuum actuator). Chamber, throttle body and everything on them were measured on your photos, about ±4 mm. The lower half is hidden from above and comes from photos of other 1.8 engines, about ±8 mm. Many web photos labelled 1.8 show the 1.5.
-- Where the EGR valve would sit, the model has a blanking plate. Other 1.8 cars have either version. Your photos show a third solenoid valve and a second vacuum hose, which suggests that yours has the valve, but the place itself is hidden (manual p. 241).
-- Brake pipes: the layout (valve in the middle of the firewall behind the intake, three pipes together over the brake booster) is from Mazda's parts catalogue for the 323 with ABS and rear drums, the place of the valve from your photos. On your car the black cover hides the pipes, so between the ABS unit and the valve their exact course is estimated. The ABS unit below the battery is hidden too; its place and size are from the manual.
-- Of the wiring, only what your photos show is measured. Estimated are the stretches below the intake manifold, along the engine block, behind the strut towers and in front of the radiator panel. Wiring of horns, ABS and rear lamps is not in the model.
-- Your manual is the US 1996 Protege edition. Engine internals are not in it; they come from Mazda data for the same BP engine in the MX-5 1.8.
-- Torques are from the manual. Thread sizes follow from the torque class and Mazda practice, bolt lengths are estimated. Check your bolt before you buy one.
-- Every bolt sits on something and screws into something, but the exact position of bracket bolts on block, gearbox and body is estimated unless the part says otherwise.
-- The outer body was measured from 14 photos of two sedans, one of them yours, with wheelbase, rims and number plates as rulers. Length 4323 mm, width 1701 mm (catalogue 4335 to 4340 and 1695 to 1710). Expect about 3 mm on edges of the front bumper, lamps and grille, 5 mm on free surfaces. The sheet metal behind it is a boundary around the known mounting points, about ±15 mm.
-- Of the fog lamps only the glass is measured; housing, bulb and bracket are estimated, and so is the seal in the gap below the headlamps. Width and offset of your alloy wheels are assumed (5.5J, ET45): the real numbers are cast on the inside of the wheel. They decide the clearance to the bodywork; in the model the rear tyre reaches the edge of the bumper after 30 mm of spring travel, so the slider ends there. The front slider ends at 45 mm, where the strut meets its rubber stop. The end of the tail pipe is read from one photo, about ±20 mm.
-- The engine leans 9° forwards at the top, about ±1.5°, and sits within about ±8 mm. The sheet metal around it is less certain, so measure the room to the radiator and the firewall on the car before you build something there.
-- Clutch size differs between catalogues: 200 mm for the European BA 1.8 16V, 215 mm in an Australian one.
+- **Engine bay:** it follows 14 photos of the car, taken from all sides and solved together: engine position, intake, throttle body, right engine mount, hoses, pipes and wiring. What several photos show is within about 5 mm. Where all photos look from the same side, the depth can be off by 15 mm.
+- **Intake:** four curved runners with shutters and vacuum actuator (VICS). Chamber, throttle body and everything on them were measured on the photos, about ±4 mm. The lower half is hidden from above and comes from photos of other 1.8 engines, about ±8 mm.
+- **EGR valve:** where it would sit, the model has a blanking plate. 1.8 cars have either version (manual p. 241).
+- **Brake pipes:** the layout (valve in the middle of the firewall behind the intake, three pipes together over the brake booster) is from Mazda's parts catalogue for the 323 with ABS and rear drums, the place of the valve from photos. Between the ABS unit and the valve the exact course is estimated. Place and size of the ABS unit are from the manual.
+- **Wiring:** only what the photos show is measured. Estimated are the stretches below the intake manifold, along the engine block, behind the strut towers and in front of the radiator panel. Wiring of horns, ABS and rear lamps is not in the model.
+- **Engine internals:** the manual used is the US 1996 Protegé edition, which does not cover them. They come from Mazda data for the same BP engine in the MX-5 1.8.
+- **Gearbox:** modelled as F25M-R. Read the code on yours, others were fitted too.
+- **Clutch:** catalogues differ, 200 mm for the European BA 1.8 16V, 215 mm in an Australian one.
+- **Bolts:** torques are from the manual. Thread sizes follow from the torque class and Mazda practice, bolt lengths are estimated. Check your bolt before you buy one. Every bolt sits on something and screws into something, but the exact position of bracket bolts on block, gearbox and body is estimated unless the part says otherwise.
+- **Outer body:** measured from 14 photos of two sedans, with wheelbase, rims and number plates as rulers. Length 4323 mm, width 1701 mm (catalogue 4335 to 4340 and 1695 to 1710). Expect about 3 mm on edges of the front bumper, lamps and grille, 5 mm on free surfaces. The sheet metal behind it is a boundary around the known mounting points, about ±15 mm.
+- **Lamps and wheels:** of the fog lamps only the glass is measured. Width and offset of the alloy wheels are assumed (5.5J, ET45). They decide the clearance to the bodywork: in the model the rear tyre reaches the edge of the bumper after 30 mm of spring travel, so the slider ends there. The front slider ends at 45 mm, where the strut meets its rubber stop. The end of the tail pipe is read from one photo, about ±20 mm.
+- **Engine position:** the engine leans 9° forwards at the top, about ±1.5°, and sits within about ±8 mm. The sheet metal around it is less certain, so measure the room to the radiator and the firewall on the car before you build something there.
 
-What is still open, what to measure on the car and ideas for later: [TODO.md](TODO.md).
+What is still open, and which measurements would help most: [TODO.md](TODO.md). Corrections and measurements are welcome as an issue.
 
 ## Designing your own part
 
-1. Select the neighbouring part. `STEP file` gives exact geometry for FreeCAD, Fusion and others. `Save STL` works for every part.
-2. STEP and STL are in car coordinates (mm): x forward, y left, z up, zero between the front wheel centres. Neighbours line up by themselves.
-3. Export your design as STL and load it with **My part**.
+1. Select the neighbouring part and press `Save STL`. All files are in car coordinates (mm): x forward, y left, z up, zero between the front wheel centres. Neighbours line up by themselves.
+2. Export your design as STL and load it with **My part**.
 
-STEP files are in `export/step/`. Castings and pressings have no STEP file, only STL.
+The web page and `Mazda323.html` hold slightly simplified shapes, at most 0.5 mm off. For the exact ones, and for STEP files for FreeCAD, Fusion and others, build the full version as described below. Castings and pressings have no STEP file, only STL.
 
-## Versions
+## Building the full version
 
-The folder is a git repository. Each release has a tag, with your changes in between.
+It runs on Linux and needs an internet connection once, plus [uv](https://docs.astral.sh/uv) or Python 3.12. The scripts are prepared for macOS too, but have not been tried there.
 
-    git tag                       # v1.0  v2.0  v2.1  v2.2  v2.3  v2.4
-    git log --oneline             # what changed
-    git switch -c my-change       # try something without touching the release
-    git switch --detach v1.0      # go back to an old version, then ./rebuild.sh
+    git clone https://github.com/Derniera/323Viewer.git
+    cd 323Viewer
+    ./setup.sh           # once: Python packages and esbuild
+    ./rebuild.sh         # geometry and viewer, about six minutes the first time, later three
+    ./rebuild.sh step    # also STEP and STL files in export/, about two minutes more
 
-Rebuilt files (`build`, `viewer/data`, `viewer/phone`, `viewer/share`, `export`), the Python packages and the scanned manual pages are not in git. In a fresh copy run `./setup.sh` once (needs internet and `uv` or Python 3.12), then `./rebuild.sh` (about six minutes the first time). For the manual pages the PDF has to lie in a folder `Manuals` next to the model folder.
+Then open `viewer/index.html` with a double click. It works offline.
+
+- **Service manual:** it is copyrighted and not included. If you have the US 1996 Protegé manual as a PDF, save it as `Manuals/Protege-1996-1.pdf` next to the project folder (needs `pdftoppm` from Poppler). The viewer then shows the right page beside each part. Do not pass such a copy on.
+- **Full model on a phone:** put the folder `viewer/phone` (32 MB) on a web server, or open the single file `viewer/phone/mazda323.html` with Chrome on Android. At home over Wi-Fi: run `python3 -m http.server 8323 --directory viewer` and open `http://<address of the PC>:8323` on the phone. Everyone in the same network can open it while this runs.
+- **Light version for the web page:** `viewer/share`, made by `cad/phone.py share`. It needs `meshoptimizer` in the same Python (with uv: `uv pip install --python .venv/bin/python meshoptimizer`) and a C++ compiler; without them the rebuild skips it.
 
 ## Changing the model
 
-Dimensions are in `cad/dims.py`, mounting points in `cad/layout.py`, the parts in `cad/m_*.py`. The strength of both lights is set in `LIGHT` in `viewer/src/materials.js`.
-
-    ./rebuild.sh         # new geometry and viewer data, about three minutes
-    ./rebuild.sh step    # also the STEP files, about two minutes more
-
-The phone interface is in `viewer/src/phone.js` and `viewer/phone.css`, its files are packed by `cad/phone.py`. `phone.py light` makes a version with half the triangles for a weak phone, `phone.py share` the copy for friends (both need `pip install meshoptimizer` and a C++ compiler). `viewer/src/inflate.js` unpacks the data on phones whose browser cannot. `tools/thumbs.py` renders the small pictures of the views again.
+Dimensions are in `cad/dims.py`, mounting points in `cad/layout.py`, the parts in `cad/m_*.py`. The viewer is in `viewer/src`: `app.js` with model, light and tools, `phone.js` with the phone interface, `procedures.js` with the repair guides. The strength of both lights is set in `LIGHT` in `materials.js`.
 
 After you move something, run these from `cad/` with `../.venv/bin/python`:
 
@@ -118,4 +124,24 @@ After you move something, run these from `cad/` with `../.venv/bin/python`:
 | `ends.py 3.5 60` | Lists pipe ends and nipples with nothing on them. Bearings, bushes and studs show up too |
 | `poses.py` | The same as `clash.py` in 66 positions of steering, suspension, engine and opening panels |
 
-Sources and working notes are in `reference/NOTES.md`, how the body was measured in `reference/body/README.md`, the searchable text of the manual in `reference/manual_text/`.
+Working notes and sources are in [reference/NOTES.md](reference/NOTES.md), how the body was measured in [reference/body/README.md](reference/body/README.md), how the engine bay was measured in [reference/bay/own/tools/README.md](reference/bay/own/tools/README.md).
+
+## Versions
+
+| Tag | What came with it |
+|---|---|
+| v1.0 | First mechanical model |
+| v2.0 | Sedan body, drum brakes, ABS and air conditioning, the 1.8 intake, every bolt seated |
+| v2.1 | Bright and studio light |
+| v2.2 | Front end, rear details and wheels after photos of the car |
+| v2.3 | Phone interface |
+| v2.4 | Engine bay after photos of the car |
+| v2.5 | One file and web page for everyone |
+
+For a release: write its name into `VERSION`, run `./rebuild.sh`, copy `viewer/share/Mazda323.html` into the top folder, commit and tag.
+
+## Sources and rights
+
+- Sizes and torques: Mazda service manual (US 1996 Protegé), Mazda parts catalogue, catalogues of part makers and photos. The links are in the working notes. Manual, catalogue and photos are not part of this repository.
+- The viewer uses [three.js](https://threejs.org) and [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh), both under the MIT licence (texts in `viewer/src/lib`).
+- This project has no connection with Mazda. Mazda, 323 and Protegé are names of Mazda Motor Corporation and only say which car this is.
