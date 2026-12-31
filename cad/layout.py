@@ -35,6 +35,7 @@ RAIL = dict(z0=149., z1=279., yl=480., yr=-500., w=72., x1=606.)  # front side m
 LEDGE = {1: [(-700., 283.), (128., 283.), (160., 259.5), (284., 259.5), (318., 236.), (760., 236.)], -1: [(-700., 283.), (112., 283.), (146., 259.5), (298., 259.5), (332., 236.), (760., 236.)]}  # height of the aprons above the front side members, left and right: bolts and plates measured in photos 2, 3, 4, 9, 12 of the owner's car (right at x 244: 260, left at x 333 to 355: 236), steps estimated
 def ledge(x, s=1): return float(np.interp(x, [q[0] for q in LEDGE[s]], [q[1] for q in LEDGE[s]]))
 def seal(x): return 429.8 - .19 * (x - 473)  # top face of the seal board above the radiator
+RIVET = ((477.8, 387.8), (476.6, -389.8))  # its two plastic rivets, measured in photos 1, 2, 3, 4, 9, 12 (0.2 to 0.7 mm)
 PANEL = [(0., 495., 425.), (330., 495., 425.), (390., 481., 425.), (460., 449., 425.), (510., 425., 425.), (557., 404., 426.), (602., 381., 427.), (626., 370., 428.), (652., 357., 428.)]  # upper radiator panel: y, centre line x, top z (measured)
 XM_F = np.array([-58., 451., -8.])  # crossmember front bolt seat
 # ---- bay equipment, measured on the owner's photos (centre x, y, base z)
