@@ -6,7 +6,7 @@ An interactive 3D model of the mechanical side of a 1996 Mazda 323 S sedan (BA) 
 
 ## Open it
 
-- **[In the browser](https://derniera.github.io/323Viewer/)**, on a PC, tablet or phone. Nothing to install, it loads about 18 MB.
+- **[In the browser](https://derniera.github.io/323Viewer/)**, on a PC, tablet or phone. Nothing to install, it loads about 13 MB.
 - **As a file:** download [`Mazda323.html`](Mazda323.html) with the download button on its page and open it in a browser. This works without internet, on a PC and on Android (open it with Chrome). An iPhone only shows a preview of a downloaded file, so use the link there.
 
 It should run on iPhones from iOS 15, on Android phones from about 2017 and in any current browser on a PC.
@@ -138,7 +138,7 @@ Working notes and sources are in [reference/NOTES.md](reference/NOTES.md), how t
 | v2.4 | Engine bay after photos of the car |
 | v2.5 | One file and web page for everyone |
 
-For a release: write its name into `VERSION`, run `./rebuild.sh`, copy `viewer/share/Mazda323.html` into the top folder, commit and tag.
+For a release: write its name into `VERSION`, run `./rebuild.sh`, copy `viewer/share/Mazda323.html` into the top folder, commit and tag. The web page is served from the branch `gh-pages`: `git push origin main main:gh-pages` updates both.
 
 ## Sources and rights
 

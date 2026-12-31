@@ -292,7 +292,7 @@ Some of the wiring in 2.2 was wrong, because its courses were guesses. Source no
 - Checks at release: bolts.py 875 fasteners, no finding; clash.py 12: only the three known contacts of the rest position (cam lobes on two lifters, rack teeth); loose.py --pieces: all 3384 pieces attached; clash of the outer panels, through.py, ends.py and poses.py as in v2.3.
 
 ## VERSION 2.5 (one file for everyone)
-- `phone.py share`: light model (1.99 of 4.05 million triangles, 17 MB) as a folder (viewer/share) and as the single file Mazda323.html. For a release that file is copied into the top folder. It adds about 13 MB to the repository each time, so only releases do it. `index.html` in the top folder leads to it, so the repository can be served as a web page as it is (GitHub Pages, branch main, folder /).
+- `phone.py share`: light model (1.99 of 4.05 million triangles, 17 MB) as a folder (viewer/share) and as the single file Mazda323.html. For a release that file is copied into the top folder. It adds about 13 MB to the repository each time, so only releases do it. `index.html` in the top folder leads to it, so the repository can be served as a web page as it is (GitHub Pages, branch gh-pages, which is a copy of main).
 - iPhones only preview a downloaded HTML file, no script runs, so the web page is the way there. The file then says so itself (`noscript`).
 - `inflate.js` replaces DecompressionStream (iOS before 16.4); esbuild target is safari15; `gesturestart` is stopped so that two fingers zoom the car and not the page; a clear message if there is no WebGL 2.
 - One file: every packed module is a script of its own, so the bar follows the download, and it is taken out of the page as soon as it has been read.
